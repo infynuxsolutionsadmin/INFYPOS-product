@@ -14,6 +14,13 @@ export class NotificationsService {
     const region = process.env.AWS_REGION;
     const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
     const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
+    const useIamRole =
+      process.env.AWS_USE_IAM_ROLE === 'true' ||
+      Boolean(
+        process.env.ECS_CONTAINER_METADATA_URI_V4 ||
+        process.env.ECS_CONTAINER_METADATA_URI ||
+        process.env.AWS_EXECUTION_ENV,
+      );
 
     if (region && accessKeyId && secretAccessKey) {
       this.sesClient = new SESClient({
@@ -25,6 +32,10 @@ export class NotificationsService {
       });
       this.isConfigured = true;
       this.logger.log(`AWS SES Client configured for region ${region}`);
+    } else if (region && useIamRole) {
+      this.sesClient = new SESClient({ region });
+      this.isConfigured = true;
+      this.logger.log(`AWS SES Client configured for region ${region} using IAM role credential chain`);
     } else {
       this.logger.warn('AWS SES credentials not fully provided in env. Notifications Service running in simulated mode.');
     }

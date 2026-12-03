@@ -15,6 +15,13 @@ export class AwsService {
     const region = process.env.AWS_REGION;
     const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
     const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
+    const useIamRole =
+      process.env.AWS_USE_IAM_ROLE === 'true' ||
+      Boolean(
+        process.env.ECS_CONTAINER_METADATA_URI_V4 ||
+        process.env.ECS_CONTAINER_METADATA_URI ||
+        process.env.AWS_EXECUTION_ENV,
+      );
 
     if (region && accessKeyId && secretAccessKey) {
       this.s3Client = new S3Client({
@@ -26,6 +33,10 @@ export class AwsService {
       });
       this.isConfigured = true;
       this.logger.log(`AWS S3 Client configured for region ${region}`);
+    } else if (region && useIamRole) {
+      this.s3Client = new S3Client({ region });
+      this.isConfigured = true;
+      this.logger.log(`AWS S3 Client configured for region ${region} using IAM role credential chain`);
     } else {
       this.logger.warn('AWS S3 credentials not fully provided in env. S3 Service is running in simulated mode.');
     }

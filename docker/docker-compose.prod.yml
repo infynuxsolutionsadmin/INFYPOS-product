@@ -34,14 +34,27 @@ services:
       NODE_ENV: production
       APP_PORT: 3000
       APP_HOST: 0.0.0.0
-      DATABASE_URL: "postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres_secure_pass}@postgres:5432/${DB_NAME:-infypos}?schema=public"
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres_secure_pass}@postgres:5432/${DB_NAME:-infypos}?schema=public}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-20}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
       JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-15m}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
       JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
       RESET_PASSWORD_SECRET: ${RESET_PASSWORD_SECRET}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      BCRYPT_SALT_ROUNDS: ${BCRYPT_SALT_ROUNDS:-12}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      FRONTEND_URL: ${FRONTEND_URL:-}
       TRUST_PROXY: ${TRUST_PROXY:-true}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_USE_IAM_ROLE: ${AWS_USE_IAM_ROLE:-}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+      AWS_SES_SENDER_EMAIL: ${AWS_SES_SENDER_EMAIL:-}
     networks:
       - infypos-network
 
@@ -50,7 +63,7 @@ services:
       context: ../INFEPOS_FRONTEND/admin-dashboard
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000/api/v1}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
     container_name: infypos-prod-frontend
     restart: unless-stopped
     depends_on:
