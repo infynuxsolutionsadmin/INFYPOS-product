@@ -108,11 +108,6 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Payment mock state
-  const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
-  const [cardExpiry, setCardExpiry] = useState('12/28');
-  const [cardCvc, setCardCvc] = useState('888');
-
   // UI state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -182,9 +177,12 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
 
       // Trigger Stripe Checkout session
       try {
+        const origin = window.location.origin;
         const session = await createCheckoutSession({
           plan: selectedPlan as any,
           billingCycle,
+          successUrl: `${origin}/dashboard?billing=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${origin}/settings?billing=cancel`,
         });
 
         if (session?.url && !session.url.includes('_mock_')) {
@@ -345,11 +343,11 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
                         <p className="text-xs text-slate-500 mt-1.5 min-h-[32px] leading-relaxed">{plan.description}</p>
 
                         <div className="mt-4 flex items-baseline gap-1.5">
-                          <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">${price}</span>
+                          <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">£{price}</span>
                           <span className="text-xs text-slate-500 font-medium">/ month</span>
                         </div>
                         {billingCycle === 'ANNUAL' && (
-                          <p className="text-xs text-emerald-600 font-semibold mt-1">Billed annually (${price * 12}/yr)</p>
+                          <p className="text-xs text-emerald-600 font-semibold mt-1">Billed annually (£{price * 12}/yr)</p>
                         )}
 
                         <div className="mt-5 space-y-2.5 pt-4 border-t border-slate-100">
@@ -488,47 +486,30 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
           {step === 3 && (
             <div className="max-w-2xl mx-auto w-full my-auto py-3">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                {/* Left: Payment Method Simulator */}
-                <div className="md:col-span-7 space-y-4">
+                {/* Left: Stripe Hosted Checkout Handoff */}
+                <div className="md:col-span-7 space-y-4 flex flex-col justify-center">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wide">
                     <CreditCard className="w-4 h-4 text-blue-600" />
-                    <span>Payment Information (Stripe Secure Checkout)</span>
+                    <span>Stripe Secure Checkout</span>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">Card Number</label>
-                    <input
-                      type="text"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-mono focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 focus:outline-none transition-all shadow-xs"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">Expiration</label>
-                      <input
-                        type="text"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-mono focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 focus:outline-none transition-all shadow-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">CVC</label>
-                      <input
-                        type="text"
-                        value={cardCvc}
-                        onChange={(e) => setCardCvc(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-mono focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 focus:outline-none transition-all shadow-xs"
-                      />
+                  <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <p className="text-sm font-bold text-slate-900">
+                      Complete payment securely with Stripe
+                    </p>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      When you click <strong>Continue to Stripe Checkout</strong>, your store account will be provisioned and you will be redirected to Stripe&apos;s official hosted checkout page to pay by Card, Apple Pay, or Google Pay.
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">Visa / Mastercard</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">Apple Pay</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">Google Pay</span>
                     </div>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-blue-900 text-xs flex items-center gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>256-bit SSL encrypted. Subscription activates immediately upon verification.</span>
+                    <span>PCI-DSS Level 1 encrypted by Stripe. No card details are stored on INFEPOS servers.</span>
                   </div>
                 </div>
 
@@ -539,7 +520,7 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
                     <div className="space-y-2.5 text-xs">
                       <div className="flex justify-between text-slate-700">
                         <span className="font-semibold">{currentPlanObj.name}</span>
-                        <span>${activePrice} / mo</span>
+                        <span>£{activePrice} / mo</span>
                       </div>
                       <div className="flex justify-between text-slate-500">
                         <span>Cycle</span>
@@ -554,7 +535,7 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
                     <div className="border-t border-slate-200 mt-4 pt-3 flex justify-between items-baseline">
                       <span className="font-bold text-xs text-slate-900">Total Billed Today</span>
                       <span className="font-extrabold text-2xl text-blue-600">
-                        ${billingCycle === 'ANNUAL' ? activePrice * 12 : activePrice}
+                        £{billingCycle === 'ANNUAL' ? activePrice * 12 : activePrice}
                       </span>
                     </div>
                   </div>
@@ -569,12 +550,12 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
                       {loading ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Processing...</span>
+                          <span>Redirecting to Stripe...</span>
                         </>
                       ) : (
                         <>
                           <Zap className="w-4 h-4 fill-white" />
-                          <span>Pay &amp; Generate Credentials</span>
+                          <span>Continue to Stripe Checkout</span>
                         </>
                       )}
                     </button>
@@ -671,7 +652,7 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
             {step === 1 && (
               <>
                 <div className="text-xs sm:text-sm text-slate-600 font-medium">
-                  Selected: <strong className="text-slate-900 font-bold">{currentPlanObj.name}</strong> (${activePrice}/mo)
+                  Selected: <strong className="text-slate-900 font-bold">{currentPlanObj.name}</strong> (£{activePrice}/mo)
                 </div>
                 <button
                   type="button"
@@ -715,7 +696,7 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
                   ← Back to Store Info
                 </button>
                 <div className="text-xs sm:text-sm text-slate-500 font-medium hidden sm:block">
-                  Billed: <strong className="text-slate-900 font-bold">${billingCycle === 'ANNUAL' ? activePrice * 12 : activePrice}</strong>
+                  Billed: <strong className="text-slate-900 font-bold">£{billingCycle === 'ANNUAL' ? activePrice * 12 : activePrice}</strong>
                 </div>
               </>
             )}
