@@ -2910,6 +2910,66 @@ async function runTests() {
     assert.strictEqual(canceledData.cancelAtPeriodEnd, true);
   });
 
+  test('STRIPE-06 [Unit]: 5-day grace period allows access for 5 days after due date and locks on day 6', () => {
+    const { evaluateSubscriptionAccess } = require('../src/modules/billing/subscription-grace.util');
+    const dueDate = new Date('2026-12-01T00:00:00.000Z');
+
+    // Healthy active subscription before due date
+    const healthy = evaluateSubscriptionAccess(
+      { subscriptionStatus: 'active', currentPeriodEnd: dueDate },
+      new Date('2026-11-30T12:00:00.000Z'),
+    );
+    assert.strictEqual(healthy.isOverdue, false);
+    assert.strictEqual(healthy.isInGracePeriod, false);
+    assert.strictEqual(healthy.isLocked, false);
+
+    // Day 3 after due date -> still in 5-day grace period (2 days remaining)
+    const graceDay3 = evaluateSubscriptionAccess(
+      { subscriptionStatus: 'past_due', currentPeriodEnd: dueDate },
+      new Date('2026-12-04T00:00:00.000Z'),
+    );
+    assert.strictEqual(graceDay3.isOverdue, true);
+    assert.strictEqual(graceDay3.isInGracePeriod, true);
+    assert.strictEqual(graceDay3.isLocked, false);
+    assert.strictEqual(graceDay3.graceDaysRemaining, 2);
+
+    // Day 6 after due date -> grace period expired, locked
+    const expiredDay6 = evaluateSubscriptionAccess(
+      { subscriptionStatus: 'past_due', currentPeriodEnd: dueDate },
+      new Date('2026-12-06T00:00:01.000Z'),
+    );
+    assert.strictEqual(expiredDay6.isOverdue, true);
+    assert.strictEqual(expiredDay6.isInGracePeriod, false);
+    assert.strictEqual(expiredDay6.isLocked, true);
+    assert.strictEqual(expiredDay6.graceDaysRemaining, 0);
+  });
+
+  await asyncTest('STRIPE-07 [Unit]: StripeService.selectActiveStores requires payment when Stripe is live and tenant is overdue', async () => {
+    let updatedTenantData: any = null;
+    const mockPrisma: any = {
+      subscriptionPlanTier: { findUnique: async () => ({ code: 'STARTER', maxStores: 1, name: 'Starter' }) },
+      store: {
+        findMany: async () => [{ id: 's1' }, { id: 's2' }],
+        update: async () => ({}),
+      },
+      tenant: {
+        findUnique: async () => ({
+          id: 't1',
+          subscriptionStatus: 'past_due',
+          currentPeriodEnd: new Date('2026-11-01T00:00:00.000Z'),
+        }),
+        update: async ({ data }: any) => { updatedTenantData = data; return data; },
+      },
+    };
+    const mockConfig: any = { get: (k: string) => (k === 'STRIPE_SECRET_KEY' ? 'sk_test_51RealLookingKeyForUnitTest' : undefined) };
+    const svc = new StripeService(mockConfig, mockPrisma);
+    const res = await svc.selectActiveStores('t1', 'STARTER', ['s1']);
+    assert.strictEqual(res.frozenCount, 1);
+    assert.strictEqual(res.requiresPayment, true);
+    assert.strictEqual(updatedTenantData.subscriptionPlan, 'STARTER');
+    assert.strictEqual(updatedTenantData.subscriptionStatus, undefined);
+  });
+
 
 
   console.log(`Results: ${passed}/${total} tests passed (${Math.round((passed / total) * 100)}%)`);

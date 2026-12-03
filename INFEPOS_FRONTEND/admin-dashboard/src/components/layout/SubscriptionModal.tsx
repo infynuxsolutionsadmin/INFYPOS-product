@@ -28,6 +28,8 @@ import type { Store } from '../../types/stores';
 interface SubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  forcePaymentLock?: boolean;
+  onLogout?: () => void;
 }
 
 const PLAN_TIER_RANK: Record<string, number> = {
@@ -97,6 +99,8 @@ const FALLBACK_PLANS: SubscriptionPlanTier[] = [
 export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   isOpen,
   onClose,
+  forcePaymentLock = false,
+  onLogout,
 }) => {
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
   const [plans, setPlans] = useState<SubscriptionPlanTier[]>(FALLBACK_PLANS);
@@ -245,6 +249,18 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     try {
       setIsDowngrading(true);
       const res = await selectActiveStores(downgradePlan.code, selectedActiveStoreIds);
+      if (res.requiresPayment) {
+        const checkoutRes = await createCheckoutSession({
+          plan: downgradePlan.code as any,
+          billingCycle,
+          successUrl: window.location.href,
+          cancelUrl: window.location.href,
+        });
+        if (checkoutRes?.url && checkoutRes.url.startsWith('https://checkout.stripe.com')) {
+          window.location.href = checkoutRes.url;
+          return;
+        }
+      }
       setDowngradeSuccessMsg(
         `✅ Plan switched to ${downgradePlan.name}! ${res.activeCount} store is active. ${res.frozenCount} store(s) are frozen for 30 days.`
       );
@@ -306,17 +322,53 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 hover:text-gray-700 flex items-center justify-center transition-all cursor-pointer"
-            aria-label="Close"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {forcePaymentLock ? (
+            onLogout && (
+              <button
+                onClick={onLogout}
+                className="px-4 py-2 rounded-full bg-white hover:bg-red-50 border border-gray-200 text-xs font-bold text-red-600 transition-all cursor-pointer"
+              >
+                Sign Out
+              </button>
+            )
+          ) : (
+            <button
+              onClick={onClose}
+              className="w-9 h-9 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 hover:text-gray-700 flex items-center justify-center transition-all cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-6">
+          {(forcePaymentLock || billing?.isLocked) && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3 text-red-800 text-xs">
+              <ShieldAlert className="w-5 h-5 flex-shrink-0 text-red-600 mt-0.5" />
+              <div>
+                <p className="font-bold text-sm text-red-900">Subscription Payment Required</p>
+                <p className="mt-0.5">
+                  Your 5-day grace period has ended. Complete payment for your current plan or choose a lower plan (with store freeze selection) to restore full access.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {!forcePaymentLock && !billing?.isLocked && billing?.isInGracePeriod && (
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-900 text-xs">
+              <AlertCircle className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
+              <div>
+                <p className="font-bold text-amber-950">
+                  Payment Overdue — {billing.graceDaysRemaining} day{billing.graceDaysRemaining === 1 ? '' : 's'} remaining
+                </p>
+                <p className="mt-0.5">
+                  Please renew or switch your plan before the 5-day grace period ends to avoid account suspension.
+                </p>
+              </div>
+            </div>
+          )}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
@@ -627,12 +679,29 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
                         <div>
                           {isCurrent ? (
-                            <button
-                              disabled
-                              className="w-full py-2 px-3 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs cursor-default text-center"
-                            >
-                              Current Active Plan
-                            </button>
+                            billing?.isOverdue || billing?.isLocked || forcePaymentLock ? (
+                              <button
+                                onClick={() => handleInitiateSwitchPlan(plan)}
+                                disabled={checkoutLoading !== null}
+                                className="w-full py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                              >
+                                {checkoutLoading === plan.code ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <>
+                                    <span>Pay &amp; Renew Now</span>
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                  </>
+                                )}
+                              </button>
+                            ) : (
+                              <button
+                                disabled
+                                className="w-full py-2 px-3 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs cursor-default text-center"
+                              >
+                                Current Active Plan
+                              </button>
+                            )
                           ) : (
                             <button
                               onClick={() => handleInitiateSwitchPlan(plan)}

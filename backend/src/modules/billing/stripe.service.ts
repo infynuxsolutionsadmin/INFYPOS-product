@@ -1,10 +1,14 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const StripeSdk = require('stripe');
+const StripeConstructor: typeof Stripe = StripeSdk.default || StripeSdk;
 import { PrismaService } from '../../database/prisma.service';
 import { StoreStatus, TenantStatus } from '@prisma/client';
 import { CreateCheckoutSessionDto } from './dto/create-checkout-session.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
+import { evaluateSubscriptionAccess } from './subscription-grace.util';
 
 export interface PlanPricing {
   id: 'STARTER' | 'PRO' | 'ENTERPRISE';
@@ -55,7 +59,7 @@ export class StripeService {
       null;
 
     if (stripeKey && !stripeKey.includes('placeholder') && stripeKey.startsWith('sk_')) {
-      this.stripe = new Stripe(stripeKey);
+      this.stripe = new StripeConstructor(stripeKey);
       this.logger.log('💳 Stripe SDK initialized successfully in production/sandbox mode.');
     } else {
       this.logger.warn(
@@ -304,6 +308,8 @@ export class StripeService {
         }
       : fallbackPricing;
 
+    const accessState = evaluateSubscriptionAccess(tenant);
+
     return {
       tenantId: tenant.id,
       tenantCode: tenant.code,
@@ -317,6 +323,7 @@ export class StripeService {
       pricing: planPricing,
       invoices: tenant.billingInvoices,
       stripeEnabled: this.isConfigured(),
+      ...accessState,
     };
   }
 
@@ -431,11 +438,18 @@ export class StripeService {
       }
     }
 
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+    });
+
+    const accessState = evaluateSubscriptionAccess(tenant);
+    const requiresPayment = this.isConfigured() && (accessState.isOverdue || tenant?.subscriptionStatus !== 'active');
+
     await this.prisma.tenant.update({
       where: { id: tenantId },
       data: {
         subscriptionPlan: targetPlan,
-        subscriptionStatus: 'active',
+        ...(requiresPayment ? {} : { subscriptionStatus: 'active' }),
       },
     });
 
@@ -445,6 +459,7 @@ export class StripeService {
       activeCount: activeStoreIds.length,
       frozenCount: frozenStoreIds.length,
       frozenStoreIds,
+      requiresPayment,
     };
   }
 

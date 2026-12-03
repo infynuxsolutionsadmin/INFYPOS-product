@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../../database/prisma.service';
 import { UserStatus, TenantStatus } from '@prisma/client';
+import { evaluateSubscriptionAccess } from '../../billing/subscription-grace.util';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -35,6 +36,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         tenant: {
           select: {
             status: true,
+            subscriptionStatus: true,
+            currentPeriodEnd: true,
+            updatedAt: true,
           },
         },
       },
@@ -51,6 +55,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (user.tenant?.status !== TenantStatus.ACTIVE) {
       throw new UnauthorizedException(`Tenant account is ${user.tenant?.status.toLowerCase()}`);
     }
+
+    const subscriptionAccess = evaluateSubscriptionAccess(user.tenant);
+    Object.defineProperty(payload, 'subscriptionAccess', {
+      value: subscriptionAccess,
+      enumerable: false,
+      configurable: true,
+    });
 
     return payload;
   }

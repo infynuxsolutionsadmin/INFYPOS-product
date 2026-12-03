@@ -59,6 +59,12 @@ export interface BillingStatusResponse {
   };
   invoices: BillingInvoice[];
   stripeEnabled: boolean;
+  isOverdue?: boolean;
+  isInGracePeriod?: boolean;
+  isLocked?: boolean;
+  graceDaysRemaining?: number;
+  dueDate?: string | null;
+  graceEndsAt?: string | null;
 }
 
 /**
@@ -103,7 +109,7 @@ export const getSubscriptionPlans = async (): Promise<SubscriptionPlanTier[]> =>
 export const selectActiveStores = async (
   plan: string,
   activeStoreIds: string[],
-): Promise<{ success: boolean; plan: string; activeCount: number; frozenCount: number; frozenStoreIds: string[] }> => {
+): Promise<{ success: boolean; plan: string; activeCount: number; frozenCount: number; frozenStoreIds: string[]; requiresPayment?: boolean }> => {
   const response = await client.post<any>('/billing/select-active-stores', {
     plan,
     activeStoreIds,

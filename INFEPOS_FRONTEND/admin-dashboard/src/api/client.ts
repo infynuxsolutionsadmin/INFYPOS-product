@@ -109,6 +109,13 @@ client.interceptors.response.use(
       }
     }
 
+    if (
+      error.response?.status === 402 ||
+      error.response?.data?.code === 'SUBSCRIPTION_EXPIRED'
+    ) {
+      window.dispatchEvent(new CustomEvent('infypos:subscription-expired', { detail: error.response?.data }));
+    }
+
     return Promise.reject(error);
   }
 );
