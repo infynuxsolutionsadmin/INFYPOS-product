@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, Store, History, FileText, Wifi, WifiOff, RefreshCcw, AlertCircle, ShieldAlert } from 'lucide-react';
+import { User, Store, History, FileText, Wifi, WifiOff, RefreshCcw, AlertCircle, ShieldAlert, Inbox } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useShiftStore } from '../../stores/shiftStore';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import SalesHistoryModal from './SalesHistoryModal';
 import ShiftCloseModal from './ShiftCloseModal';
 import FailedSyncModal from './FailedSyncModal';
 import ManagerReauthModal from './ManagerReauthModal';
+import DrawerSettingsModal from './DrawerSettingsModal';
 import { useSyncManager } from '../../offline/useSyncManager';
 import logoImg from '../../assets/transparent_logo.png';
 
@@ -24,6 +25,7 @@ const POSHeader: React.FC = () => {
   const [isCloseShiftOpen, setIsCloseShiftOpen] = useState(false);
   const [isFailedSyncOpen, setIsFailedSyncOpen] = useState(false);
   const [isReauthOpen, setIsReauthOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -283,6 +285,18 @@ const POSHeader: React.FC = () => {
         </div>
 
         <button
+          id="btn-pos-drawer"
+          type="button"
+          className="btn-pos btn-ghost"
+          onClick={() => setIsDrawerOpen(true)}
+          style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem', gap: '0.35rem' }}
+          title="Open Cash Drawer / Hardware Settings"
+        >
+          <Inbox size={14} />
+          Till
+        </button>
+
+        <button
           id="btn-pos-history"
           type="button"
           className="btn-pos btn-ghost"
@@ -379,6 +393,9 @@ const POSHeader: React.FC = () => {
             processSyncQueue();
           }}
         />
+      )}
+      {isDrawerOpen && (
+        <DrawerSettingsModal onClose={() => setIsDrawerOpen(false)} />
       )}
     </header>
   );

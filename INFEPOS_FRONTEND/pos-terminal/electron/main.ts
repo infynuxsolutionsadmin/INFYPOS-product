@@ -1,6 +1,8 @@
 import './polyfill.js';
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
+import { execFile } from 'child_process';
+import { promises as fs } from 'fs';
 import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
@@ -261,3 +263,166 @@ ipcMain.handle('printer:print-html', async (_event, html: string, options: { pri
     );
   });
 });
+
+// Cash Drawer Kick (ESC/POS Raw Pulse via Thermal Printer RJ11 or Serial COM Port)
+ipcMain.handle('drawer:list-ports', async () => {
+  try {
+    if (process.platform === 'win32') {
+      const output = await new Promise<string>((resolve) => {
+        execFile(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', '[System.IO.Ports.SerialPort]::GetPortNames() -join ","'],
+          (err, stdout) => {
+            if (err) resolve('');
+            else resolve((stdout || '').trim());
+          },
+        );
+      });
+      return output ? output.split(',').map((p) => p.trim()).filter(Boolean) : [];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle(
+  'drawer:open',
+  async (
+    _event,
+    options: {
+      mode?: 'printer' | 'serial';
+      printerName?: string;
+      comPort?: string;
+      pin?: 0 | 1;
+    } = {},
+  ) => {
+    const pinByte = options.pin === 1 ? 1 : 0;
+    // Standard ESC/POS drawer kick: ESC p m t1 t2 (0x1B 0x70 0x00/0x01 0x19 0xFA)
+    const kickBytes = [0x1b, 0x70, pinByte, 0x19, 0xfa];
+
+    try {
+      if (options.mode === 'serial') {
+        const comPort = (options.comPort || 'COM3').trim();
+        if (process.platform === 'win32') {
+          const safePort = comPort.replace(/"/g, '').replace(/'/g, '');
+          const psScript = `
+$available = [System.IO.Ports.SerialPort]::GetPortNames()
+if ($available -notcontains "${safePort}") {
+  Write-Error "PORT_NOT_FOUND:${safePort}"
+  exit 2
+}
+$port = New-Object System.IO.Ports.SerialPort "${safePort}", 9600, None, 8, One
+$port.Open()
+try {
+  $bytes = [byte[]]@(${kickBytes.join(',')})
+  $port.Write($bytes, 0, $bytes.Length)
+} finally {
+  if ($port.IsOpen) { $port.Close() }
+}`;
+          await new Promise<void>((resolve, reject) => {
+            execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], (err, _stdout, stderr) => {
+              if (err) {
+                if ((stderr || '').includes('PORT_NOT_FOUND:')) {
+                  reject(new Error(`Serial port "${safePort}" not found. Connect your USB/Serial cash drawer or switch to Thermal Printer (RJ11) mode.`));
+                } else {
+                  reject(new Error(`Could not open serial port "${safePort}". Check cable or driver.`));
+                }
+              } else {
+                resolve();
+              }
+            });
+          });
+        } else {
+          await fs.writeFile(comPort, Buffer.from(kickBytes));
+        }
+        return { success: true, mode: 'serial', target: comPort };
+      }
+
+      // Default: RJ11 cash drawer connected to thermal receipt printer
+      let targetPrinter = (options.printerName || '').trim();
+      if (!targetPrinter && mainWindow) {
+        const printers = await mainWindow.webContents.getPrintersAsync();
+        const def = printers.find((p: any) => p.isDefault) || printers[0];
+        targetPrinter = def?.name || '';
+      }
+
+      if (!targetPrinter) {
+        return { success: false, mode: 'printer', target: '', error: 'No printer configured or detected' };
+      }
+
+      if (process.platform === 'win32') {
+        const safePrinter = targetPrinter.replace(/'/g, "''");
+        const psScript = `
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class RawPrinterHelper {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Ansi)]
+  public class DOCINFOA {
+    [MarshalAs(UnmanagedType.LPStr)] public string pDocName;
+    [MarshalAs(UnmanagedType.LPStr)] public string pOutputFile;
+    [MarshalAs(UnmanagedType.LPStr)] public string pDataType;
+  }
+  [DllImport("winspool.Drv", EntryPoint="OpenPrinterA", SetLastError=true, CharSet=CharSet.Ansi, ExactSpelling=true)]
+  public static extern bool OpenPrinter(string szPrinter, out IntPtr hPrinter, IntPtr pd);
+  [DllImport("winspool.Drv", EntryPoint="ClosePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool ClosePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="StartDocPrinterA", SetLastError=true, CharSet=CharSet.Ansi, ExactSpelling=true)]
+  public static extern bool StartDocPrinter(IntPtr hPrinter, int level, [In, MarshalAs(UnmanagedType.LPStruct)] DOCINFOA di);
+  [DllImport("winspool.Drv", EntryPoint="EndDocPrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool EndDocPrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="StartPagePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool StartPagePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="EndPagePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool EndPagePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="WritePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, int dwCount, out int dwWritten);
+
+  public static bool SendBytes(string printerName, byte[] bytes) {
+    IntPtr hPrinter = IntPtr.Zero;
+    DOCINFOA di = new DOCINFOA();
+    di.pDocName = "INFEPOS Cash Drawer Kick";
+    di.pDataType = "RAW";
+    if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero)) return false;
+    try {
+      if (!StartDocPrinter(hPrinter, 1, di)) return false;
+      try {
+        if (!StartPagePrinter(hPrinter)) return false;
+        IntPtr pUnmanagedBytes = Marshal.AllocCoTaskMem(bytes.Length);
+        try {
+          Marshal.Copy(bytes, 0, pUnmanagedBytes, bytes.Length);
+          int written = 0;
+          return WritePrinter(hPrinter, pUnmanagedBytes, bytes.Length, out written);
+        } finally {
+          Marshal.FreeCoTaskMem(pUnmanagedBytes);
+          EndPagePrinter(hPrinter);
+        }
+      } finally {
+        EndDocPrinter(hPrinter);
+      }
+    } finally {
+      ClosePrinter(hPrinter);
+    }
+  }
+}
+"@
+$ok = [RawPrinterHelper]::SendBytes('${safePrinter}', [byte[]]@(${kickBytes.join(',')}))
+if (-not $ok) { throw "WritePrinter failed for ${safePrinter}" }`;
+
+        await new Promise<void>((resolve, reject) => {
+          execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], (err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+        return { success: true, mode: 'printer', target: targetPrinter };
+      }
+
+      return { success: false, mode: 'printer', target: targetPrinter, error: 'Raw spooler kick only supported on Windows or Serial COM/tty' };
+    } catch (err: any) {
+      console.warn('[CashDrawer] Open failed:', err?.message || err);
+      return { success: false, mode: options.mode || 'printer', target: options.printerName || options.comPort || '', error: err?.message || 'Failed to open cash drawer' };
+    }
+  },
+);

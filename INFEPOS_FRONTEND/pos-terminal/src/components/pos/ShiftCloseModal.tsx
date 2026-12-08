@@ -4,6 +4,7 @@ import { getXReport, closeShift, getZReport } from '../../api/shifts.api';
 import { useShiftStore } from '../../stores/shiftStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useNavigate } from 'react-router-dom';
+import { openCashDrawer } from '../../services/cashDrawer';
 import logoImg from '../../assets/transparent_logo.png';
 
 interface ShiftCloseModalProps {
@@ -47,6 +48,7 @@ const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({ onClose }) => {
   }, [currentShift]);
 
   const handleProceedToCashUp = () => {
+    openCashDrawer('SHIFT_CLOSE').catch(() => {});
     setStep('CASH_UP');
   };
 

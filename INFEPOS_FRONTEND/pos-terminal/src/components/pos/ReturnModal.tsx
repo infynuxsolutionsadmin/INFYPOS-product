@@ -5,6 +5,7 @@ import type { Sale } from '../../types/sale';
 import { useShiftStore } from '../../stores/shiftStore';
 import { useSyncStore } from '../../stores/syncStore';
 import { incrementLocalProductStock } from '../../services/localDb';
+import { openCashDrawer } from '../../services/cashDrawer';
 
 interface ReturnModalProps {
   sale: Sale;
@@ -96,12 +97,18 @@ const ReturnModal: React.FC<ReturnModalProps> = ({ sale, onClose, onSuccess }) =
       await createSaleReturn(payload);
       // Immediately restore inventory quantity in local SQLite database
       await incrementLocalProductStock(returnedItems);
+      if (sale.paymentMethod === 'CASH') {
+        openCashDrawer('CASH_RETURN').catch(() => {});
+      }
       onSuccess();
     } catch (err: any) {
       if (!err.response) {
         // Offline / Network error: save in SQLite sync queue & restore stock locally
         useSyncStore.getState().addEvent('SALE_RETURN', payload);
         await incrementLocalProductStock(returnedItems);
+      if (sale.paymentMethod === 'CASH') {
+        openCashDrawer('CASH_RETURN').catch(() => {});
+      }
         alert('Return saved locally and inventory restored. It will sync to cloud when online.');
         onSuccess();
       } else {

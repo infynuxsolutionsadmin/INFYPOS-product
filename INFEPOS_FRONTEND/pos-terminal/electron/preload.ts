@@ -9,6 +9,11 @@ contextBridge.exposeInMainWorld('electron', {
     printHtml: (html: string, options?: { printerName?: string; silent?: boolean }) =>
       ipcRenderer.invoke('printer:print-html', html, options),
   },
+  drawer: {
+    listPorts: () => ipcRenderer.invoke('drawer:list-ports'),
+    open: (options?: { mode?: 'printer' | 'serial'; printerName?: string; comPort?: string; pin?: 0 | 1 }) =>
+      ipcRenderer.invoke('drawer:open', options),
+  },
   updater: {
     getVersion: () => ipcRenderer.invoke('updater:get-version'),
     checkForUpdates: () => ipcRenderer.invoke('updater:check'),

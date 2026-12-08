@@ -2,16 +2,18 @@ import { createRequire as e } from "node:module";
 import { fileURLToPath as t } from "url";
 import n, { dirname as r } from "path";
 import { BrowserWindow as i, app as a, ipcMain as o } from "electron";
-import { createRequire as s } from "module";
+import { promises as s } from "fs";
+import { execFile as c } from "child_process";
+import { createRequire as l } from "module";
 //#region \0rolldown/runtime.js
-var c = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), l = /* @__PURE__ */ e(import.meta.url), u = r(t(import.meta.url));
+var u = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), d = /* @__PURE__ */ e(import.meta.url), f = r(t(import.meta.url));
 Object.assign(globalThis, {
 	__filename: t(import.meta.url),
-	__dirname: u
+	__dirname: f
 });
 //#endregion
 //#region node_modules/universalify/index.js
-var d = /* @__PURE__ */ c(((e) => {
+var p = /* @__PURE__ */ u(((e) => {
 	e.fromCallback = function(e) {
 		return Object.defineProperty(function(...t) {
 			if (typeof t[t.length - 1] == "function") e.apply(this, t);
@@ -26,8 +28,8 @@ var d = /* @__PURE__ */ c(((e) => {
 			t.pop(), e.apply(this, t).then((e) => n(null, e), n);
 		}, "name", { value: e.name });
 	};
-})), f = /* @__PURE__ */ c(((e, t) => {
-	var n = l("constants"), r = process.cwd, i = null, a = process.env.GRACEFUL_FS_PLATFORM || process.platform;
+})), m = /* @__PURE__ */ u(((e, t) => {
+	var n = d("constants"), r = process.cwd, i = null, a = process.env.GRACEFUL_FS_PLATFORM || process.platform;
 	process.cwd = function() {
 		return i ||= r.call(process), i;
 	};
@@ -193,8 +195,8 @@ var d = /* @__PURE__ */ c(((e) => {
 			return !(e && e.code !== "ENOSYS" && (process.getuid && process.getuid() === 0 || e.code !== "EINVAL" && e.code !== "EPERM"));
 		}
 	}
-})), p = /* @__PURE__ */ c(((e, t) => {
-	var n = l("stream").Stream;
+})), h = /* @__PURE__ */ u(((e, t) => {
+	var n = d("stream").Stream;
 	t.exports = r;
 	function r(e) {
 		return {
@@ -252,7 +254,7 @@ var d = /* @__PURE__ */ c(((e) => {
 			]), this.flush());
 		}
 	}
-})), m = /* @__PURE__ */ c(((e, t) => {
+})), g = /* @__PURE__ */ u(((e, t) => {
 	t.exports = r;
 	var n = Object.getPrototypeOf || function(e) {
 		return e.__proto__;
@@ -265,21 +267,21 @@ var d = /* @__PURE__ */ c(((e) => {
 			Object.defineProperty(t, n, Object.getOwnPropertyDescriptor(e, n));
 		}), t;
 	}
-})), h = /* @__PURE__ */ c(((e, t) => {
-	var n = l("fs"), r = f(), i = p(), a = m(), o = l("util"), s, c;
+})), _ = /* @__PURE__ */ u(((e, t) => {
+	var n = d("fs"), r = m(), i = h(), a = g(), o = d("util"), s, c;
 	/* istanbul ignore else - node 0.x polyfill */
 	typeof Symbol == "function" && typeof Symbol.for == "function" ? (s = Symbol.for("graceful-fs.queue"), c = Symbol.for("graceful-fs.previous")) : (s = "___graceful-fs.queue", c = "___graceful-fs.previous");
-	function u() {}
-	function d(e, t) {
+	function l() {}
+	function u(e, t) {
 		Object.defineProperty(e, s, { get: function() {
 			return t;
 		} });
 	}
-	var h = u;
-	o.debuglog ? h = o.debuglog("gfs4") : /\bgfs4\b/i.test(process.env.NODE_DEBUG || "") && (h = function() {
+	var f = l;
+	o.debuglog ? f = o.debuglog("gfs4") : /\bgfs4\b/i.test(process.env.NODE_DEBUG || "") && (f = function() {
 		var e = o.format.apply(o, arguments);
 		e = "GFS4: " + e.split(/\n/).join("\nGFS4: "), console.error(e);
-	}), n[s] || (d(n, global[s] || []), n.close = (function(e) {
+	}), n[s] || (u(n, global[s] || []), n.close = (function(e) {
 		function t(t, r) {
 			return e.call(n, t, function(e) {
 				e || y(), typeof r == "function" && r.apply(this, arguments);
@@ -292,10 +294,10 @@ var d = /* @__PURE__ */ c(((e) => {
 		}
 		return Object.defineProperty(t, c, { value: e }), t;
 	})(n.closeSync), /\bgfs4\b/i.test(process.env.NODE_DEBUG || "") && process.on("exit", function() {
-		h(n[s]), l("assert").equal(n[s].length, 0);
-	})), global[s] || d(global, n[s]), t.exports = g(a(n)), process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !n.__patched && (t.exports = g(n), n.__patched = !0);
-	function g(e) {
-		r(e), e.gracefulify = g, e.createReadStream = T, e.createWriteStream = E;
+		f(n[s]), d("assert").equal(n[s].length, 0);
+	})), global[s] || u(global, n[s]), t.exports = p(a(n)), process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !n.__patched && (t.exports = p(n), n.__patched = !0);
+	function p(e) {
+		r(e), e.gracefulify = p, e.createReadStream = ee, e.createWriteStream = T;
 		var t = e.readFile;
 		e.readFile = n;
 		function n(e, n, r) {
@@ -380,9 +382,9 @@ var d = /* @__PURE__ */ c(((e) => {
 			}
 		}
 		var d = e.readdir;
-		e.readdir = p;
+		e.readdir = m;
 		var f = /^v[0-5]\./;
-		function p(e, t, n) {
+		function m(e, t, n) {
 			typeof t == "function" && (n = t, t = null);
 			var r = f.test(process.version) ? function(e, t, n, r) {
 				return d(e, i(e, t, n, r));
@@ -407,11 +409,11 @@ var d = /* @__PURE__ */ c(((e) => {
 			}
 		}
 		if (process.version.substr(0, 4) === "v0.8") {
-			var m = i(e);
-			x = m.ReadStream, C = m.WriteStream;
+			var h = i(e);
+			x = h.ReadStream, C = h.WriteStream;
 		}
-		var h = e.ReadStream;
-		h && (x.prototype = Object.create(h.prototype), x.prototype.open = S);
+		var g = e.ReadStream;
+		g && (x.prototype = Object.create(g.prototype), x.prototype.open = S);
 		var v = e.WriteStream;
 		v && (C.prototype = Object.create(v.prototype), C.prototype.open = w), Object.defineProperty(e, "ReadStream", {
 			get: function() {
@@ -455,11 +457,11 @@ var d = /* @__PURE__ */ c(((e) => {
 			configurable: !0
 		});
 		function x(e, t) {
-			return this instanceof x ? (h.apply(this, arguments), this) : x.apply(Object.create(x.prototype), arguments);
+			return this instanceof x ? (g.apply(this, arguments), this) : x.apply(Object.create(x.prototype), arguments);
 		}
 		function S() {
 			var e = this;
-			O(e.path, e.flags, e.mode, function(t, n) {
+			D(e.path, e.flags, e.mode, function(t, n) {
 				t ? (e.autoClose && e.destroy(), e.emit("error", t)) : (e.fd = n, e.emit("open", n), e.read());
 			});
 		}
@@ -468,22 +470,22 @@ var d = /* @__PURE__ */ c(((e) => {
 		}
 		function w() {
 			var e = this;
-			O(e.path, e.flags, e.mode, function(t, n) {
+			D(e.path, e.flags, e.mode, function(t, n) {
 				t ? (e.destroy(), e.emit("error", t)) : (e.fd = n, e.emit("open", n));
 			});
 		}
-		function T(t, n) {
+		function ee(t, n) {
 			return new e.ReadStream(t, n);
 		}
-		function E(t, n) {
+		function T(t, n) {
 			return new e.WriteStream(t, n);
 		}
-		var D = e.open;
-		e.open = O;
-		function O(e, t, n, r) {
+		var E = e.open;
+		e.open = D;
+		function D(e, t, n, r) {
 			return typeof n == "function" && (r = n, n = null), i(e, t, n, r);
 			function i(e, t, n, r, a) {
-				return D(e, t, n, function(o, s) {
+				return E(e, t, n, function(o, s) {
 					o && (o.code === "EMFILE" || o.code === "ENFILE") ? _([
 						i,
 						[
@@ -502,7 +504,7 @@ var d = /* @__PURE__ */ c(((e) => {
 		return e;
 	}
 	function _(e) {
-		h("ENQUEUE", e[0].name, e[1]), n[s].push(e), b();
+		f("ENQUEUE", e[0].name, e[1]), n[s].push(e), b();
 	}
 	var v;
 	function y() {
@@ -512,20 +514,20 @@ var d = /* @__PURE__ */ c(((e) => {
 	function b() {
 		if (clearTimeout(v), v = void 0, n[s].length !== 0) {
 			var e = n[s].shift(), t = e[0], r = e[1], i = e[2], a = e[3], o = e[4];
-			if (a === void 0) h("RETRY", t.name, r), t.apply(null, r);
+			if (a === void 0) f("RETRY", t.name, r), t.apply(null, r);
 			else if (Date.now() - a >= 6e4) {
-				h("TIMEOUT", t.name, r);
+				f("TIMEOUT", t.name, r);
 				var c = r.pop();
 				typeof c == "function" && c.call(null, i);
 			} else {
 				var l = Date.now() - o, u = Math.max(o - a, 1);
-				l >= Math.min(u * 1.2, 100) ? (h("RETRY", t.name, r), t.apply(null, r.concat([a]))) : n[s].push(e);
+				l >= Math.min(u * 1.2, 100) ? (f("RETRY", t.name, r), t.apply(null, r.concat([a]))) : n[s].push(e);
 			}
 			v === void 0 && (v = setTimeout(b, 0));
 		}
 	}
-})), g = /* @__PURE__ */ c(((e) => {
-	var t = d().fromCallback, n = h(), r = (/* @__PURE__ */ "access.appendFile.chmod.chown.close.copyFile.fchmod.fchown.fdatasync.fstat.fsync.ftruncate.futimes.lchmod.lchown.link.lstat.mkdir.mkdtemp.open.opendir.readdir.readFile.readlink.realpath.rename.rm.rmdir.stat.symlink.truncate.unlink.utimes.writeFile".split(".")).filter((e) => typeof n[e] == "function");
+})), v = /* @__PURE__ */ u(((e) => {
+	var t = p().fromCallback, n = _(), r = (/* @__PURE__ */ "access.appendFile.chmod.chown.close.copyFile.fchmod.fchown.fdatasync.fstat.fsync.ftruncate.futimes.lchmod.lchown.link.lstat.mkdir.mkdtemp.open.opendir.readdir.readFile.readlink.realpath.rename.rm.rmdir.stat.symlink.truncate.unlink.utimes.writeFile".split(".")).filter((e) => typeof n[e] == "function");
 	Object.assign(e, n), r.forEach((r) => {
 		e[r] = t(n[r]);
 	}), e.exists = function(e, t) {
@@ -561,16 +563,16 @@ var d = /* @__PURE__ */ c(((e) => {
 			});
 		});
 	}), typeof n.realpath.native == "function" ? e.realpath.native = t(n.realpath.native) : process.emitWarning("fs.realpath.native is not a function. Is fs being monkey-patched?", "Warning", "fs-extra-WARN0003");
-})), _ = /* @__PURE__ */ c(((e, t) => {
-	var n = l("path");
+})), y = /* @__PURE__ */ u(((e, t) => {
+	var n = d("path");
 	t.exports.checkPath = function(e) {
 		if (process.platform === "win32" && /[<>:"|?*]/.test(e.replace(n.parse(e).root, ""))) {
 			let t = /* @__PURE__ */ Error(`Path contains invalid characters: ${e}`);
 			throw t.code = "EINVAL", t;
 		}
 	};
-})), v = /* @__PURE__ */ c(((e, t) => {
-	var n = g(), { checkPath: r } = _(), i = (e) => typeof e == "number" ? e : {
+})), b = /* @__PURE__ */ u(((e, t) => {
+	var n = v(), { checkPath: r } = y(), i = (e) => typeof e == "number" ? e : {
 		mode: 511,
 		...e
 	}.mode;
@@ -581,8 +583,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		mode: i(t),
 		recursive: !0
 	}));
-})), y = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromPromise, { makeDir: r, makeDirSync: i } = v(), a = n(r);
+})), x = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromPromise, { makeDir: r, makeDirSync: i } = b(), a = n(r);
 	t.exports = {
 		mkdirs: a,
 		mkdirsSync: i,
@@ -591,8 +593,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		ensureDir: a,
 		ensureDirSync: i
 	};
-})), b = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromPromise, r = g();
+})), S = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromPromise, r = v();
 	function i(e) {
 		return r.access(e).then(() => !0).catch(() => !1);
 	}
@@ -600,8 +602,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		pathExists: n(i),
 		pathExistsSync: r.existsSync
 	};
-})), x = /* @__PURE__ */ c(((e, t) => {
-	var n = h();
+})), C = /* @__PURE__ */ u(((e, t) => {
+	var n = _();
 	function r(e, t, r, i) {
 		n.open(e, "r+", (e, a) => {
 			if (e) return i(e);
@@ -620,8 +622,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		utimesMillis: r,
 		utimesMillisSync: i
 	};
-})), S = /* @__PURE__ */ c(((e, t) => {
-	var n = g(), r = l("path"), i = l("util");
+})), w = /* @__PURE__ */ u(((e, t) => {
+	var n = v(), r = d("path"), i = d("util");
 	function a(e, t, r) {
 		let i = r.dereference ? (e) => n.stat(e, { bigint: !0 }) : (e) => n.lstat(e, { bigint: !0 });
 		return Promise.all([i(e), i(t).catch((e) => {
@@ -691,12 +693,12 @@ var d = /* @__PURE__ */ c(((e) => {
 			destStat: s
 		};
 	}
-	function u(e, t, i, a, o) {
+	function l(e, t, i, a, o) {
 		let s = r.resolve(r.dirname(e)), c = r.resolve(r.dirname(i));
 		if (c === s || c === r.parse(c).root) return o();
-		n.stat(c, { bigint: !0 }, (n, r) => n ? n.code === "ENOENT" ? o() : o(n) : f(t, r) ? o(Error(m(e, i, a))) : u(e, t, c, a, o));
+		n.stat(c, { bigint: !0 }, (n, r) => n ? n.code === "ENOENT" ? o() : o(n) : f(t, r) ? o(Error(m(e, i, a))) : l(e, t, c, a, o));
 	}
-	function d(e, t, i, a) {
+	function u(e, t, i, a) {
 		let o = r.resolve(r.dirname(e)), s = r.resolve(r.dirname(i));
 		if (s === o || s === r.parse(s).root) return;
 		let c;
@@ -707,7 +709,7 @@ var d = /* @__PURE__ */ c(((e) => {
 			throw e;
 		}
 		if (f(t, c)) throw Error(m(e, i, a));
-		return d(e, t, s, a);
+		return u(e, t, s, a);
 	}
 	function f(e, t) {
 		return t.ino && t.dev && t.ino === e.ino && t.dev === e.dev;
@@ -722,21 +724,21 @@ var d = /* @__PURE__ */ c(((e) => {
 	t.exports = {
 		checkPaths: s,
 		checkPathsSync: c,
-		checkParentPaths: u,
-		checkParentPathsSync: d,
+		checkParentPaths: l,
+		checkParentPathsSync: u,
 		isSrcSubdir: p,
 		areIdentical: f
 	};
-})), C = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = l("path"), i = y().mkdirs, a = b().pathExists, o = x().utimesMillis, s = S();
+})), ee = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = d("path"), i = x().mkdirs, a = S().pathExists, o = C().utimesMillis, s = w();
 	function c(e, t, n, r) {
 		typeof n == "function" && !r ? (r = n, n = {}) : typeof n == "function" && (n = { filter: n }), r ||= function() {}, n ||= {}, n.clobber = "clobber" in n ? !!n.clobber : !0, n.overwrite = "overwrite" in n ? !!n.overwrite : n.clobber, n.preserveTimestamps && process.arch === "ia32" && process.emitWarning("Using the preserveTimestamps option in 32-bit node is not recommended;\n\n	see https://github.com/jprichardson/node-fs-extra/issues/269", "Warning", "fs-extra-WARN0001"), s.checkPaths(e, t, "copy", n, (i, a) => {
 			if (i) return r(i);
 			let { srcStat: o, destStat: c } = a;
-			s.checkParentPaths(e, o, t, "copy", (i) => i ? r(i) : n.filter ? d(u, c, e, t, n, r) : u(c, e, t, n, r));
+			s.checkParentPaths(e, o, t, "copy", (i) => i ? r(i) : n.filter ? u(l, c, e, t, n, r) : l(c, e, t, n, r));
 		});
 	}
-	function u(e, t, n, o, s) {
+	function l(e, t, n, o, s) {
 		let c = r.dirname(n);
 		a(c, (r, a) => {
 			if (r) return s(r);
@@ -744,81 +746,81 @@ var d = /* @__PURE__ */ c(((e) => {
 			i(c, (r) => r ? s(r) : p(e, t, n, o, s));
 		});
 	}
-	function d(e, t, n, r, i, a) {
+	function u(e, t, n, r, i, a) {
 		Promise.resolve(i.filter(n, r)).then((o) => o ? e(t, n, r, i, a) : a(), (e) => a(e));
 	}
 	function f(e, t, n, r, i) {
-		return r.filter ? d(p, e, t, n, r, i) : p(e, t, n, r, i);
+		return r.filter ? u(p, e, t, n, r, i) : p(e, t, n, r, i);
 	}
 	function p(e, t, r, i, a) {
-		(i.dereference ? n.stat : n.lstat)(t, (n, o) => n ? a(n) : o.isDirectory() ? O(o, e, t, r, i, a) : o.isFile() || o.isCharacterDevice() || o.isBlockDevice() ? m(o, e, t, r, i, a) : o.isSymbolicLink() ? M(e, t, r, i, a) : o.isSocket() ? a(/* @__PURE__ */ Error(`Cannot copy a socket file: ${t}`)) : o.isFIFO() ? a(/* @__PURE__ */ Error(`Cannot copy a FIFO pipe: ${t}`)) : a(/* @__PURE__ */ Error(`Unknown file: ${t}`)));
+		(i.dereference ? n.stat : n.lstat)(t, (n, o) => n ? a(n) : o.isDirectory() ? D(o, e, t, r, i, a) : o.isFile() || o.isCharacterDevice() || o.isBlockDevice() ? m(o, e, t, r, i, a) : o.isSymbolicLink() ? j(e, t, r, i, a) : o.isSocket() ? a(/* @__PURE__ */ Error(`Cannot copy a socket file: ${t}`)) : o.isFIFO() ? a(/* @__PURE__ */ Error(`Cannot copy a FIFO pipe: ${t}`)) : a(/* @__PURE__ */ Error(`Unknown file: ${t}`)));
 	}
 	function m(e, t, n, r, i, a) {
-		return t ? g(e, n, r, i, a) : _(e, n, r, i, a);
+		return t ? h(e, n, r, i, a) : g(e, n, r, i, a);
 	}
-	function g(e, t, r, i, a) {
-		if (i.overwrite) n.unlink(r, (n) => n ? a(n) : _(e, t, r, i, a));
+	function h(e, t, r, i, a) {
+		if (i.overwrite) n.unlink(r, (n) => n ? a(n) : g(e, t, r, i, a));
 		else if (i.errorOnExist) return a(/* @__PURE__ */ Error(`'${r}' already exists`));
 		else return a();
 	}
-	function _(e, t, r, i, a) {
-		n.copyFile(t, r, (n) => n ? a(n) : i.preserveTimestamps ? v(e.mode, t, r, a) : E(r, e.mode, a));
+	function g(e, t, r, i, a) {
+		n.copyFile(t, r, (n) => n ? a(n) : i.preserveTimestamps ? v(e.mode, t, r, a) : T(r, e.mode, a));
 	}
 	function v(e, t, n, r) {
-		return C(e) ? w(n, e, (i) => i ? r(i) : T(e, t, n, r)) : T(e, t, n, r);
+		return y(e) ? b(n, e, (i) => i ? r(i) : ee(e, t, n, r)) : ee(e, t, n, r);
 	}
-	function C(e) {
+	function y(e) {
 		return !(e & 128);
 	}
-	function w(e, t, n) {
-		return E(e, t | 128, n);
+	function b(e, t, n) {
+		return T(e, t | 128, n);
 	}
-	function T(e, t, n, r) {
-		D(t, n, (t) => t ? r(t) : E(n, e, r));
+	function ee(e, t, n, r) {
+		E(t, n, (t) => t ? r(t) : T(n, e, r));
 	}
-	function E(e, t, r) {
+	function T(e, t, r) {
 		return n.chmod(e, t, r);
 	}
-	function D(e, t, r) {
+	function E(e, t, r) {
 		n.stat(e, (e, n) => e ? r(e) : o(t, n.atime, n.mtime, r));
 	}
-	function O(e, t, n, r, i, a) {
-		return t ? ee(n, r, i, a) : k(e.mode, n, r, i, a);
+	function D(e, t, n, r, i, a) {
+		return t ? te(n, r, i, a) : O(e.mode, n, r, i, a);
 	}
-	function k(e, t, r, i, a) {
+	function O(e, t, r, i, a) {
 		n.mkdir(r, (n) => {
 			if (n) return a(n);
-			ee(t, r, i, (t) => t ? a(t) : E(r, e, a));
+			te(t, r, i, (t) => t ? a(t) : T(r, e, a));
 		});
 	}
-	function ee(e, t, r, i) {
-		n.readdir(e, (n, a) => n ? i(n) : A(a, e, t, r, i));
+	function te(e, t, r, i) {
+		n.readdir(e, (n, a) => n ? i(n) : k(a, e, t, r, i));
 	}
-	function A(e, t, n, r, i) {
+	function k(e, t, n, r, i) {
 		let a = e.pop();
-		return a ? j(e, a, t, n, r, i) : i();
+		return a ? A(e, a, t, n, r, i) : i();
 	}
-	function j(e, t, n, i, a, o) {
+	function A(e, t, n, i, a, o) {
 		let c = r.join(n, t), l = r.join(i, t);
 		s.checkPaths(c, l, "copy", a, (t, r) => {
 			if (t) return o(t);
 			let { destStat: s } = r;
-			f(s, c, l, a, (t) => t ? o(t) : A(e, n, i, a, o));
+			f(s, c, l, a, (t) => t ? o(t) : k(e, n, i, a, o));
 		});
 	}
-	function M(e, t, i, a, o) {
+	function j(e, t, i, a, o) {
 		n.readlink(t, (t, c) => {
 			if (t) return o(t);
-			if (a.dereference && (c = r.resolve(process.cwd(), c)), e) n.readlink(i, (t, l) => t ? t.code === "EINVAL" || t.code === "UNKNOWN" ? n.symlink(c, i, o) : o(t) : (a.dereference && (l = r.resolve(process.cwd(), l)), s.isSrcSubdir(c, l) ? o(/* @__PURE__ */ Error(`Cannot copy '${c}' to a subdirectory of itself, '${l}'.`)) : e.isDirectory() && s.isSrcSubdir(l, c) ? o(/* @__PURE__ */ Error(`Cannot overwrite '${l}' with '${c}'.`)) : N(c, i, o)));
+			if (a.dereference && (c = r.resolve(process.cwd(), c)), e) n.readlink(i, (t, l) => t ? t.code === "EINVAL" || t.code === "UNKNOWN" ? n.symlink(c, i, o) : o(t) : (a.dereference && (l = r.resolve(process.cwd(), l)), s.isSrcSubdir(c, l) ? o(/* @__PURE__ */ Error(`Cannot copy '${c}' to a subdirectory of itself, '${l}'.`)) : e.isDirectory() && s.isSrcSubdir(l, c) ? o(/* @__PURE__ */ Error(`Cannot overwrite '${l}' with '${c}'.`)) : M(c, i, o)));
 			else return n.symlink(c, i, o);
 		});
 	}
-	function N(e, t, r) {
+	function M(e, t, r) {
 		n.unlink(t, (i) => i ? r(i) : n.symlink(e, t, r));
 	}
 	t.exports = c;
-})), w = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = l("path"), i = y().mkdirsSync, a = x().utimesMillisSync, o = S();
+})), T = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = d("path"), i = x().mkdirsSync, a = C().utimesMillisSync, o = w();
 	function s(e, t, n) {
 		typeof n == "function" && (n = { filter: n }), n ||= {}, n.clobber = "clobber" in n ? !!n.clobber : !0, n.overwrite = "overwrite" in n ? !!n.overwrite : n.clobber, n.preserveTimestamps && process.arch === "ia32" && process.emitWarning("Using the preserveTimestamps option in 32-bit node is not recommended;\n\n	see https://github.com/jprichardson/node-fs-extra/issues/269", "Warning", "fs-extra-WARN0002");
 		let { srcStat: r, destStat: i } = o.checkPathsSync(e, t, "copy", n);
@@ -827,16 +829,16 @@ var d = /* @__PURE__ */ c(((e) => {
 	function c(e, t, a, o) {
 		if (o.filter && !o.filter(t, a)) return;
 		let s = r.dirname(a);
-		return n.existsSync(s) || i(s), d(e, t, a, o);
+		return n.existsSync(s) || i(s), u(e, t, a, o);
 	}
-	function u(e, t, n, r) {
-		if (!r.filter || r.filter(t, n)) return d(e, t, n, r);
+	function l(e, t, n, r) {
+		if (!r.filter || r.filter(t, n)) return u(e, t, n, r);
 	}
-	function d(e, t, r, i) {
+	function u(e, t, r, i) {
 		let a = (i.dereference ? n.statSync : n.lstatSync)(t);
-		if (a.isDirectory()) return w(a, e, t, r, i);
+		if (a.isDirectory()) return S(a, e, t, r, i);
 		if (a.isFile() || a.isCharacterDevice() || a.isBlockDevice()) return f(a, e, t, r, i);
-		if (a.isSymbolicLink()) return O(e, t, r, i);
+		if (a.isSymbolicLink()) return D(e, t, r, i);
 		throw a.isSocket() ? Error(`Cannot copy a socket file: ${t}`) : a.isFIFO() ? Error(`Cannot copy a FIFO pipe: ${t}`) : Error(`Unknown file: ${t}`);
 	}
 	function f(e, t, n, r, i) {
@@ -847,38 +849,38 @@ var d = /* @__PURE__ */ c(((e) => {
 		if (i.errorOnExist) throw Error(`'${r}' already exists`);
 	}
 	function m(e, t, r, i) {
-		return n.copyFileSync(t, r), i.preserveTimestamps && g(e.mode, t, r), b(r, e.mode);
+		return n.copyFileSync(t, r), i.preserveTimestamps && h(e.mode, t, r), y(r, e.mode);
 	}
-	function g(e, t, n) {
-		return _(e) && v(n, e), C(t, n);
+	function h(e, t, n) {
+		return g(e) && v(n, e), b(t, n);
 	}
-	function _(e) {
+	function g(e) {
 		return !(e & 128);
 	}
 	function v(e, t) {
-		return b(e, t | 128);
+		return y(e, t | 128);
 	}
-	function b(e, t) {
+	function y(e, t) {
 		return n.chmodSync(e, t);
 	}
-	function C(e, t) {
+	function b(e, t) {
 		let r = n.statSync(e);
 		return a(t, r.atime, r.mtime);
 	}
-	function w(e, t, n, r, i) {
-		return t ? E(n, r, i) : T(e.mode, n, r, i);
+	function S(e, t, n, r, i) {
+		return t ? T(n, r, i) : ee(e.mode, n, r, i);
 	}
-	function T(e, t, r, i) {
-		return n.mkdirSync(r), E(t, r, i), b(r, e);
+	function ee(e, t, r, i) {
+		return n.mkdirSync(r), T(t, r, i), y(r, e);
 	}
-	function E(e, t, r) {
-		n.readdirSync(e).forEach((n) => D(n, e, t, r));
+	function T(e, t, r) {
+		n.readdirSync(e).forEach((n) => E(n, e, t, r));
 	}
-	function D(e, t, n, i) {
+	function E(e, t, n, i) {
 		let a = r.join(t, e), s = r.join(n, e), { destStat: c } = o.checkPathsSync(a, s, "copy", i);
-		return u(c, a, s, i);
+		return l(c, a, s, i);
 	}
-	function O(e, t, i, a) {
+	function D(e, t, i, a) {
 		let s = n.readlinkSync(t);
 		if (a.dereference && (s = r.resolve(process.cwd(), s)), e) {
 			let e;
@@ -890,22 +892,22 @@ var d = /* @__PURE__ */ c(((e) => {
 			}
 			if (a.dereference && (e = r.resolve(process.cwd(), e)), o.isSrcSubdir(s, e)) throw Error(`Cannot copy '${s}' to a subdirectory of itself, '${e}'.`);
 			if (n.statSync(i).isDirectory() && o.isSrcSubdir(e, s)) throw Error(`Cannot overwrite '${e}' with '${s}'.`);
-			return k(s, i);
+			return O(s, i);
 		}
 		return n.symlinkSync(s, i);
 	}
-	function k(e, t) {
+	function O(e, t) {
 		return n.unlinkSync(t), n.symlinkSync(e, t);
 	}
 	t.exports = s;
-})), T = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback;
+})), E = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback;
 	t.exports = {
-		copy: n(C()),
-		copySync: w()
+		copy: n(ee()),
+		copySync: T()
 	};
-})), E = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = l("path"), i = l("assert"), a = process.platform === "win32";
+})), D = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = d("path"), i = d("assert"), a = process.platform === "win32";
 	function o(e) {
 		[
 			"unlink",
@@ -935,26 +937,26 @@ var d = /* @__PURE__ */ c(((e) => {
 	function c(e, t, n) {
 		i(e), i(t), i(typeof n == "function"), t.lstat(e, (r, i) => {
 			if (r && r.code === "ENOENT") return n(null);
-			if (r && r.code === "EPERM" && a) return u(e, t, r, n);
+			if (r && r.code === "EPERM" && a) return l(e, t, r, n);
 			if (i && i.isDirectory()) return f(e, t, r, n);
 			t.unlink(e, (r) => {
 				if (r) {
 					if (r.code === "ENOENT") return n(null);
-					if (r.code === "EPERM") return a ? u(e, t, r, n) : f(e, t, r, n);
+					if (r.code === "EPERM") return a ? l(e, t, r, n) : f(e, t, r, n);
 					if (r.code === "EISDIR") return f(e, t, r, n);
 				}
 				return n(r);
 			});
 		});
 	}
-	function u(e, t, n, r) {
+	function l(e, t, n, r) {
 		i(e), i(t), i(typeof r == "function"), t.chmod(e, 438, (i) => {
 			i ? r(i.code === "ENOENT" ? null : n) : t.stat(e, (i, a) => {
 				i ? r(i.code === "ENOENT" ? null : n) : a.isDirectory() ? f(e, t, n, r) : t.unlink(e, r);
 			});
 		});
 	}
-	function d(e, t, n) {
+	function u(e, t, n) {
 		let r;
 		i(e), i(t);
 		try {
@@ -969,7 +971,7 @@ var d = /* @__PURE__ */ c(((e) => {
 			if (e.code === "ENOENT") return;
 			throw n;
 		}
-		r.isDirectory() ? g(e, t, n) : t.unlinkSync(e);
+		r.isDirectory() ? h(e, t, n) : t.unlinkSync(e);
 	}
 	function f(e, t, n, r) {
 		i(e), i(t), i(typeof r == "function"), t.rmdir(e, (i) => {
@@ -998,28 +1000,28 @@ var d = /* @__PURE__ */ c(((e) => {
 			n = t.lstatSync(e);
 		} catch (n) {
 			if (n.code === "ENOENT") return;
-			n.code === "EPERM" && a && d(e, t, n);
+			n.code === "EPERM" && a && u(e, t, n);
 		}
 		try {
-			n && n.isDirectory() ? g(e, t, null) : t.unlinkSync(e);
+			n && n.isDirectory() ? h(e, t, null) : t.unlinkSync(e);
 		} catch (n) {
 			if (n.code === "ENOENT") return;
-			if (n.code === "EPERM") return a ? d(e, t, n) : g(e, t, n);
+			if (n.code === "EPERM") return a ? u(e, t, n) : h(e, t, n);
 			if (n.code !== "EISDIR") throw n;
-			g(e, t, n);
+			h(e, t, n);
 		}
 	}
-	function g(e, t, n) {
+	function h(e, t, n) {
 		i(e), i(t);
 		try {
 			t.rmdirSync(e);
 		} catch (r) {
 			if (r.code === "ENOTDIR") throw n;
-			if (r.code === "ENOTEMPTY" || r.code === "EEXIST" || r.code === "EPERM") _(e, t);
+			if (r.code === "ENOTEMPTY" || r.code === "EEXIST" || r.code === "EPERM") g(e, t);
 			else if (r.code !== "ENOENT") throw r;
 		}
 	}
-	function _(e, t) {
+	function g(e, t) {
 		if (i(e), i(t), t.readdirSync(e).forEach((n) => m(r.join(e, n), t)), a) {
 			let n = Date.now();
 			do
@@ -1030,8 +1032,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		} else return t.rmdirSync(e, t);
 	}
 	t.exports = s, s.sync = m;
-})), D = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = d().fromCallback, i = E();
+})), O = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = p().fromCallback, i = D();
 	function a(e, t) {
 		if (n.rm) return n.rm(e, {
 			recursive: !0,
@@ -1050,8 +1052,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		remove: r(a),
 		removeSync: o
 	};
-})), O = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromPromise, r = g(), i = l("path"), a = y(), o = D(), s = n(async function(e) {
+})), te = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromPromise, r = v(), i = d("path"), a = x(), o = O(), s = n(async function(e) {
 		let t;
 		try {
 			t = await r.readdir(e);
@@ -1077,8 +1079,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		emptyDir: s,
 		emptydir: s
 	};
-})), k = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback, r = l("path"), i = h(), a = y();
+})), k = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback, r = d("path"), i = _(), a = x();
 	function o(e, t) {
 		function n() {
 			i.writeFile(e, "", (e) => {
@@ -1119,8 +1121,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		createFile: n(o),
 		createFileSync: s
 	};
-})), ee = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback, r = l("path"), i = h(), a = y(), o = b().pathExists, { areIdentical: s } = S();
+})), A = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback, r = d("path"), i = _(), a = x(), o = S().pathExists, { areIdentical: s } = w();
 	function c(e, t, n) {
 		function c(e, t) {
 			i.link(e, t, (e) => {
@@ -1144,7 +1146,7 @@ var d = /* @__PURE__ */ c(((e) => {
 			});
 		});
 	}
-	function u(e, t) {
+	function l(e, t) {
 		let n;
 		try {
 			n = i.lstatSync(t);
@@ -1160,10 +1162,10 @@ var d = /* @__PURE__ */ c(((e) => {
 	}
 	t.exports = {
 		createLink: n(c),
-		createLinkSync: u
+		createLinkSync: l
 	};
-})), A = /* @__PURE__ */ c(((e, t) => {
-	var n = l("path"), r = h(), i = b().pathExists;
+})), j = /* @__PURE__ */ u(((e, t) => {
+	var n = d("path"), r = _(), i = S().pathExists;
 	function a(e, t, a) {
 		if (n.isAbsolute(e)) return r.lstat(e, (t) => t ? (t.message = t.message.replace("lstat", "ensureSymlink"), a(t)) : a(null, {
 			toCwd: e,
@@ -1206,8 +1208,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		symlinkPaths: a,
 		symlinkPathsSync: o
 	};
-})), j = /* @__PURE__ */ c(((e, t) => {
-	var n = h();
+})), M = /* @__PURE__ */ u(((e, t) => {
+	var n = _();
 	function r(e, t, r) {
 		if (r = typeof t == "function" ? t : r, t = typeof t != "function" && t, t) return r(null, t);
 		n.lstat(e, (e, n) => {
@@ -1229,23 +1231,23 @@ var d = /* @__PURE__ */ c(((e) => {
 		symlinkType: r,
 		symlinkTypeSync: i
 	};
-})), M = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback, r = l("path"), i = g(), a = y(), o = a.mkdirs, s = a.mkdirsSync, c = A(), u = c.symlinkPaths, f = c.symlinkPathsSync, p = j(), m = p.symlinkType, h = p.symlinkTypeSync, _ = b().pathExists, { areIdentical: v } = S();
-	function x(e, t, n, r) {
+})), N = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback, r = d("path"), i = v(), a = x(), o = a.mkdirs, s = a.mkdirsSync, c = j(), l = c.symlinkPaths, u = c.symlinkPathsSync, f = M(), m = f.symlinkType, h = f.symlinkTypeSync, g = S().pathExists, { areIdentical: _ } = w();
+	function y(e, t, n, r) {
 		r = typeof n == "function" ? n : r, n = typeof n != "function" && n, i.lstat(t, (a, o) => {
 			!a && o.isSymbolicLink() ? Promise.all([i.stat(e), i.stat(t)]).then(([i, a]) => {
-				if (v(i, a)) return r(null);
-				C(e, t, n, r);
-			}) : C(e, t, n, r);
+				if (_(i, a)) return r(null);
+				b(e, t, n, r);
+			}) : b(e, t, n, r);
 		});
 	}
-	function C(e, t, n, a) {
-		u(e, t, (s, c) => {
+	function b(e, t, n, a) {
+		l(e, t, (s, c) => {
 			if (s) return a(s);
 			e = c.toDst, m(c.toCwd, n, (n, s) => {
 				if (n) return a(n);
 				let c = r.dirname(t);
-				_(c, (n, r) => {
+				g(c, (n, r) => {
 					if (n) return a(n);
 					if (r) return i.symlink(e, t, s, a);
 					o(c, (n) => {
@@ -1256,23 +1258,23 @@ var d = /* @__PURE__ */ c(((e) => {
 			});
 		});
 	}
-	function w(e, t, n) {
+	function C(e, t, n) {
 		let a;
 		try {
 			a = i.lstatSync(t);
 		} catch {}
-		if (a && a.isSymbolicLink() && v(i.statSync(e), i.statSync(t))) return;
-		let o = f(e, t);
+		if (a && a.isSymbolicLink() && _(i.statSync(e), i.statSync(t))) return;
+		let o = u(e, t);
 		e = o.toDst, n = h(o.toCwd, n);
 		let c = r.dirname(t);
 		return i.existsSync(c) || s(c), i.symlinkSync(e, t, n);
 	}
 	t.exports = {
-		createSymlink: n(x),
-		createSymlinkSync: w
+		createSymlink: n(y),
+		createSymlinkSync: C
 	};
-})), N = /* @__PURE__ */ c(((e, t) => {
-	var { createFile: n, createFileSync: r } = k(), { createLink: i, createLinkSync: a } = ee(), { createSymlink: o, createSymlinkSync: s } = M();
+})), P = /* @__PURE__ */ u(((e, t) => {
+	var { createFile: n, createFileSync: r } = k(), { createLink: i, createLinkSync: a } = A(), { createSymlink: o, createSymlinkSync: s } = N();
 	t.exports = {
 		createFile: n,
 		createFileSync: r,
@@ -1287,7 +1289,7 @@ var d = /* @__PURE__ */ c(((e) => {
 		ensureSymlink: o,
 		ensureSymlinkSync: s
 	};
-})), P = /* @__PURE__ */ c(((e, t) => {
+})), ne = /* @__PURE__ */ u(((e, t) => {
 	function n(e, { EOL: t = "\n", finalEOL: n = !0, replacer: r = null, spaces: i } = {}) {
 		let a = n ? t : "", o = JSON.stringify(e, r, i);
 		if (o === void 0) throw TypeError(`Converting ${typeof e} value to JSON is not supported`);
@@ -1300,14 +1302,14 @@ var d = /* @__PURE__ */ c(((e) => {
 		stringify: n,
 		stripBom: r
 	};
-})), F = /* @__PURE__ */ c(((e, t) => {
+})), F = /* @__PURE__ */ u(((e, t) => {
 	var n;
 	try {
-		n = h();
+		n = _();
 	} catch {
-		n = l("fs");
+		n = d("fs");
 	}
-	var r = d(), { stringify: i, stripBom: a } = P();
+	var r = p(), { stringify: i, stripBom: a } = ne();
 	async function o(e, t = {}) {
 		typeof t == "string" && (t = { encoding: t });
 		let i = t.fs || n, o = "throws" in t ? t.throws : !0, s = await r.fromCallback(i.readFile)(e, t);
@@ -1333,22 +1335,22 @@ var d = /* @__PURE__ */ c(((e) => {
 			return null;
 		}
 	}
-	async function u(e, t, a = {}) {
+	async function l(e, t, a = {}) {
 		let o = a.fs || n, s = i(t, a);
 		await r.fromCallback(o.writeFile)(e, s, a);
 	}
-	var f = r.fromPromise(u);
-	function p(e, t, r = {}) {
+	var u = r.fromPromise(l);
+	function f(e, t, r = {}) {
 		let a = r.fs || n, o = i(t, r);
 		return a.writeFileSync(e, o, r);
 	}
 	t.exports = {
 		readFile: s,
 		readFileSync: c,
-		writeFile: f,
-		writeFileSync: p
+		writeFile: u,
+		writeFileSync: f
 	};
-})), te = /* @__PURE__ */ c(((e, t) => {
+})), re = /* @__PURE__ */ u(((e, t) => {
 	var n = F();
 	t.exports = {
 		readJson: n.readFile,
@@ -1356,8 +1358,8 @@ var d = /* @__PURE__ */ c(((e) => {
 		writeJson: n.writeFile,
 		writeJsonSync: n.writeFileSync
 	};
-})), I = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback, r = h(), i = l("path"), a = y(), o = b().pathExists;
+})), I = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback, r = _(), i = d("path"), a = x(), o = S().pathExists;
 	function s(e, t, n, s) {
 		typeof n == "function" && (s = n, n = "utf8");
 		let c = i.dirname(e);
@@ -1379,37 +1381,37 @@ var d = /* @__PURE__ */ c(((e) => {
 		outputFile: n(s),
 		outputFileSync: c
 	};
-})), ne = /* @__PURE__ */ c(((e, t) => {
-	var { stringify: n } = P(), { outputFile: r } = I();
+})), ie = /* @__PURE__ */ u(((e, t) => {
+	var { stringify: n } = ne(), { outputFile: r } = I();
 	async function i(e, t, i = {}) {
 		await r(e, n(t, i), i);
 	}
 	t.exports = i;
-})), re = /* @__PURE__ */ c(((e, t) => {
-	var { stringify: n } = P(), { outputFileSync: r } = I();
+})), L = /* @__PURE__ */ u(((e, t) => {
+	var { stringify: n } = ne(), { outputFileSync: r } = I();
 	function i(e, t, i) {
 		r(e, n(t, i), i);
 	}
 	t.exports = i;
-})), ie = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromPromise, r = te();
-	r.outputJson = n(ne()), r.outputJsonSync = re(), r.outputJSON = r.outputJson, r.outputJSONSync = r.outputJsonSync, r.writeJSON = r.writeJson, r.writeJSONSync = r.writeJsonSync, r.readJSON = r.readJson, r.readJSONSync = r.readJsonSync, t.exports = r;
-})), L = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = l("path"), i = T().copy, a = D().remove, o = y().mkdirp, s = b().pathExists, c = S();
-	function u(e, t, n, i) {
+})), R = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromPromise, r = re();
+	r.outputJson = n(ie()), r.outputJsonSync = L(), r.outputJSON = r.outputJson, r.outputJSONSync = r.outputJsonSync, r.writeJSON = r.writeJson, r.writeJSONSync = r.writeJsonSync, r.readJSON = r.readJson, r.readJSONSync = r.readJsonSync, t.exports = r;
+})), ae = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = d("path"), i = E().copy, a = O().remove, o = x().mkdirp, s = S().pathExists, c = w();
+	function l(e, t, n, i) {
 		typeof n == "function" && (i = n, n = {}), n ||= {};
 		let a = n.overwrite || n.clobber || !1;
 		c.checkPaths(e, t, "move", n, (n, s) => {
 			if (n) return i(n);
-			let { srcStat: l, isChangingCase: u = !1 } = s;
+			let { srcStat: l, isChangingCase: d = !1 } = s;
 			c.checkParentPaths(e, l, t, "move", (n) => {
 				if (n) return i(n);
-				if (d(t)) return f(e, t, a, u, i);
-				o(r.dirname(t), (n) => n ? i(n) : f(e, t, a, u, i));
+				if (u(t)) return f(e, t, a, d, i);
+				o(r.dirname(t), (n) => n ? i(n) : f(e, t, a, d, i));
 			});
 		});
 	}
-	function d(e) {
+	function u(e) {
 		let t = r.dirname(e);
 		return r.parse(t).root === t;
 	}
@@ -1427,19 +1429,19 @@ var d = /* @__PURE__ */ c(((e) => {
 			errorOnExist: !0
 		}, (t) => t ? r(t) : a(e, r));
 	}
-	t.exports = u;
-})), R = /* @__PURE__ */ c(((e, t) => {
-	var n = h(), r = l("path"), i = T().copySync, a = D().removeSync, o = y().mkdirpSync, s = S();
+	t.exports = l;
+})), oe = /* @__PURE__ */ u(((e, t) => {
+	var n = _(), r = d("path"), i = E().copySync, a = O().removeSync, o = x().mkdirpSync, s = w();
 	function c(e, t, n) {
 		n ||= {};
 		let i = n.overwrite || n.clobber || !1, { srcStat: a, isChangingCase: c = !1 } = s.checkPathsSync(e, t, "move", n);
-		return s.checkParentPathsSync(e, a, t, "move"), u(t) || o(r.dirname(t)), d(e, t, i, c);
+		return s.checkParentPathsSync(e, a, t, "move"), l(t) || o(r.dirname(t)), u(e, t, i, c);
 	}
-	function u(e) {
+	function l(e) {
 		let t = r.dirname(e);
 		return r.parse(t).root === t;
 	}
-	function d(e, t, r, i) {
+	function u(e, t, r, i) {
 		if (i) return f(e, t, r);
 		if (r) return a(t), f(e, t, r);
 		if (n.existsSync(t)) throw Error("dest already exists.");
@@ -1460,28 +1462,28 @@ var d = /* @__PURE__ */ c(((e) => {
 		}), a(e);
 	}
 	t.exports = c;
-})), ae = /* @__PURE__ */ c(((e, t) => {
-	var n = d().fromCallback;
+})), z = /* @__PURE__ */ u(((e, t) => {
+	var n = p().fromCallback;
 	t.exports = {
-		move: n(L()),
-		moveSync: R()
+		move: n(ae()),
+		moveSync: oe()
 	};
-})), z = /* @__PURE__ */ c(((e, t) => {
+})), B = /* @__PURE__ */ u(((e, t) => {
 	t.exports = {
-		...g(),
-		...T(),
-		...O(),
-		...N(),
-		...ie(),
-		...y(),
-		...ae(),
+		...v(),
+		...E(),
+		...te(),
+		...P(),
+		...R(),
+		...x(),
+		...z(),
 		...I(),
-		...b(),
-		...D()
+		...S(),
+		...O()
 	};
-})), B = /* @__PURE__ */ c(((e) => {
+})), V = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.CancellationError = e.CancellationToken = void 0;
-	var t = l("events");
+	var t = d("events");
 	e.CancellationToken = class extends t.EventEmitter {
 		get cancelled() {
 			return this._cancelled || this._parent != null && this._parent.cancelled;
@@ -1542,13 +1544,13 @@ var d = /* @__PURE__ */ c(((e) => {
 		}
 	};
 	e.CancellationError = n;
-})), V = /* @__PURE__ */ c(((e) => {
+})), H = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.newError = t;
 	function t(e, t) {
 		let n = Error(e);
 		return n.code = t, n;
 	}
-})), H = /* @__PURE__ */ c(((e, t) => {
+})), se = /* @__PURE__ */ u(((e, t) => {
 	var n = 1e3, r = n * 60, i = r * 60, a = i * 24, o = a * 7, s = a * 365.25;
 	t.exports = function(e, t) {
 		t ||= {};
@@ -1611,9 +1613,9 @@ var d = /* @__PURE__ */ c(((e) => {
 		var i = t >= n * 1.5;
 		return Math.round(e / n) + " " + r + (i ? "s" : "");
 	}
-})), U = /* @__PURE__ */ c(((e, t) => {
+})), ce = /* @__PURE__ */ u(((e, t) => {
 	function n(e) {
-		n.debug = n, n.default = n, n.coerce = c, n.disable = o, n.enable = i, n.enabled = s, n.humanize = H(), n.destroy = l, Object.keys(e).forEach((t) => {
+		n.debug = n, n.default = n, n.coerce = c, n.disable = o, n.enable = i, n.enabled = s, n.humanize = se(), n.destroy = l, Object.keys(e).forEach((t) => {
 			n[t] = e[t];
 		}), n.names = [], n.skips = [], n.formatters = {};
 		function t(e) {
@@ -1684,7 +1686,7 @@ var d = /* @__PURE__ */ c(((e) => {
 		return n.enable(n.load()), n;
 	}
 	t.exports = n;
-})), oe = /* @__PURE__ */ c(((e, t) => {
+})), le = /* @__PURE__ */ u(((e, t) => {
 	e.formatArgs = r, e.save = i, e.load = a, e.useColors = n, e.storage = o(), e.destroy = (() => {
 		let e = !1;
 		return () => {
@@ -1724,7 +1726,7 @@ var d = /* @__PURE__ */ c(((e) => {
 			return localStorage;
 		} catch {}
 	}
-	t.exports = U()(e);
+	t.exports = ce()(e);
 	var { formatters: s } = t.exports;
 	s.j = function(e) {
 		try {
@@ -1733,13 +1735,13 @@ var d = /* @__PURE__ */ c(((e) => {
 			return "[UnexpectedJSONParseError]: " + e.message;
 		}
 	};
-})), se = /* @__PURE__ */ c(((e, t) => {
+})), ue = /* @__PURE__ */ u(((e, t) => {
 	t.exports = (e, t = process.argv) => {
 		let n = e.startsWith("-") ? "" : e.length === 1 ? "-" : "--", r = t.indexOf(n + e), i = t.indexOf("--");
 		return r !== -1 && (i === -1 || r < i);
 	};
-})), ce = /* @__PURE__ */ c(((e, t) => {
-	var n = l("os"), r = l("tty"), i = se(), { env: a } = process, o;
+})), de = /* @__PURE__ */ u(((e, t) => {
+	var n = d("os"), r = d("tty"), i = ue(), { env: a } = process, o;
 	i("no-color") || i("no-colors") || i("color=false") || i("color=never") ? o = 0 : (i("color") || i("colors") || i("color=true") || i("color=always")) && (o = 1), "FORCE_COLOR" in a && (o = a.FORCE_COLOR === "true" ? 1 : a.FORCE_COLOR === "false" ? 0 : a.FORCE_COLOR.length === 0 ? 1 : Math.min(parseInt(a.FORCE_COLOR, 10), 3));
 	function s(e) {
 		return e !== 0 && {
@@ -1779,17 +1781,17 @@ var d = /* @__PURE__ */ c(((e) => {
 		}
 		return /-256(color)?$/i.test(a.TERM) ? 2 : /^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(a.TERM) || "COLORTERM" in a ? 1 : r;
 	}
-	function u(e) {
+	function l(e) {
 		return s(c(e, e && e.isTTY));
 	}
 	t.exports = {
-		supportsColor: u,
+		supportsColor: l,
 		stdout: s(c(!0, r.isatty(1))),
 		stderr: s(c(!0, r.isatty(2)))
 	};
-})), le = /* @__PURE__ */ c(((e, t) => {
-	var n = l("tty"), r = l("util");
-	e.init = d, e.log = s, e.formatArgs = a, e.save = c, e.load = u, e.useColors = i, e.destroy = r.deprecate(() => {}, "Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`."), e.colors = [
+})), fe = /* @__PURE__ */ u(((e, t) => {
+	var n = d("tty"), r = d("util");
+	e.init = u, e.log = s, e.formatArgs = a, e.save = c, e.load = l, e.useColors = i, e.destroy = r.deprecate(() => {}, "Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`."), e.colors = [
 		6,
 		2,
 		3,
@@ -1798,7 +1800,7 @@ var d = /* @__PURE__ */ c(((e) => {
 		1
 	];
 	try {
-		let t = ce();
+		let t = de();
 		t && (t.stderr || t).level >= 2 && (e.colors = [
 			20,
 			21,
@@ -1901,26 +1903,26 @@ var d = /* @__PURE__ */ c(((e) => {
 	function c(e) {
 		e ? process.env.DEBUG = e : delete process.env.DEBUG;
 	}
-	function u() {
+	function l() {
 		return process.env.DEBUG;
 	}
-	function d(t) {
+	function u(t) {
 		t.inspectOpts = {};
 		let n = Object.keys(e.inspectOpts);
 		for (let r = 0; r < n.length; r++) t.inspectOpts[n[r]] = e.inspectOpts[n[r]];
 	}
-	t.exports = U()(e);
+	t.exports = ce()(e);
 	var { formatters: f } = t.exports;
 	f.o = function(e) {
 		return this.inspectOpts.colors = this.useColors, r.inspect(e, this.inspectOpts).split("\n").map((e) => e.trim()).join(" ");
 	}, f.O = function(e) {
 		return this.inspectOpts.colors = this.useColors, r.inspect(e, this.inspectOpts);
 	};
-})), ue = /* @__PURE__ */ c(((e, t) => {
-	t.exports = typeof process > "u" || process.type === "renderer" || process.browser === !0 || process.__nwjs ? oe() : le();
-})), W = /* @__PURE__ */ c(((e) => {
+})), pe = /* @__PURE__ */ u(((e, t) => {
+	t.exports = typeof process > "u" || process.type === "renderer" || process.browser === !0 || process.__nwjs ? le() : fe();
+})), U = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.ProgressCallbackTransform = void 0;
-	var t = l("stream");
+	var t = d("stream");
 	e.ProgressCallbackTransform = class extends t.Transform {
 		constructor(e, t, n) {
 			super(), this.total = e, this.cancellationToken = t, this.onProgress = n, this.start = Date.now(), this.transferred = 0, this.delta = 0, this.nextUpdate = this.start + 1e3;
@@ -1954,9 +1956,9 @@ var d = /* @__PURE__ */ c(((e) => {
 			}), this.delta = 0, e(null);
 		}
 	};
-})), de = /* @__PURE__ */ c(((e) => {
-	Object.defineProperty(e, "__esModule", { value: !0 }), e.DigestTransform = e.HttpExecutor = e.HttpError = void 0, e.addSensitiveRedirectHeader = h, e.addSensitiveFieldPattern = g, e.createHttpError = _, e.parseJson = b, e.configureRequestOptionsFromUrl = S, e.configureRequestUrl = C, e.safeGetHeader = E, e.configureRequestOptions = O, e.isSensitiveFieldName = k, e.hashSensitiveValue = ee, e.safeStringifyJson = A;
-	var t = l("crypto"), n = ue(), r = l("fs"), i = l("stream"), a = l("url"), o = B(), s = V(), c = W(), u = (0, n.default)("electron-builder"), d = (e) => e.toLowerCase().replace(/[-_]/g, ""), f = /* @__PURE__ */ new Set([
+})), me = /* @__PURE__ */ u(((e) => {
+	Object.defineProperty(e, "__esModule", { value: !0 }), e.DigestTransform = e.HttpExecutor = e.HttpError = void 0, e.addSensitiveRedirectHeader = h, e.addSensitiveFieldPattern = g, e.createHttpError = _, e.parseJson = b, e.configureRequestOptionsFromUrl = S, e.configureRequestUrl = C, e.safeGetHeader = T, e.configureRequestOptions = D, e.isSensitiveFieldName = O, e.hashSensitiveValue = te, e.safeStringifyJson = k;
+	var t = d("crypto"), n = pe(), r = d("fs"), i = d("stream"), a = d("url"), o = V(), s = H(), c = U(), l = (0, n.default)("electron-builder"), u = (e) => e.toLowerCase().replace(/[-_]/g, ""), f = /* @__PURE__ */ new Set([
 		"authorization",
 		"proxyauthorization",
 		"privatetoken",
@@ -1977,13 +1979,13 @@ var d = /* @__PURE__ */ c(((e) => {
 		"auth"
 	], m = ["key"];
 	function h(e) {
-		f.add(d(e));
+		f.add(u(e));
 	}
 	function g(e) {
 		p.push(e.toLowerCase().replace(/[-_]/g, ""));
 	}
 	function _(e, t = null) {
-		return new y(e.statusCode || -1, `${e.statusCode} ${e.statusMessage}` + (t == null ? "" : "\n" + JSON.stringify(t, null, "  ")) + "\nHeaders: " + A(e.headers), t);
+		return new y(e.statusCode || -1, `${e.statusCode} ${e.statusMessage}` + (t == null ? "" : "\n" + JSON.stringify(t, null, "  ")) + "\nHeaders: " + k(e.headers), t);
 	}
 	var v = /* @__PURE__ */ new Map([
 		[429, "Too many requests"],
@@ -2016,10 +2018,10 @@ var d = /* @__PURE__ */ c(((e) => {
 			this.maxRedirects = 10;
 		}
 		request(e, t = new o.CancellationToken(), n) {
-			O(e);
+			D(e);
 			let r = n == null ? void 0 : JSON.stringify(n), i = r ? Buffer.from(r) : void 0;
 			if (i != null) {
-				u.enabled && u(A(n));
+				l.enabled && l(k(n));
 				let { headers: t, ...r } = e;
 				e = {
 					method: "post",
@@ -2034,9 +2036,9 @@ var d = /* @__PURE__ */ c(((e) => {
 			return this.doApiRequest(e, t, (e) => e.end(i));
 		}
 		doApiRequest(e, t, n, r = 0) {
-			if (u.enabled) {
+			if (l.enabled) {
 				let { headers: t, auth: n, ...r } = e;
-				u(`Request: ${A(r)}`);
+				l(`Request: ${k(r)}`);
 			}
 			return t.createPromise((i, a, o) => {
 				let s = this.createRequest(e, (o) => {
@@ -2058,9 +2060,9 @@ var d = /* @__PURE__ */ c(((e) => {
 			});
 		}
 		handleResponse(t, n, r, i, a, o, s) {
-			if (u.enabled) {
+			if (l.enabled) {
 				let { headers: e, auth: r, ...i } = n;
-				u(`Response: ${t.statusCode} ${t.statusMessage}, request options: ${A(i)}`);
+				l(`Response: ${t.statusCode} ${t.statusMessage}, request options: ${k(i)}`);
 			}
 			if (t.statusCode === 404) {
 				a(_(t, `method: ${n.method || "GET"} url: ${n.protocol || "https:"}//${n.hostname}${n.port ? `:${n.port}` : ""}${n.path}
@@ -2073,8 +2075,8 @@ Please double check that your authentication token is correct. Due to security r
 				i();
 				return;
 			}
-			let c = t.statusCode ?? 0, l = c >= 300 && c < 400, d = E(t, "location");
-			if (l && d != null) {
+			let c = t.statusCode ?? 0, u = c >= 300 && c < 400, d = T(t, "location");
+			if (u && d != null) {
 				if (o > this.maxRedirects) {
 					a(this.createMaxRedirectError());
 					return;
@@ -2087,11 +2089,11 @@ Please double check that your authentication token is correct. Due to security r
 			t.on("error", a), t.on("data", (e) => f += e), t.on("end", () => {
 				try {
 					if (t.statusCode != null && t.statusCode >= 400) {
-						let e = E(t, "content-type"), r = e != null && (Array.isArray(e) ? e.find((e) => e.includes("json")) != null : e.includes("json"));
+						let e = T(t, "content-type"), r = e != null && (Array.isArray(e) ? e.find((e) => e.includes("json")) != null : e.includes("json"));
 						a(_(t, `method: ${n.method || "GET"} url: ${n.protocol || "https:"}//${n.hostname}${n.port ? `:${n.port}` : ""}${n.path}
 
           Data:
-          ${r ? A(JSON.parse(f)) : f}
+          ${r ? k(JSON.parse(f)) : f}
           `));
 					} else i(f.length === 0 ? null : f);
 				} catch (e) {
@@ -2105,7 +2107,7 @@ Please double check that your authentication token is correct. Due to security r
 					headers: t.headers || void 0,
 					redirect: "manual"
 				};
-				C(e, o), O(o), this.doDownload(o, {
+				C(e, o), D(o), this.doDownload(o, {
 					destination: null,
 					options: t,
 					onCancel: i,
@@ -2134,12 +2136,12 @@ Please double check that your authentication token is correct. Due to security r
 					return;
 				}
 				i.on("error", n.callback);
-				let a = E(i, "location");
+				let a = T(i, "location");
 				if (a != null) {
 					r < this.maxRedirects ? this.doDownload(e.prepareRedirectUrlOptions(a, t), n, r++) : n.callback(this.createMaxRedirectError());
 					return;
 				}
-				n.responseHandler == null ? D(n, i) : n.responseHandler(i, n.callback);
+				n.responseHandler == null ? E(n, i) : n.responseHandler(i, n.callback);
 			});
 			this.addErrorAndTimeoutHandlers(i, n.callback, t.timeout), this.addRedirectHandlers(i, t, n.callback, r, (e) => {
 				this.doDownload(e, n, r++);
@@ -2160,8 +2162,8 @@ Please double check that your authentication token is correct. Due to security r
 			if (i == null) return r;
 			let a = e.reconstructOriginalUrl(n), o = x(t, n);
 			if (e.isCrossOriginRedirect(a, o)) {
-				u.enabled && u(`Cross-origin redirect (${a.host} → ${o.host}): stripping sensitive headers`);
-				for (let e of Object.keys(i)) f.has(d(e)) && delete i[e];
+				l.enabled && l(`Cross-origin redirect (${a.host} → ${o.host}): stripping sensitive headers`);
+				for (let e of Object.keys(i)) f.has(u(e)) && delete i[e];
 			}
 			return r;
 		}
@@ -2195,7 +2197,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 	}
 	function S(e, t) {
-		let n = O(t);
+		let n = D(t);
 		return C(x(e, t), n), n;
 	}
 	function C(e, t) {
@@ -2227,18 +2229,18 @@ Please double check that your authentication token is correct. Due to security r
 		}
 	};
 	e.DigestTransform = w;
-	function T(e, t, n) {
+	function ee(e, t, n) {
 		return e != null && t != null && e !== t ? (n(/* @__PURE__ */ Error(`checksum mismatch: expected ${t} but got ${e} (X-Checksum-Sha2 header)`)), !1) : !0;
 	}
-	function E(e, t) {
+	function T(e, t) {
 		let n = e.headers[t];
 		return n == null ? null : Array.isArray(n) ? n.length === 0 ? null : n[n.length - 1] : n;
 	}
-	function D(e, t) {
-		if (!T(E(t, "X-Checksum-Sha2"), e.options.sha2, e.callback)) return;
+	function E(e, t) {
+		if (!ee(T(t, "X-Checksum-Sha2"), e.options.sha2, e.callback)) return;
 		let n = [];
 		if (e.options.onProgress != null) {
-			let r = E(t, "content-length");
+			let r = T(t, "content-length");
 			r != null && n.push(new c.ProgressCallbackTransform(parseInt(r, 10), e.options.cancellationToken, e.options.onProgress));
 		}
 		let i = e.options.sha512;
@@ -2253,22 +2255,22 @@ Please double check that your authentication token is correct. Due to security r
 			a.close(e.callback);
 		});
 	}
-	function O(e, t, n) {
+	function D(e, t, n) {
 		n != null && (e.method = n), e.headers = { ...e.headers };
 		let r = e.headers;
 		return t != null && (r.authorization = t.startsWith("Basic") || t.startsWith("Bearer") ? t : `token ${t}`), r["User-Agent"] ??= "electron-builder", (n == null || n === "GET" || r["Cache-Control"] == null) && (r["Cache-Control"] = "no-cache"), e.protocol == null && process.versions.electron != null && (e.protocol = "https:"), e;
 	}
-	function k(e) {
-		let t = d(e);
+	function O(e) {
+		let t = u(e);
 		return p.some((e) => t.includes(e)) || m.some((e) => t.endsWith(e));
 	}
-	function ee(e) {
+	function te(e) {
 		return `${(0, t.createHash)("sha256").update(e).digest("hex")} (sha256 hash)`;
 	}
-	function A(e, t) {
-		return JSON.stringify(e, (e, n) => k(e) || t != null && t.has(e) ? typeof n == "string" ? ee(n) : "<stripped sensitive data>" : n, 2);
+	function k(e, t) {
+		return JSON.stringify(e, (e, n) => O(e) || t != null && t.has(e) ? typeof n == "string" ? te(n) : "<stripped sensitive data>" : n, 2);
 	}
-})), G = /* @__PURE__ */ c(((e) => {
+})), he = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.MemoLazy = void 0, e.MemoLazy = class {
 		constructor(e, t) {
 			this.selector = e, this.creator = t, this.selected = void 0, this._value = void 0;
@@ -2294,7 +2296,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return e === n;
 	}
-})), fe = /* @__PURE__ */ c(((e) => {
+})), ge = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.githubUrl = t, e.githubTagPrefix = n, e.getS3LikeProviderBaseUrl = r;
 	function t(e, t = "github.com") {
 		return `${e.protocol || "https"}://${e.host || t}`;
@@ -2326,9 +2328,9 @@ Please double check that your authentication token is correct. Due to security r
 		if (e.region == null) throw Error("region is missing");
 		return a(`https://${e.name}.${e.region}.digitaloceanspaces.com`, e.path);
 	}
-})), pe = /* @__PURE__ */ c(((e) => {
+})), _e = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.retry = n;
-	var t = B();
+	var t = V();
 	async function n(e, r) {
 		let { retries: i, interval: a, backoff: o = 0, attempt: s = 0, shouldRetry: c, cancellationToken: l = new t.CancellationToken() } = r;
 		try {
@@ -2342,7 +2344,7 @@ Please double check that your authentication token is correct. Due to security r
 			throw t;
 		}
 	}
-})), me = /* @__PURE__ */ c(((e) => {
+})), W = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.parseDn = t;
 	function t(e) {
 		let t = !1, n = null, r = "", i = 0;
@@ -2395,9 +2397,9 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return a;
 	}
-})), he = /* @__PURE__ */ c(((e) => {
+})), ve = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.nil = e.UUID = void 0;
-	var t = l("crypto"), n = V(), r = "options.name must be either a string or a Buffer", i = (0, t.randomBytes)(16);
+	var t = d("crypto"), n = H(), r = "options.name must be either a string or a Buffer", i = (0, t.randomBytes)(16);
 	i[0] |= 1;
 	var a = {}, o = [];
 	for (let e = 0; e < 256; e++) {
@@ -2412,7 +2414,7 @@ Please double check that your authentication token is correct. Due to security r
 			this.version = n.version, n.format === "ascii" ? this.ascii = t : this.binary = t;
 		}
 		static v5(e, t) {
-			return d(e, "sha1", 80, t);
+			return u(e, "sha1", 80, t);
 		}
 		toString() {
 			return this.ascii ??= f(this.binary), this.ascii;
@@ -2464,20 +2466,20 @@ Please double check that your authentication token is correct. Due to security r
 			default: return "future";
 		}
 	}
-	var u;
+	var l;
 	(function(e) {
 		e[e.ASCII = 0] = "ASCII", e[e.BINARY = 1] = "BINARY", e[e.OBJECT = 2] = "OBJECT";
-	})(u ||= {});
-	function d(e, i, a, c, l = u.ASCII) {
+	})(l ||= {});
+	function u(e, i, a, c, u = l.ASCII) {
 		let d = (0, t.createHash)(i);
 		if (typeof e != "string" && !Buffer.isBuffer(e)) throw (0, n.newError)(r, "ERR_INVALID_UUID_NAME");
 		d.update(c), d.update(e);
 		let f = d.digest(), p;
-		switch (l) {
-			case u.BINARY:
+		switch (u) {
+			case l.BINARY:
 				f[6] = f[6] & 15 | a, f[8] = f[8] & 63 | 128, p = f;
 				break;
-			case u.OBJECT:
+			case l.OBJECT:
 				f[6] = f[6] & 15 | a, f[8] = f[8] & 63 | 128, p = new s(f);
 				break;
 			default: p = o[f[0]] + o[f[1]] + o[f[2]] + o[f[3]] + "-" + o[f[4]] + o[f[5]] + "-" + o[f[6] & 15 | a] + o[f[7]] + "-" + o[f[8] & 63 | 128] + o[f[9]] + "-" + o[f[10]] + o[f[11]] + o[f[12]] + o[f[13]] + o[f[14]] + o[f[15]];
@@ -2488,11 +2490,11 @@ Please double check that your authentication token is correct. Due to security r
 		return o[e[0]] + o[e[1]] + o[e[2]] + o[e[3]] + "-" + o[e[4]] + o[e[5]] + "-" + o[e[6]] + o[e[7]] + "-" + o[e[8]] + o[e[9]] + "-" + o[e[10]] + o[e[11]] + o[e[12]] + o[e[13]] + o[e[14]] + o[e[15]];
 	}
 	e.nil = new s("00000000-0000-0000-0000-000000000000");
-})), K = /* @__PURE__ */ c(((e) => {
+})), ye = /* @__PURE__ */ u(((e) => {
 	(function(e) {
 		e.parser = function(e, t) {
 			return new n(e, t);
-		}, e.SAXParser = n, e.SAXStream = d, e.createStream = c, e.MAX_BUFFER_LENGTH = 65536;
+		}, e.SAXParser = n, e.SAXStream = u, e.createStream = c, e.MAX_BUFFER_LENGTH = 65536;
 		var t = [
 			"comment",
 			"sgmlDecl",
@@ -2530,7 +2532,7 @@ Please double check that your authentication token is correct. Due to security r
 		function n(t, r) {
 			if (!(this instanceof n)) return new n(t, r);
 			var a = this;
-			i(a), a.q = a.c = "", a.bufferCheckPosition = e.MAX_BUFFER_LENGTH, a.encoding = null, a.opt = r || {}, a.opt.lowercase = a.opt.lowercase || a.opt.lowercasetags, a.looseCase = a.opt.lowercase ? "toLowerCase" : "toUpperCase", a.opt.maxEntityCount = a.opt.maxEntityCount || 512, a.opt.maxEntityDepth = a.opt.maxEntityDepth || 4, a.entityCount = a.entityDepth = 0, a.tags = [], a.closed = a.closedRoot = a.sawRoot = !1, a.tag = a.error = null, a.strict = !!t, a.noscript = !!(t || a.opt.noscript), a.state = E.BEGIN, a.strictEntities = a.opt.strictEntities, a.ENTITIES = a.strictEntities ? Object.create(e.XML_ENTITIES) : Object.create(e.ENTITIES), a.attribList = [], a.opt.xmlns && (a.ns = Object.create(g)), a.opt.unquotedAttributeValues === void 0 && (a.opt.unquotedAttributeValues = !t), a.trackPosition = a.opt.position !== !1, a.trackPosition && (a.position = a.line = a.column = 0), O(a, "onready");
+			i(a), a.q = a.c = "", a.bufferCheckPosition = e.MAX_BUFFER_LENGTH, a.encoding = null, a.opt = r || {}, a.opt.lowercase = a.opt.lowercase || a.opt.lowercasetags, a.looseCase = a.opt.lowercase ? "toLowerCase" : "toUpperCase", a.opt.maxEntityCount = a.opt.maxEntityCount || 512, a.opt.maxEntityDepth = a.opt.maxEntityDepth || 4, a.entityCount = a.entityDepth = 0, a.tags = [], a.closed = a.closedRoot = a.sawRoot = !1, a.tag = a.error = null, a.strict = !!t, a.noscript = !!(t || a.opt.noscript), a.state = T.BEGIN, a.strictEntities = a.opt.strictEntities, a.ENTITIES = a.strictEntities ? Object.create(e.XML_ENTITIES) : Object.create(e.ENTITIES), a.attribList = [], a.opt.xmlns && (a.ns = Object.create(g)), a.opt.unquotedAttributeValues === void 0 && (a.opt.unquotedAttributeValues = !t), a.trackPosition = a.opt.position !== !1, a.trackPosition && (a.position = a.line = a.column = 0), D(a, "onready");
 		}
 		Object.create || (Object.create = function(e) {
 			function t() {}
@@ -2545,15 +2547,15 @@ Please double check that your authentication token is correct. Due to security r
 				var s = n[t[a]].length;
 				if (s > r) switch (t[a]) {
 					case "textNode":
-						N(n);
+						M(n);
 						break;
 					case "cdata":
-						M(n, "oncdata", n.cdata), n.cdata = "";
+						j(n, "oncdata", n.cdata), n.cdata = "";
 						break;
 					case "script":
-						M(n, "onscript", n.script), n.script = "";
+						j(n, "onscript", n.script), n.script = "";
 						break;
-					default: F(n, "Max buffer length exceeded: " + t[a]);
+					default: P(n, "Max buffer length exceeded: " + t[a]);
 				}
 				i = Math.max(i, s);
 			}
@@ -2563,13 +2565,13 @@ Please double check that your authentication token is correct. Due to security r
 			for (var n = 0, r = t.length; n < r; n++) e[t[n]] = "";
 		}
 		function a(e) {
-			N(e), e.cdata !== "" && (M(e, "oncdata", e.cdata), e.cdata = ""), e.script !== "" && (M(e, "onscript", e.script), e.script = "");
+			M(e), e.cdata !== "" && (j(e, "oncdata", e.cdata), e.cdata = ""), e.script !== "" && (j(e, "onscript", e.script), e.script = "");
 		}
 		n.prototype = {
 			end: function() {
-				te(this);
+				ne(this);
 			},
-			write: H,
+			write: V,
 			resume: function() {
 				return this.error = null, this;
 			},
@@ -2582,7 +2584,7 @@ Please double check that your authentication token is correct. Due to security r
 		};
 		var o;
 		try {
-			o = l("stream").Stream;
+			o = d("stream").Stream;
 		} catch {
 			o = function() {};
 		}
@@ -2591,17 +2593,17 @@ Please double check that your authentication token is correct. Due to security r
 			return e !== "error" && e !== "end";
 		});
 		function c(e, t) {
-			return new d(e, t);
+			return new u(e, t);
 		}
-		function u(e, t) {
+		function l(e, t) {
 			if (e.length >= 2) {
 				if (e[0] === 255 && e[1] === 254) return "utf-16le";
 				if (e[0] === 254 && e[1] === 255) return "utf-16be";
 			}
 			return e.length >= 3 && e[0] === 239 && e[1] === 187 && e[2] === 191 ? "utf8" : e.length >= 4 ? e[0] === 60 && e[1] === 0 && e[2] === 63 && e[3] === 0 ? "utf-16le" : e[0] === 0 && e[1] === 60 && e[2] === 0 && e[3] === 63 ? "utf-16be" : "utf8" : t ? "utf8" : null;
 		}
-		function d(e, t) {
-			if (!(this instanceof d)) return new d(e, t);
+		function u(e, t) {
+			if (!(this instanceof u)) return new u(e, t);
 			o.apply(this), this._parser = new n(e, t), this.writable = !0, this.readable = !0;
 			var r = this;
 			this._parser.onend = function() {
@@ -2622,21 +2624,21 @@ Please double check that your authentication token is correct. Due to security r
 				});
 			});
 		}
-		d.prototype = Object.create(o.prototype, { constructor: { value: d } }), d.prototype._decodeBuffer = function(e, t) {
+		u.prototype = Object.create(o.prototype, { constructor: { value: u } }), u.prototype._decodeBuffer = function(e, t) {
 			if (this._decoderBuffer &&= (e = Buffer.concat([this._decoderBuffer, e]), null), !this._decoder) {
-				var n = u(e, t);
+				var n = l(e, t);
 				if (!n) return this._decoderBuffer = e, "";
 				this._parser.encoding = n, this._decoder = new TextDecoder(n);
 			}
 			return this._decoder.decode(e, { stream: !t });
-		}, d.prototype.write = function(e) {
+		}, u.prototype.write = function(e) {
 			if (typeof Buffer == "function" && typeof Buffer.isBuffer == "function" && Buffer.isBuffer(e)) e = this._decodeBuffer(e, !1);
 			else if (this._decoderBuffer) {
 				var t = this._decodeBuffer(Buffer.alloc(0), !0);
 				t && (this._parser.write(t), this.emit("data", t));
 			}
 			return this._parser.write(e.toString()), this.emit("data", e), !0;
-		}, d.prototype.end = function(e) {
+		}, u.prototype.end = function(e) {
 			if (e && e.length && this.write(e), this._decoderBuffer) {
 				var t = this._decodeBuffer(Buffer.alloc(0), !0);
 				t && (this._parser.write(t), this.emit("data", t));
@@ -2645,7 +2647,7 @@ Please double check that your authentication token is correct. Due to security r
 				n && (this._parser.write(n), this.emit("data", n));
 			}
 			return this._parser.end(), !0;
-		}, d.prototype.on = function(e, t) {
+		}, u.prototype.on = function(e, t) {
 			var n = this;
 			return !n._parser["on" + e] && s.indexOf(e) !== -1 && (n._parser["on" + e] = function() {
 				var t = arguments.length === 1 ? [arguments[0]] : Array.apply(null, arguments);
@@ -2668,47 +2670,47 @@ Please double check that your authentication token is correct. Due to security r
 		function w(e, t) {
 			return e.test(t);
 		}
-		function T(e, t) {
+		function ee(e, t) {
 			return !w(e, t);
 		}
-		var E = 0;
-		for (var D in e.STATE = {
-			BEGIN: E++,
-			BEGIN_WHITESPACE: E++,
-			TEXT: E++,
-			TEXT_ENTITY: E++,
-			OPEN_WAKA: E++,
-			SGML_DECL: E++,
-			SGML_DECL_QUOTED: E++,
-			DOCTYPE: E++,
-			DOCTYPE_QUOTED: E++,
-			DOCTYPE_DTD: E++,
-			DOCTYPE_DTD_QUOTED: E++,
-			COMMENT_STARTING: E++,
-			COMMENT: E++,
-			COMMENT_ENDING: E++,
-			COMMENT_ENDED: E++,
-			CDATA: E++,
-			CDATA_ENDING: E++,
-			CDATA_ENDING_2: E++,
-			PROC_INST: E++,
-			PROC_INST_BODY: E++,
-			PROC_INST_ENDING: E++,
-			OPEN_TAG: E++,
-			OPEN_TAG_SLASH: E++,
-			ATTRIB: E++,
-			ATTRIB_NAME: E++,
-			ATTRIB_NAME_SAW_WHITE: E++,
-			ATTRIB_VALUE: E++,
-			ATTRIB_VALUE_QUOTED: E++,
-			ATTRIB_VALUE_CLOSED: E++,
-			ATTRIB_VALUE_UNQUOTED: E++,
-			ATTRIB_VALUE_ENTITY_Q: E++,
-			ATTRIB_VALUE_ENTITY_U: E++,
-			CLOSE_TAG: E++,
-			CLOSE_TAG_SAW_WHITE: E++,
-			SCRIPT: E++,
-			SCRIPT_ENDING: E++
+		var T = 0;
+		for (var E in e.STATE = {
+			BEGIN: T++,
+			BEGIN_WHITESPACE: T++,
+			TEXT: T++,
+			TEXT_ENTITY: T++,
+			OPEN_WAKA: T++,
+			SGML_DECL: T++,
+			SGML_DECL_QUOTED: T++,
+			DOCTYPE: T++,
+			DOCTYPE_QUOTED: T++,
+			DOCTYPE_DTD: T++,
+			DOCTYPE_DTD_QUOTED: T++,
+			COMMENT_STARTING: T++,
+			COMMENT: T++,
+			COMMENT_ENDING: T++,
+			COMMENT_ENDED: T++,
+			CDATA: T++,
+			CDATA_ENDING: T++,
+			CDATA_ENDING_2: T++,
+			PROC_INST: T++,
+			PROC_INST_BODY: T++,
+			PROC_INST_ENDING: T++,
+			OPEN_TAG: T++,
+			OPEN_TAG_SLASH: T++,
+			ATTRIB: T++,
+			ATTRIB_NAME: T++,
+			ATTRIB_NAME_SAW_WHITE: T++,
+			ATTRIB_VALUE: T++,
+			ATTRIB_VALUE_QUOTED: T++,
+			ATTRIB_VALUE_CLOSED: T++,
+			ATTRIB_VALUE_UNQUOTED: T++,
+			ATTRIB_VALUE_ENTITY_Q: T++,
+			ATTRIB_VALUE_ENTITY_U: T++,
+			CLOSE_TAG: T++,
+			CLOSE_TAG_SAW_WHITE: T++,
+			SCRIPT: T++,
+			SCRIPT_ENDING: T++
 		}, e.XML_ENTITIES = Object.assign(Object.create(null), {
 			amp: "&",
 			gt: ">",
@@ -2972,56 +2974,56 @@ Please double check that your authentication token is correct. Due to security r
 		}), Object.keys(e.ENTITIES).forEach(function(t) {
 			var n = e.ENTITIES[t], r = typeof n == "number" ? String.fromCharCode(n) : n;
 			e.ENTITIES[t] = r;
-		}), e.STATE) e.STATE[e.STATE[D]] = D;
-		E = e.STATE;
-		function O(e, t, n) {
+		}), e.STATE) e.STATE[e.STATE[E]] = E;
+		T = e.STATE;
+		function D(e, t, n) {
 			e[t] && e[t](n);
 		}
-		function k(e) {
+		function O(e) {
 			var t = e && e.match(/(?:^|\s)encoding\s*=\s*(['"])([^'"]+)\1/i);
 			return t ? t[2] : null;
 		}
-		function ee(e) {
+		function te(e) {
 			return e ? e.toLowerCase().replace(/[^a-z0-9]/g, "") : null;
 		}
-		function A(e, t) {
-			let n = ee(e), r = ee(t);
+		function k(e, t) {
+			let n = te(e), r = te(t);
 			return !n || !r ? !0 : r === "utf16" ? n === "utf16le" || n === "utf16be" : n === r;
 		}
-		function j(e, t) {
+		function A(e, t) {
 			if (e.strict && e.encoding && t && t.name === "xml") {
-				var n = k(t.body);
-				n && !A(e.encoding, n) && I(e, "XML declaration encoding " + n + " does not match detected stream encoding " + e.encoding.toUpperCase());
+				var n = O(t.body);
+				n && !k(e.encoding, n) && F(e, "XML declaration encoding " + n + " does not match detected stream encoding " + e.encoding.toUpperCase());
 			}
 		}
-		function M(e, t, n) {
-			e.textNode && N(e), O(e, t, n);
+		function j(e, t, n) {
+			e.textNode && M(e), D(e, t, n);
 		}
-		function N(e) {
-			e.textNode = P(e.opt, e.textNode), e.textNode && O(e, "ontext", e.textNode), e.textNode = "";
+		function M(e) {
+			e.textNode = N(e.opt, e.textNode), e.textNode && D(e, "ontext", e.textNode), e.textNode = "";
 		}
-		function P(e, t) {
+		function N(e, t) {
 			return e.trim && (t = t.trim()), e.normalize && (t = t.replace(/\s+/g, " ")), t;
 		}
-		function F(e, t) {
-			return N(e), e.trackPosition && (t += "\nLine: " + e.line + "\nColumn: " + e.column + "\nChar: " + e.c), t = Error(t), e.error = t, O(e, "onerror", t), e;
-		}
-		function te(e) {
-			return e.sawRoot && !e.closedRoot && I(e, "Unclosed root tag"), e.state !== E.BEGIN && e.state !== E.BEGIN_WHITESPACE && e.state !== E.TEXT && F(e, "Unexpected end"), N(e), e.c = "", e.closed = !0, O(e, "onend"), n.call(e, e.strict, e.opt), e;
-		}
-		function I(e, t) {
-			if (typeof e != "object" || !(e instanceof n)) throw Error("bad call to strictFail");
-			e.strict && F(e, t);
+		function P(e, t) {
+			return M(e), e.trackPosition && (t += "\nLine: " + e.line + "\nColumn: " + e.column + "\nChar: " + e.c), t = Error(t), e.error = t, D(e, "onerror", t), e;
 		}
 		function ne(e) {
+			return e.sawRoot && !e.closedRoot && F(e, "Unclosed root tag"), e.state !== T.BEGIN && e.state !== T.BEGIN_WHITESPACE && e.state !== T.TEXT && P(e, "Unexpected end"), M(e), e.c = "", e.closed = !0, D(e, "onend"), n.call(e, e.strict, e.opt), e;
+		}
+		function F(e, t) {
+			if (typeof e != "object" || !(e instanceof n)) throw Error("bad call to strictFail");
+			e.strict && P(e, t);
+		}
+		function re(e) {
 			e.strict || (e.tagName = e.tagName[e.looseCase]());
 			var t = e.tags[e.tags.length - 1] || e, n = e.tag = {
 				name: e.tagName,
 				attributes: {}
 			};
-			e.opt.xmlns && (n.ns = t.ns), e.attribList.length = 0, M(e, "onopentagstart", n);
+			e.opt.xmlns && (n.ns = t.ns), e.attribList.length = 0, j(e, "onopentagstart", n);
 		}
-		function re(e, t) {
+		function I(e, t) {
 			var n = e.indexOf(":") < 0 ? ["", e] : e.split(":"), r = n[0], i = n[1];
 			return t && e === "xmlns" && (r = "xmlns", i = ""), {
 				prefix: r,
@@ -3034,17 +3036,17 @@ Please double check that your authentication token is correct. Due to security r
 				return;
 			}
 			if (e.opt.xmlns) {
-				var t = re(e.attribName, !0), n = t.prefix, r = t.local;
+				var t = I(e.attribName, !0), n = t.prefix, r = t.local;
 				if (n === "xmlns") {
-					if (r === "xml" && e.attribValue !== m) I(e, "xml: prefix must be bound to " + m + "\nActual: " + e.attribValue);
-					else if (r === "xmlns" && e.attribValue !== h) I(e, "xmlns: prefix must be bound to " + h + "\nActual: " + e.attribValue);
+					if (r === "xml" && e.attribValue !== m) F(e, "xml: prefix must be bound to " + m + "\nActual: " + e.attribValue);
+					else if (r === "xmlns" && e.attribValue !== h) F(e, "xmlns: prefix must be bound to " + h + "\nActual: " + e.attribValue);
 					else {
 						var i = e.tag, a = e.tags[e.tags.length - 1] || e;
 						i.ns === a.ns && (i.ns = Object.create(a.ns)), i.ns[r] = e.attribValue;
 					}
 				}
 				e.attribList.push([e.attribName, e.attribValue]);
-			} else e.tag.attributes[e.attribName] = e.attribValue, M(e, "onattribute", {
+			} else e.tag.attributes[e.attribName] = e.attribValue, j(e, "onattribute", {
 				name: e.attribName,
 				value: e.attribValue
 			});
@@ -3052,248 +3054,248 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		function L(e, t) {
 			if (e.opt.xmlns) {
-				var n = e.tag, r = re(e.tagName);
-				n.prefix = r.prefix, n.local = r.local, n.uri = n.ns[r.prefix] || "", n.prefix && !n.uri && (I(e, "Unbound namespace prefix: " + JSON.stringify(e.tagName)), n.uri = r.prefix);
+				var n = e.tag, r = I(e.tagName);
+				n.prefix = r.prefix, n.local = r.local, n.uri = n.ns[r.prefix] || "", n.prefix && !n.uri && (F(e, "Unbound namespace prefix: " + JSON.stringify(e.tagName)), n.uri = r.prefix);
 				var i = e.tags[e.tags.length - 1] || e;
 				n.ns && i.ns !== n.ns && Object.keys(n.ns).forEach(function(t) {
-					M(e, "onopennamespace", {
+					j(e, "onopennamespace", {
 						prefix: t,
 						uri: n.ns[t]
 					});
 				});
 				for (var a = 0, o = e.attribList.length; a < o; a++) {
-					var s = e.attribList[a], c = s[0], l = s[1], u = re(c, !0), d = u.prefix, f = u.local, p = d === "" ? "" : n.ns[d] || "", m = {
+					var s = e.attribList[a], c = s[0], l = s[1], u = I(c, !0), d = u.prefix, f = u.local, p = d === "" ? "" : n.ns[d] || "", m = {
 						name: c,
 						value: l,
 						prefix: d,
 						local: f,
 						uri: p
 					};
-					d && d !== "xmlns" && !p && (I(e, "Unbound namespace prefix: " + JSON.stringify(d)), m.uri = d), e.tag.attributes[c] = m, M(e, "onattribute", m);
+					d && d !== "xmlns" && !p && (F(e, "Unbound namespace prefix: " + JSON.stringify(d)), m.uri = d), e.tag.attributes[c] = m, j(e, "onattribute", m);
 				}
 				e.attribList.length = 0;
 			}
-			e.tag.isSelfClosing = !!t, e.sawRoot = !0, e.tags.push(e.tag), M(e, "onopentag", e.tag), t || (e.state = !e.noscript && e.tagName.toLowerCase() === "script" ? E.SCRIPT : E.TEXT, e.tag = null, e.tagName = ""), e.attribName = e.attribValue = "", e.attribList.length = 0;
+			e.tag.isSelfClosing = !!t, e.sawRoot = !0, e.tags.push(e.tag), j(e, "onopentag", e.tag), t || (e.state = !e.noscript && e.tagName.toLowerCase() === "script" ? T.SCRIPT : T.TEXT, e.tag = null, e.tagName = ""), e.attribName = e.attribValue = "", e.attribList.length = 0;
 		}
 		function R(e) {
 			if (!e.tagName) {
-				I(e, "Weird empty close tag."), e.textNode += "</>", e.state = E.TEXT;
+				F(e, "Weird empty close tag."), e.textNode += "</>", e.state = T.TEXT;
 				return;
 			}
 			if (e.script) {
 				if (e.tagName !== "script") {
-					e.script += "</" + e.tagName + ">", e.tagName = "", e.state = E.SCRIPT;
+					e.script += "</" + e.tagName + ">", e.tagName = "", e.state = T.SCRIPT;
 					return;
 				}
-				M(e, "onscript", e.script), e.script = "";
+				j(e, "onscript", e.script), e.script = "";
 			}
 			var t = e.tags.length, n = e.tagName;
 			e.strict || (n = n[e.looseCase]());
-			for (var r = n; t-- && e.tags[t].name !== r;) I(e, "Unexpected close tag");
+			for (var r = n; t-- && e.tags[t].name !== r;) F(e, "Unexpected close tag");
 			if (t < 0) {
-				I(e, "Unmatched closing tag: " + e.tagName), e.textNode += "</" + e.tagName + ">", e.state = E.TEXT;
+				F(e, "Unmatched closing tag: " + e.tagName), e.textNode += "</" + e.tagName + ">", e.state = T.TEXT;
 				return;
 			}
 			e.tagName = n;
 			for (var i = e.tags.length; i-- > t;) {
 				var a = e.tag = e.tags.pop();
-				e.tagName = e.tag.name, M(e, "onclosetag", e.tagName);
+				e.tagName = e.tag.name, j(e, "onclosetag", e.tagName);
 				var o = {};
 				for (var s in a.ns) o[s] = a.ns[s];
 				var c = e.tags[e.tags.length - 1] || e;
 				e.opt.xmlns && a.ns !== c.ns && Object.keys(a.ns).forEach(function(t) {
 					var n = a.ns[t];
-					M(e, "onclosenamespace", {
+					j(e, "onclosenamespace", {
 						prefix: t,
 						uri: n
 					});
 				});
 			}
-			t === 0 && (e.closedRoot = !0), e.tagName = e.attribValue = e.attribName = "", e.attribList.length = 0, e.state = E.TEXT;
+			t === 0 && (e.closedRoot = !0), e.tagName = e.attribValue = e.attribName = "", e.attribList.length = 0, e.state = T.TEXT;
 		}
 		function ae(e) {
 			var t = e.entity, n = t.toLowerCase(), r, i = "";
-			return e.ENTITIES[t] ? e.ENTITIES[t] : e.ENTITIES[n] ? e.ENTITIES[n] : (t = n, t.charAt(0) === "#" && (t.charAt(1) === "x" ? (t = t.slice(2), r = parseInt(t, 16), i = r.toString(16)) : (t = t.slice(1), r = parseInt(t, 10), i = r.toString(10))), t = t.replace(/^0+/, ""), isNaN(r) || i.toLowerCase() !== t || r < 0 || r > 1114111 || !z(r) ? (I(e, "Invalid character entity"), "&" + e.entity + ";") : String.fromCodePoint(r));
+			return e.ENTITIES[t] ? e.ENTITIES[t] : e.ENTITIES[n] ? e.ENTITIES[n] : (t = n, t.charAt(0) === "#" && (t.charAt(1) === "x" ? (t = t.slice(2), r = parseInt(t, 16), i = r.toString(16)) : (t = t.slice(1), r = parseInt(t, 10), i = r.toString(10))), t = t.replace(/^0+/, ""), isNaN(r) || i.toLowerCase() !== t || r < 0 || r > 1114111 || !oe(r) ? (F(e, "Invalid character entity"), "&" + e.entity + ";") : String.fromCodePoint(r));
 		}
-		function z(e) {
+		function oe(e) {
 			return e === 9 || e === 10 || e === 13 || e >= 32 && e <= 55295 || e >= 57344 && e <= 65533 || e >= 65536 && e <= 1114111;
 		}
-		function B(e, t) {
-			t === "<" ? (e.state = E.OPEN_WAKA, e.startTagPosition = e.position) : x(t) || (I(e, "Non-whitespace before first tag."), e.textNode = t, e.state = E.TEXT);
+		function z(e, t) {
+			t === "<" ? (e.state = T.OPEN_WAKA, e.startTagPosition = e.position) : x(t) || (F(e, "Non-whitespace before first tag."), e.textNode = t, e.state = T.TEXT);
 		}
-		function V(e, t) {
+		function B(e, t) {
 			var n = "";
 			return t < e.length && (n = e.charAt(t)), n;
 		}
-		function H(t) {
+		function V(t) {
 			var n = this;
 			if (this.error) throw this.error;
-			if (n.closed) return F(n, "Cannot write after close. Assign an onready handler.");
-			if (t === null) return te(n);
+			if (n.closed) return P(n, "Cannot write after close. Assign an onready handler.");
+			if (t === null) return ne(n);
 			typeof t == "object" && (t = t.toString());
-			for (var i = 0, a = ""; a = V(t, i++), n.c = a, a;) switch (n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++), n.state) {
-				case E.BEGIN:
-					if (n.state = E.BEGIN_WHITESPACE, a === "﻿") continue;
-					B(n, a);
+			for (var i = 0, a = ""; a = B(t, i++), n.c = a, a;) switch (n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++), n.state) {
+				case T.BEGIN:
+					if (n.state = T.BEGIN_WHITESPACE, a === "﻿") continue;
+					z(n, a);
 					continue;
-				case E.BEGIN_WHITESPACE:
-					B(n, a);
+				case T.BEGIN_WHITESPACE:
+					z(n, a);
 					continue;
-				case E.TEXT:
+				case T.TEXT:
 					if (n.sawRoot && !n.closedRoot) {
-						for (var o = i - 1; a && a !== "<" && a !== "&";) a = V(t, i++), a && n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++);
+						for (var o = i - 1; a && a !== "<" && a !== "&";) a = B(t, i++), a && n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++);
 						n.textNode += t.substring(o, i - 1);
 					}
-					a === "<" && !(n.sawRoot && n.closedRoot && !n.strict) ? (n.state = E.OPEN_WAKA, n.startTagPosition = n.position) : (!x(a) && (!n.sawRoot || n.closedRoot) && I(n, "Text data outside of root node."), a === "&" ? n.state = E.TEXT_ENTITY : n.textNode += a);
+					a === "<" && !(n.sawRoot && n.closedRoot && !n.strict) ? (n.state = T.OPEN_WAKA, n.startTagPosition = n.position) : (!x(a) && (!n.sawRoot || n.closedRoot) && F(n, "Text data outside of root node."), a === "&" ? n.state = T.TEXT_ENTITY : n.textNode += a);
 					continue;
-				case E.SCRIPT:
-					a === "<" ? n.state = E.SCRIPT_ENDING : n.script += a;
+				case T.SCRIPT:
+					a === "<" ? n.state = T.SCRIPT_ENDING : n.script += a;
 					continue;
-				case E.SCRIPT_ENDING:
-					a === "/" ? n.state = E.CLOSE_TAG : (n.script += "<" + a, n.state = E.SCRIPT);
+				case T.SCRIPT_ENDING:
+					a === "/" ? n.state = T.CLOSE_TAG : (n.script += "<" + a, n.state = T.SCRIPT);
 					continue;
-				case E.OPEN_WAKA:
-					if (a === "!") n.state = E.SGML_DECL, n.sgmlDecl = "";
+				case T.OPEN_WAKA:
+					if (a === "!") n.state = T.SGML_DECL, n.sgmlDecl = "";
 					else if (!x(a)) {
-						if (w(_, a)) n.state = E.OPEN_TAG, n.tagName = a;
-						else if (a === "/") n.state = E.CLOSE_TAG, n.tagName = "";
-						else if (a === "?") n.state = E.PROC_INST, n.procInstName = n.procInstBody = "";
+						if (w(_, a)) n.state = T.OPEN_TAG, n.tagName = a;
+						else if (a === "/") n.state = T.CLOSE_TAG, n.tagName = "";
+						else if (a === "?") n.state = T.PROC_INST, n.procInstName = n.procInstBody = "";
 						else {
-							if (I(n, "Unencoded <"), n.startTagPosition + 1 < n.position) {
+							if (F(n, "Unencoded <"), n.startTagPosition + 1 < n.position) {
 								var s = n.position - n.startTagPosition;
 								a = Array(s).join(" ") + a;
 							}
-							n.textNode += "<" + a, n.state = E.TEXT;
+							n.textNode += "<" + a, n.state = T.TEXT;
 						}
 					}
 					continue;
-				case E.SGML_DECL:
+				case T.SGML_DECL:
 					if (n.sgmlDecl + a === "--") {
-						n.state = E.COMMENT, n.comment = "", n.sgmlDecl = "";
+						n.state = T.COMMENT, n.comment = "", n.sgmlDecl = "";
 						continue;
 					}
-					n.doctype && n.doctype !== !0 && n.sgmlDecl ? (n.state = E.DOCTYPE_DTD, n.doctype += "<!" + n.sgmlDecl + a, n.sgmlDecl = "") : f.test(n.sgmlDecl + a) ? (M(n, "onopencdata"), n.state = E.CDATA, n.sgmlDecl = "", n.cdata = "") : p.test(n.sgmlDecl + a) ? (n.state = E.DOCTYPE, (n.doctype || n.sawRoot) && I(n, "Inappropriately located doctype declaration"), n.doctype = "", n.sgmlDecl = "") : a === ">" ? (M(n, "onsgmldeclaration", n.sgmlDecl), n.sgmlDecl = "", n.state = E.TEXT) : (S(a) && (n.state = E.SGML_DECL_QUOTED), n.sgmlDecl += a);
+					n.doctype && n.doctype !== !0 && n.sgmlDecl ? (n.state = T.DOCTYPE_DTD, n.doctype += "<!" + n.sgmlDecl + a, n.sgmlDecl = "") : f.test(n.sgmlDecl + a) ? (j(n, "onopencdata"), n.state = T.CDATA, n.sgmlDecl = "", n.cdata = "") : p.test(n.sgmlDecl + a) ? (n.state = T.DOCTYPE, (n.doctype || n.sawRoot) && F(n, "Inappropriately located doctype declaration"), n.doctype = "", n.sgmlDecl = "") : a === ">" ? (j(n, "onsgmldeclaration", n.sgmlDecl), n.sgmlDecl = "", n.state = T.TEXT) : (S(a) && (n.state = T.SGML_DECL_QUOTED), n.sgmlDecl += a);
 					continue;
-				case E.SGML_DECL_QUOTED:
-					a === n.q && (n.state = E.SGML_DECL, n.q = ""), n.sgmlDecl += a;
+				case T.SGML_DECL_QUOTED:
+					a === n.q && (n.state = T.SGML_DECL, n.q = ""), n.sgmlDecl += a;
 					continue;
-				case E.DOCTYPE:
-					a === ">" ? (n.state = E.TEXT, M(n, "ondoctype", n.doctype), n.doctype = !0) : (n.doctype += a, a === "[" ? n.state = E.DOCTYPE_DTD : S(a) && (n.state = E.DOCTYPE_QUOTED, n.q = a));
+				case T.DOCTYPE:
+					a === ">" ? (n.state = T.TEXT, j(n, "ondoctype", n.doctype), n.doctype = !0) : (n.doctype += a, a === "[" ? n.state = T.DOCTYPE_DTD : S(a) && (n.state = T.DOCTYPE_QUOTED, n.q = a));
 					continue;
-				case E.DOCTYPE_QUOTED:
-					n.doctype += a, a === n.q && (n.q = "", n.state = E.DOCTYPE);
+				case T.DOCTYPE_QUOTED:
+					n.doctype += a, a === n.q && (n.q = "", n.state = T.DOCTYPE);
 					continue;
-				case E.DOCTYPE_DTD:
-					a === "]" ? (n.doctype += a, n.state = E.DOCTYPE) : a === "<" ? (n.state = E.OPEN_WAKA, n.startTagPosition = n.position) : S(a) ? (n.doctype += a, n.state = E.DOCTYPE_DTD_QUOTED, n.q = a) : n.doctype += a;
+				case T.DOCTYPE_DTD:
+					a === "]" ? (n.doctype += a, n.state = T.DOCTYPE) : a === "<" ? (n.state = T.OPEN_WAKA, n.startTagPosition = n.position) : S(a) ? (n.doctype += a, n.state = T.DOCTYPE_DTD_QUOTED, n.q = a) : n.doctype += a;
 					continue;
-				case E.DOCTYPE_DTD_QUOTED:
-					n.doctype += a, a === n.q && (n.state = E.DOCTYPE_DTD, n.q = "");
+				case T.DOCTYPE_DTD_QUOTED:
+					n.doctype += a, a === n.q && (n.state = T.DOCTYPE_DTD, n.q = "");
 					continue;
-				case E.COMMENT:
-					a === "-" ? n.state = E.COMMENT_ENDING : n.comment += a;
+				case T.COMMENT:
+					a === "-" ? n.state = T.COMMENT_ENDING : n.comment += a;
 					continue;
-				case E.COMMENT_ENDING:
-					a === "-" ? (n.state = E.COMMENT_ENDED, n.comment = P(n.opt, n.comment), n.comment && M(n, "oncomment", n.comment), n.comment = "") : (n.comment += "-" + a, n.state = E.COMMENT);
+				case T.COMMENT_ENDING:
+					a === "-" ? (n.state = T.COMMENT_ENDED, n.comment = N(n.opt, n.comment), n.comment && j(n, "oncomment", n.comment), n.comment = "") : (n.comment += "-" + a, n.state = T.COMMENT);
 					continue;
-				case E.COMMENT_ENDED:
-					a === ">" ? n.state = n.doctype && n.doctype !== !0 ? E.DOCTYPE_DTD : E.TEXT : (I(n, "Malformed comment"), n.comment += "--" + a, n.state = E.COMMENT);
+				case T.COMMENT_ENDED:
+					a === ">" ? n.state = n.doctype && n.doctype !== !0 ? T.DOCTYPE_DTD : T.TEXT : (F(n, "Malformed comment"), n.comment += "--" + a, n.state = T.COMMENT);
 					continue;
-				case E.CDATA:
-					for (var o = i - 1; a && a !== "]";) a = V(t, i++), a && n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++);
-					n.cdata += t.substring(o, i - 1), a === "]" && (n.state = E.CDATA_ENDING);
+				case T.CDATA:
+					for (var o = i - 1; a && a !== "]";) a = B(t, i++), a && n.trackPosition && (n.position++, a === "\n" ? (n.line++, n.column = 0) : n.column++);
+					n.cdata += t.substring(o, i - 1), a === "]" && (n.state = T.CDATA_ENDING);
 					continue;
-				case E.CDATA_ENDING:
-					a === "]" ? n.state = E.CDATA_ENDING_2 : (n.cdata += "]" + a, n.state = E.CDATA);
+				case T.CDATA_ENDING:
+					a === "]" ? n.state = T.CDATA_ENDING_2 : (n.cdata += "]" + a, n.state = T.CDATA);
 					continue;
-				case E.CDATA_ENDING_2:
-					a === ">" ? (n.cdata && M(n, "oncdata", n.cdata), M(n, "onclosecdata"), n.cdata = "", n.state = E.TEXT) : a === "]" ? n.cdata += "]" : (n.cdata += "]]" + a, n.state = E.CDATA);
+				case T.CDATA_ENDING_2:
+					a === ">" ? (n.cdata && j(n, "oncdata", n.cdata), j(n, "onclosecdata"), n.cdata = "", n.state = T.TEXT) : a === "]" ? n.cdata += "]" : (n.cdata += "]]" + a, n.state = T.CDATA);
 					continue;
-				case E.PROC_INST:
-					a === "?" ? n.state = E.PROC_INST_ENDING : x(a) ? n.state = E.PROC_INST_BODY : n.procInstName += a;
+				case T.PROC_INST:
+					a === "?" ? n.state = T.PROC_INST_ENDING : x(a) ? n.state = T.PROC_INST_BODY : n.procInstName += a;
 					continue;
-				case E.PROC_INST_BODY:
+				case T.PROC_INST_BODY:
 					if (!n.procInstBody && x(a)) continue;
-					a === "?" ? n.state = E.PROC_INST_ENDING : n.procInstBody += a;
+					a === "?" ? n.state = T.PROC_INST_ENDING : n.procInstBody += a;
 					continue;
-				case E.PROC_INST_ENDING:
+				case T.PROC_INST_ENDING:
 					if (a === ">") {
 						let e = {
 							name: n.procInstName,
 							body: n.procInstBody
 						};
-						j(n, e), M(n, "onprocessinginstruction", e), n.procInstName = n.procInstBody = "", n.state = E.TEXT;
-					} else n.procInstBody += "?" + a, n.state = E.PROC_INST_BODY;
+						A(n, e), j(n, "onprocessinginstruction", e), n.procInstName = n.procInstBody = "", n.state = T.TEXT;
+					} else n.procInstBody += "?" + a, n.state = T.PROC_INST_BODY;
 					continue;
-				case E.OPEN_TAG:
-					w(v, a) ? n.tagName += a : (ne(n), a === ">" ? L(n) : a === "/" ? n.state = E.OPEN_TAG_SLASH : (x(a) || I(n, "Invalid character in tag name"), n.state = E.ATTRIB));
+				case T.OPEN_TAG:
+					w(v, a) ? n.tagName += a : (re(n), a === ">" ? L(n) : a === "/" ? n.state = T.OPEN_TAG_SLASH : (x(a) || F(n, "Invalid character in tag name"), n.state = T.ATTRIB));
 					continue;
-				case E.OPEN_TAG_SLASH:
-					a === ">" ? (L(n, !0), R(n)) : (I(n, "Forward-slash in opening tag not followed by >"), n.state = E.ATTRIB);
+				case T.OPEN_TAG_SLASH:
+					a === ">" ? (L(n, !0), R(n)) : (F(n, "Forward-slash in opening tag not followed by >"), n.state = T.ATTRIB);
 					continue;
-				case E.ATTRIB:
+				case T.ATTRIB:
 					if (x(a)) continue;
-					a === ">" ? L(n) : a === "/" ? n.state = E.OPEN_TAG_SLASH : w(_, a) ? (n.attribName = a, n.attribValue = "", n.state = E.ATTRIB_NAME) : I(n, "Invalid attribute name");
+					a === ">" ? L(n) : a === "/" ? n.state = T.OPEN_TAG_SLASH : w(_, a) ? (n.attribName = a, n.attribValue = "", n.state = T.ATTRIB_NAME) : F(n, "Invalid attribute name");
 					continue;
-				case E.ATTRIB_NAME:
-					a === "=" ? n.state = E.ATTRIB_VALUE : a === ">" ? (I(n, "Attribute without value"), n.attribValue = n.attribName, ie(n), L(n)) : x(a) ? n.state = E.ATTRIB_NAME_SAW_WHITE : w(v, a) ? n.attribName += a : I(n, "Invalid attribute name");
+				case T.ATTRIB_NAME:
+					a === "=" ? n.state = T.ATTRIB_VALUE : a === ">" ? (F(n, "Attribute without value"), n.attribValue = n.attribName, ie(n), L(n)) : x(a) ? n.state = T.ATTRIB_NAME_SAW_WHITE : w(v, a) ? n.attribName += a : F(n, "Invalid attribute name");
 					continue;
-				case E.ATTRIB_NAME_SAW_WHITE:
-					if (a === "=") n.state = E.ATTRIB_VALUE;
+				case T.ATTRIB_NAME_SAW_WHITE:
+					if (a === "=") n.state = T.ATTRIB_VALUE;
 					else if (x(a)) continue;
-					else I(n, "Attribute without value"), n.tag.attributes[n.attribName] = "", n.attribValue = "", M(n, "onattribute", {
+					else F(n, "Attribute without value"), n.tag.attributes[n.attribName] = "", n.attribValue = "", j(n, "onattribute", {
 						name: n.attribName,
 						value: ""
-					}), n.attribName = "", a === ">" ? L(n) : w(_, a) ? (n.attribName = a, n.state = E.ATTRIB_NAME) : (I(n, "Invalid attribute name"), n.state = E.ATTRIB);
+					}), n.attribName = "", a === ">" ? L(n) : w(_, a) ? (n.attribName = a, n.state = T.ATTRIB_NAME) : (F(n, "Invalid attribute name"), n.state = T.ATTRIB);
 					continue;
-				case E.ATTRIB_VALUE:
+				case T.ATTRIB_VALUE:
 					if (x(a)) continue;
-					S(a) ? (n.q = a, n.state = E.ATTRIB_VALUE_QUOTED) : (n.opt.unquotedAttributeValues || F(n, "Unquoted attribute value"), n.state = E.ATTRIB_VALUE_UNQUOTED, n.attribValue = a);
+					S(a) ? (n.q = a, n.state = T.ATTRIB_VALUE_QUOTED) : (n.opt.unquotedAttributeValues || P(n, "Unquoted attribute value"), n.state = T.ATTRIB_VALUE_UNQUOTED, n.attribValue = a);
 					continue;
-				case E.ATTRIB_VALUE_QUOTED:
+				case T.ATTRIB_VALUE_QUOTED:
 					if (a !== n.q) {
-						a === "&" ? n.state = E.ATTRIB_VALUE_ENTITY_Q : n.attribValue += a;
+						a === "&" ? n.state = T.ATTRIB_VALUE_ENTITY_Q : n.attribValue += a;
 						continue;
 					}
-					ie(n), n.q = "", n.state = E.ATTRIB_VALUE_CLOSED;
+					ie(n), n.q = "", n.state = T.ATTRIB_VALUE_CLOSED;
 					continue;
-				case E.ATTRIB_VALUE_CLOSED:
-					x(a) ? n.state = E.ATTRIB : a === ">" ? L(n) : a === "/" ? n.state = E.OPEN_TAG_SLASH : w(_, a) ? (I(n, "No whitespace between attributes"), n.attribName = a, n.attribValue = "", n.state = E.ATTRIB_NAME) : I(n, "Invalid attribute name");
+				case T.ATTRIB_VALUE_CLOSED:
+					x(a) ? n.state = T.ATTRIB : a === ">" ? L(n) : a === "/" ? n.state = T.OPEN_TAG_SLASH : w(_, a) ? (F(n, "No whitespace between attributes"), n.attribName = a, n.attribValue = "", n.state = T.ATTRIB_NAME) : F(n, "Invalid attribute name");
 					continue;
-				case E.ATTRIB_VALUE_UNQUOTED:
+				case T.ATTRIB_VALUE_UNQUOTED:
 					if (!C(a)) {
-						a === "&" ? n.state = E.ATTRIB_VALUE_ENTITY_U : n.attribValue += a;
+						a === "&" ? n.state = T.ATTRIB_VALUE_ENTITY_U : n.attribValue += a;
 						continue;
 					}
-					ie(n), a === ">" ? L(n) : n.state = E.ATTRIB;
+					ie(n), a === ">" ? L(n) : n.state = T.ATTRIB;
 					continue;
-				case E.CLOSE_TAG:
-					if (n.tagName) a === ">" ? R(n) : w(v, a) ? n.tagName += a : n.script ? (n.script += "</" + n.tagName + a, n.tagName = "", n.state = E.SCRIPT) : (x(a) || I(n, "Invalid tagname in closing tag"), n.state = E.CLOSE_TAG_SAW_WHITE);
+				case T.CLOSE_TAG:
+					if (n.tagName) a === ">" ? R(n) : w(v, a) ? n.tagName += a : n.script ? (n.script += "</" + n.tagName + a, n.tagName = "", n.state = T.SCRIPT) : (x(a) || F(n, "Invalid tagname in closing tag"), n.state = T.CLOSE_TAG_SAW_WHITE);
 					else {
 						if (x(a)) continue;
-						T(_, a) ? n.script ? (n.script += "</" + a, n.state = E.SCRIPT) : I(n, "Invalid tagname in closing tag.") : n.tagName = a;
+						ee(_, a) ? n.script ? (n.script += "</" + a, n.state = T.SCRIPT) : F(n, "Invalid tagname in closing tag.") : n.tagName = a;
 					}
 					continue;
-				case E.CLOSE_TAG_SAW_WHITE:
+				case T.CLOSE_TAG_SAW_WHITE:
 					if (x(a)) continue;
-					a === ">" ? R(n) : I(n, "Invalid characters in closing tag");
+					a === ">" ? R(n) : F(n, "Invalid characters in closing tag");
 					continue;
-				case E.TEXT_ENTITY:
-				case E.ATTRIB_VALUE_ENTITY_Q:
-				case E.ATTRIB_VALUE_ENTITY_U:
+				case T.TEXT_ENTITY:
+				case T.ATTRIB_VALUE_ENTITY_Q:
+				case T.ATTRIB_VALUE_ENTITY_U:
 					var c, l;
 					switch (n.state) {
-						case E.TEXT_ENTITY:
-							c = E.TEXT, l = "textNode";
+						case T.TEXT_ENTITY:
+							c = T.TEXT, l = "textNode";
 							break;
-						case E.ATTRIB_VALUE_ENTITY_Q:
-							c = E.ATTRIB_VALUE_QUOTED, l = "attribValue";
+						case T.ATTRIB_VALUE_ENTITY_Q:
+							c = T.ATTRIB_VALUE_QUOTED, l = "attribValue";
 							break;
-						case E.ATTRIB_VALUE_ENTITY_U: c = E.ATTRIB_VALUE_UNQUOTED, l = "attribValue";
+						case T.ATTRIB_VALUE_ENTITY_U: c = T.ATTRIB_VALUE_UNQUOTED, l = "attribValue";
 					}
 					if (a === ";") {
 						var u = ae(n);
-						n.opt.unparsedEntities && !Object.values(e.XML_ENTITIES).includes(u) ? ((n.entityCount += 1) > n.opt.maxEntityCount && F(n, "Parsed entity count exceeds max entity count"), (n.entityDepth += 1) > n.opt.maxEntityDepth && F(n, "Parsed entity depth exceeds max entity depth"), n.entity = "", n.state = c, n.write(u), --n.entityDepth) : (n[l] += u, n.entity = "", n.state = c);
-					} else w(n.entity.length ? b : y, a) ? n.entity += a : (I(n, "Invalid character in entity name"), n[l] += "&" + n.entity + a, n.entity = "", n.state = c);
+						n.opt.unparsedEntities && !Object.values(e.XML_ENTITIES).includes(u) ? ((n.entityCount += 1) > n.opt.maxEntityCount && P(n, "Parsed entity count exceeds max entity count"), (n.entityDepth += 1) > n.opt.maxEntityDepth && P(n, "Parsed entity depth exceeds max entity depth"), n.entity = "", n.state = c, n.write(u), --n.entityDepth) : (n[l] += u, n.entity = "", n.state = c);
+					} else w(n.entity.length ? b : y, a) ? n.entity += a : (F(n, "Invalid character in entity name"), n[l] += "&" + n.entity + a, n.entity = "", n.state = c);
 					continue;
 				default: throw Error(n, "Unknown state: " + n.state);
 			}
@@ -3319,9 +3321,9 @@ Please double check that your authentication token is correct. Due to security r
 			}) : String.fromCodePoint = n;
 		})();
 	})(e === void 0 ? e.sax = {} : e);
-})), ge = /* @__PURE__ */ c(((e) => {
+})), be = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.XElement = void 0, e.parseXml = s;
-	var t = K(), n = V(), r = class {
+	var t = ye(), n = H(), r = class {
 		constructor(e) {
 			if (this.name = e, this.value = "", this.attributes = null, this.isCData = !1, this.elements = null, !e) throw (0, n.newError)("Element name cannot be empty", "ERR_XML_ELEMENT_NAME_EMPTY");
 			if (!a(e)) throw (0, n.newError)(`Invalid element name: ${e}`, "ERR_XML_ELEMENT_INVALID_NAME");
@@ -3382,7 +3384,7 @@ Please double check that your authentication token is correct. Due to security r
 			throw e;
 		}, i.write(e), n;
 	}
-})), _e = /* @__PURE__ */ c(((e) => {
+})), xe = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.mapToObject = t, e.isValidKey = n, e.asArray = r, e.deepAssign = s, e.objectToArgs = u;
 	function t(e) {
 		let r = {};
@@ -3433,9 +3435,9 @@ Please double check that your authentication token is correct. Due to security r
 		}, []);
 		return Object.freeze(t);
 	}
-})), q = /* @__PURE__ */ c(((e) => {
+})), G = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.CURRENT_APP_PACKAGE_FILE_NAME = e.CURRENT_APP_INSTALLER_FILE_NAME = e.objectToArgs = e.deepAssign = e.asArray = e.mapToObject = e.isValidKey = e.XElement = e.parseXml = e.UUID = e.parseDn = e.retry = e.githubTagPrefix = e.githubUrl = e.getS3LikeProviderBaseUrl = e.ProgressCallbackTransform = e.MemoLazy = e.safeStringifyJson = e.safeGetHeader = e.parseJson = e.isSensitiveFieldName = e.HttpExecutor = e.hashSensitiveValue = e.HttpError = e.DigestTransform = e.createHttpError = e.configureRequestUrl = e.configureRequestOptionsFromUrl = e.configureRequestOptions = e.newError = e.CancellationToken = e.CancellationError = void 0;
-	var t = B();
+	var t = V();
 	Object.defineProperty(e, "CancellationError", {
 		enumerable: !0,
 		get: function() {
@@ -3447,14 +3449,14 @@ Please double check that your authentication token is correct. Due to security r
 			return t.CancellationToken;
 		}
 	});
-	var n = V();
+	var n = H();
 	Object.defineProperty(e, "newError", {
 		enumerable: !0,
 		get: function() {
 			return n.newError;
 		}
 	});
-	var r = de();
+	var r = me();
 	Object.defineProperty(e, "configureRequestOptions", {
 		enumerable: !0,
 		get: function() {
@@ -3516,21 +3518,21 @@ Please double check that your authentication token is correct. Due to security r
 			return r.safeStringifyJson;
 		}
 	});
-	var i = G();
+	var i = he();
 	Object.defineProperty(e, "MemoLazy", {
 		enumerable: !0,
 		get: function() {
 			return i.MemoLazy;
 		}
 	});
-	var a = W();
+	var a = U();
 	Object.defineProperty(e, "ProgressCallbackTransform", {
 		enumerable: !0,
 		get: function() {
 			return a.ProgressCallbackTransform;
 		}
 	});
-	var o = fe();
+	var o = ge();
 	Object.defineProperty(e, "getS3LikeProviderBaseUrl", {
 		enumerable: !0,
 		get: function() {
@@ -3547,28 +3549,28 @@ Please double check that your authentication token is correct. Due to security r
 			return o.githubTagPrefix;
 		}
 	});
-	var s = pe();
+	var s = _e();
 	Object.defineProperty(e, "retry", {
 		enumerable: !0,
 		get: function() {
 			return s.retry;
 		}
 	});
-	var c = me();
+	var c = W();
 	Object.defineProperty(e, "parseDn", {
 		enumerable: !0,
 		get: function() {
 			return c.parseDn;
 		}
 	});
-	var l = he();
+	var l = ve();
 	Object.defineProperty(e, "UUID", {
 		enumerable: !0,
 		get: function() {
 			return l.UUID;
 		}
 	});
-	var u = ge();
+	var u = be();
 	Object.defineProperty(e, "parseXml", {
 		enumerable: !0,
 		get: function() {
@@ -3580,7 +3582,7 @@ Please double check that your authentication token is correct. Due to security r
 			return u.XElement;
 		}
 	});
-	var d = _e();
+	var d = xe();
 	Object.defineProperty(e, "isValidKey", {
 		enumerable: !0,
 		get: function() {
@@ -3607,7 +3609,7 @@ Please double check that your authentication token is correct. Due to security r
 			return d.objectToArgs;
 		}
 	}), e.CURRENT_APP_INSTALLER_FILE_NAME = "installer.exe", e.CURRENT_APP_PACKAGE_FILE_NAME = "package.7z";
-})), J = /* @__PURE__ */ c(((e, t) => {
+})), Se = /* @__PURE__ */ u(((e, t) => {
 	function n(e) {
 		return e == null;
 	}
@@ -3636,7 +3638,7 @@ Please double check that your authentication token is correct. Due to security r
 		return e === 0 && 1 / e == -Infinity;
 	}
 	t.exports.isNothing = n, t.exports.isObject = r, t.exports.toArray = i, t.exports.repeat = o, t.exports.isNegativeZero = s, t.exports.extend = a;
-})), ve = /* @__PURE__ */ c(((e, t) => {
+})), Ce = /* @__PURE__ */ u(((e, t) => {
 	function n(e, t) {
 		let n = "", r = e.reason || "(unknown reason)";
 		return e.mark ? (e.mark.name && (n += "in \"" + e.mark.name + "\" "), n += "(" + (e.mark.line + 1) + ":" + (e.mark.column + 1) + ")", !t && e.mark.snippet && (n += "\n\n" + e.mark.snippet), r + " " + n) : r;
@@ -3647,8 +3649,8 @@ Please double check that your authentication token is correct. Due to security r
 	r.prototype = Object.create(Error.prototype), r.prototype.constructor = r, r.prototype.toString = function(e) {
 		return this.name + ": " + n(this, e);
 	}, t.exports = r;
-})), ye = /* @__PURE__ */ c(((e, t) => {
-	var n = J();
+})), K = /* @__PURE__ */ u(((e, t) => {
+	var n = Se();
 	function r(e, t, n, r, i) {
 		let a = "", o = "", s = Math.floor(i / 2) - 1;
 		return r - t > s && (a = " ... ", t = r - s + a.length), n - r > s && (o = " ...", n = r + s - o.length), {
@@ -3679,8 +3681,8 @@ Please double check that your authentication token is correct. Due to security r
 		return u.replace(/\n$/, "");
 	}
 	t.exports = a;
-})), Y = /* @__PURE__ */ c(((e, t) => {
-	var n = ve(), r = [
+})), q = /* @__PURE__ */ u(((e, t) => {
+	var n = Ce(), r = [
 		"kind",
 		"multi",
 		"resolve",
@@ -3714,8 +3716,8 @@ Please double check that your authentication token is correct. Due to security r
 		}, this.instanceOf = t.instanceOf || null, this.predicate = t.predicate || null, this.represent = t.represent || null, this.representName = t.representName || null, this.defaultStyle = t.defaultStyle || null, this.multi = t.multi || !1, this.styleAliases = a(t.styleAliases || null), i.indexOf(this.kind) === -1) throw new n("Unknown kind \"" + this.kind + "\" is specified for \"" + e + "\" YAML type.");
 	}
 	t.exports = o;
-})), X = /* @__PURE__ */ c(((e, t) => {
-	var n = ve(), r = Y();
+})), we = /* @__PURE__ */ u(((e, t) => {
+	var n = Ce(), r = q();
 	function i(e, t) {
 		let n = [];
 		return e[t].forEach(function(e) {
@@ -3763,35 +3765,35 @@ Please double check that your authentication token is correct. Due to security r
 		let c = Object.create(o.prototype);
 		return c.implicit = (this.implicit || []).concat(t), c.explicit = (this.explicit || []).concat(s), c.compiledImplicit = i(c, "implicit"), c.compiledExplicit = i(c, "explicit"), c.compiledTypeMap = a(c.compiledImplicit, c.compiledExplicit), c;
 	}, t.exports = o;
-})), be = /* @__PURE__ */ c(((e, t) => {
-	t.exports = new (Y())("tag:yaml.org,2002:str", {
+})), Te = /* @__PURE__ */ u(((e, t) => {
+	t.exports = new (q())("tag:yaml.org,2002:str", {
 		kind: "scalar",
 		construct: function(e) {
 			return e === null ? "" : e;
 		}
 	});
-})), xe = /* @__PURE__ */ c(((e, t) => {
-	t.exports = new (Y())("tag:yaml.org,2002:seq", {
+})), Ee = /* @__PURE__ */ u(((e, t) => {
+	t.exports = new (q())("tag:yaml.org,2002:seq", {
 		kind: "sequence",
 		construct: function(e) {
 			return e === null ? [] : e;
 		}
 	});
-})), Se = /* @__PURE__ */ c(((e, t) => {
-	t.exports = new (Y())("tag:yaml.org,2002:map", {
+})), De = /* @__PURE__ */ u(((e, t) => {
+	t.exports = new (q())("tag:yaml.org,2002:map", {
 		kind: "mapping",
 		construct: function(e) {
 			return e === null ? {} : e;
 		}
 	});
-})), Ce = /* @__PURE__ */ c(((e, t) => {
-	t.exports = new (X())({ explicit: [
-		be(),
-		xe(),
-		Se()
+})), Oe = /* @__PURE__ */ u(((e, t) => {
+	t.exports = new (we())({ explicit: [
+		Te(),
+		Ee(),
+		De()
 	] });
-})), we = /* @__PURE__ */ c(((e, t) => {
-	var n = Y();
+})), ke = /* @__PURE__ */ u(((e, t) => {
+	var n = q();
 	function r(e) {
 		if (e === null) return !0;
 		let t = e.length;
@@ -3827,8 +3829,8 @@ Please double check that your authentication token is correct. Due to security r
 		},
 		defaultStyle: "lowercase"
 	});
-})), Te = /* @__PURE__ */ c(((e, t) => {
-	var n = Y();
+})), Ae = /* @__PURE__ */ u(((e, t) => {
+	var n = q();
 	function r(e) {
 		if (e === null) return !1;
 		let t = e.length;
@@ -3858,8 +3860,8 @@ Please double check that your authentication token is correct. Due to security r
 		},
 		defaultStyle: "lowercase"
 	});
-})), Ee = /* @__PURE__ */ c(((e, t) => {
-	var n = J(), r = Y();
+})), je = /* @__PURE__ */ u(((e, t) => {
+	var n = Se(), r = q();
 	function i(e) {
 		return e >= 48 && e <= 57 || e >= 65 && e <= 70 || e >= 97 && e <= 102;
 	}
@@ -3947,8 +3949,8 @@ Please double check that your authentication token is correct. Due to security r
 			hexadecimal: [16, "hex"]
 		}
 	});
-})), De = /* @__PURE__ */ c(((e, t) => {
-	var n = J(), r = Y(), i = /* @__PURE__ */ RegExp("^(?:[-+]?(?:[0-9]+)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$"), a = /* @__PURE__ */ RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+})), Me = /* @__PURE__ */ u(((e, t) => {
+	var n = Se(), r = q(), i = /* @__PURE__ */ RegExp("^(?:[-+]?(?:[0-9]+)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$"), a = /* @__PURE__ */ RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
 	function o(e) {
 		return e === null || !i.test(e) ? !1 : isFinite(parseFloat(e, 10)) ? !0 : a.test(e);
 	}
@@ -3988,17 +3990,17 @@ Please double check that your authentication token is correct. Due to security r
 		represent: l,
 		defaultStyle: "lowercase"
 	});
-})), Oe = /* @__PURE__ */ c(((e, t) => {
-	t.exports = Ce().extend({ implicit: [
-		we(),
-		Te(),
-		Ee(),
-		De()
+})), Ne = /* @__PURE__ */ u(((e, t) => {
+	t.exports = Oe().extend({ implicit: [
+		ke(),
+		Ae(),
+		je(),
+		Me()
 	] });
-})), ke = /* @__PURE__ */ c(((e, t) => {
-	t.exports = Oe();
-})), Ae = /* @__PURE__ */ c(((e, t) => {
-	var n = Y(), r = /* @__PURE__ */ RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$"), i = /* @__PURE__ */ RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9]?)-([0-9][0-9]?)(?:[Tt]|[ \\t]+)([0-9][0-9]?):([0-9][0-9]):([0-9][0-9])(?:\\.([0-9]*))?(?:[ \\t]*(Z|([-+])([0-9][0-9]?)(?::([0-9][0-9]))?))?$");
+})), Pe = /* @__PURE__ */ u(((e, t) => {
+	t.exports = Ne();
+})), Fe = /* @__PURE__ */ u(((e, t) => {
+	var n = q(), r = /* @__PURE__ */ RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$"), i = /* @__PURE__ */ RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9]?)-([0-9][0-9]?)(?:[Tt]|[ \\t]+)([0-9][0-9]?):([0-9][0-9]):([0-9][0-9])(?:\\.([0-9]*))?(?:[ \\t]*(Z|([-+])([0-9][0-9]?)(?::([0-9][0-9]))?))?$");
 	function a(e) {
 		return e === null ? !1 : r.exec(e) !== null || i.exec(e) !== null;
 	}
@@ -4029,8 +4031,8 @@ Please double check that your authentication token is correct. Due to security r
 		instanceOf: Date,
 		represent: s
 	});
-})), je = /* @__PURE__ */ c(((e, t) => {
-	var n = Y();
+})), Ie = /* @__PURE__ */ u(((e, t) => {
+	var n = q();
 	function r(e) {
 		return e === "<<" || e === null;
 	}
@@ -4038,8 +4040,8 @@ Please double check that your authentication token is correct. Due to security r
 		kind: "scalar",
 		resolve: r
 	});
-})), Me = /* @__PURE__ */ c(((e, t) => {
-	var n = Y(), r = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\n\r";
+})), Le = /* @__PURE__ */ u(((e, t) => {
+	var n = q(), r = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\n\r";
 	function i(e) {
 		if (e === null) return !1;
 		let t = 0, n = e.length, i = r;
@@ -4074,8 +4076,8 @@ Please double check that your authentication token is correct. Due to security r
 		predicate: s,
 		represent: o
 	});
-})), Ne = /* @__PURE__ */ c(((e, t) => {
-	var n = Y(), r = Object.prototype.hasOwnProperty, i = Object.prototype.toString;
+})), Re = /* @__PURE__ */ u(((e, t) => {
+	var n = q(), r = Object.prototype.hasOwnProperty, i = Object.prototype.toString;
 	function a(e) {
 		if (e === null) return !0;
 		let t = {}, n = e;
@@ -4100,8 +4102,8 @@ Please double check that your authentication token is correct. Due to security r
 		resolve: a,
 		construct: o
 	});
-})), Pe = /* @__PURE__ */ c(((e, t) => {
-	var n = Y(), r = Object.prototype.toString;
+})), ze = /* @__PURE__ */ u(((e, t) => {
+	var n = q(), r = Object.prototype.toString;
 	function i(e) {
 		if (e === null) return !0;
 		let t = e, n = Array(t.length);
@@ -4128,8 +4130,8 @@ Please double check that your authentication token is correct. Due to security r
 		resolve: i,
 		construct: a
 	});
-})), Fe = /* @__PURE__ */ c(((e, t) => {
-	var n = Y(), r = Object.prototype.hasOwnProperty;
+})), Be = /* @__PURE__ */ u(((e, t) => {
+	var n = q(), r = Object.prototype.hasOwnProperty;
 	function i(e) {
 		if (e === null) return !0;
 		let t = e;
@@ -4144,18 +4146,18 @@ Please double check that your authentication token is correct. Due to security r
 		resolve: i,
 		construct: a
 	});
-})), Ie = /* @__PURE__ */ c(((e, t) => {
-	t.exports = ke().extend({
-		implicit: [Ae(), je()],
+})), J = /* @__PURE__ */ u(((e, t) => {
+	t.exports = Pe().extend({
+		implicit: [Fe(), Ie()],
 		explicit: [
-			Me(),
-			Ne(),
-			Pe(),
-			Fe()
+			Le(),
+			Re(),
+			ze(),
+			Be()
 		]
 	});
-})), Le = /* @__PURE__ */ c(((e, t) => {
-	var n = J(), r = ve(), i = ye(), a = Ie(), o = Object.prototype.hasOwnProperty, s = 1, c = 2, l = 3, u = 4, d = 1, f = 2, p = 3, m = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/, h = /[\x85\u2028\u2029]/, g = /[,\[\]{}]/, _ = /^(?:!|!!|![0-9A-Za-z-]+!)$/, v = /^(?:!|[^,\[\]{}])(?:%[0-9a-f]{2}|[0-9a-z\-#;/?:@&=+$,_.!~*'()\[\]])*$/i;
+})), Ve = /* @__PURE__ */ u(((e, t) => {
+	var n = Se(), r = Ce(), i = K(), a = J(), o = Object.prototype.hasOwnProperty, s = 1, c = 2, l = 3, u = 4, d = 1, f = 2, p = 3, m = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/, h = /[\x85\u2028\u2029]/, g = /[,\[\]{}]/, _ = /^(?:!|!!|![0-9A-Za-z-]+!)$/, v = /^(?:!|[^,\[\]{}])(?:%[0-9a-f]{2}|[0-9a-z\-#;/?:@&=+$,_.!~*'()\[\]])*$/i;
 	function y(e) {
 		return Object.prototype.toString.call(e);
 	}
@@ -4176,13 +4178,13 @@ Please double check that your authentication token is correct. Due to security r
 		let t = e | 32;
 		return t >= 97 && t <= 102 ? t - 97 + 10 : -1;
 	}
-	function T(e) {
+	function ee(e) {
 		return e === 120 ? 2 : e === 117 ? 4 : e === 85 ? 8 : 0;
 	}
-	function E(e) {
+	function T(e) {
 		return e >= 48 && e <= 57 ? e - 48 : -1;
 	}
-	function D(e) {
+	function E(e) {
 		switch (e) {
 			case 48: return "\0";
 			case 97: return "\x07";
@@ -4205,10 +4207,10 @@ Please double check that your authentication token is correct. Due to security r
 			default: return "";
 		}
 	}
-	function O(e) {
+	function D(e) {
 		return e <= 65535 ? String.fromCharCode(e) : String.fromCharCode((e - 65536 >> 10) + 55296, (e - 65536 & 1023) + 56320);
 	}
-	function k(e, t, n) {
+	function O(e, t, n) {
 		t === "__proto__" ? Object.defineProperty(e, t, {
 			configurable: !0,
 			enumerable: !0,
@@ -4216,12 +4218,12 @@ Please double check that your authentication token is correct. Due to security r
 			value: n
 		}) : e[t] = n;
 	}
-	var ee = Array(256), A = Array(256);
-	for (let e = 0; e < 256; e++) ee[e] = +!!D(e), A[e] = D(e);
-	function j(e, t) {
+	var te = Array(256), k = Array(256);
+	for (let e = 0; e < 256; e++) te[e] = +!!E(e), k[e] = E(e);
+	function A(e, t) {
 		this.input = e, this.filename = t.filename || null, this.schema = t.schema || a, this.onWarning = t.onWarning || null, this.legacy = t.legacy || !1, this.json = t.json || !1, this.listener = t.listener || null, this.maxDepth = typeof t.maxDepth == "number" ? t.maxDepth : 100, this.maxTotalMergeKeys = typeof t.maxTotalMergeKeys == "number" ? t.maxTotalMergeKeys : 1e4, this.implicitTypes = this.schema.compiledImplicit, this.typeMap = this.schema.compiledTypeMap, this.length = e.length, this.position = 0, this.line = 0, this.lineStart = 0, this.lineIndent = 0, this.depth = 0, this.totalMergeKeys = 0, this.firstTabInLine = -1, this.documents = [], this.anchorMapTransactions = [];
 	}
-	function M(e, t) {
+	function j(e, t) {
 		let n = {
 			name: e.filename,
 			buffer: e.input.slice(0, -1),
@@ -4231,13 +4233,13 @@ Please double check that your authentication token is correct. Due to security r
 		};
 		return n.snippet = i(n), new r(t, n);
 	}
+	function M(e, t) {
+		throw j(e, t);
+	}
 	function N(e, t) {
-		throw M(e, t);
+		e.onWarning && e.onWarning.call(null, j(e, t));
 	}
-	function P(e, t) {
-		e.onWarning && e.onWarning.call(null, M(e, t));
-	}
-	function F(e, t, n) {
+	function P(e, t, n) {
 		let r = e.anchorMapTransactions;
 		if (r.length !== 0) {
 			let n = r[r.length - 1];
@@ -4248,10 +4250,10 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		e.anchorMap[t] = n;
 	}
-	function te(e) {
+	function ne(e) {
 		e.anchorMapTransactions.push(Object.create(null));
 	}
-	function I(e) {
+	function F(e) {
 		let t = e.anchorMapTransactions.pop(), n = e.anchorMapTransactions;
 		if (n.length === 0) return;
 		let r = n[n.length - 1], i = Object.keys(t);
@@ -4260,14 +4262,14 @@ Please double check that your authentication token is correct. Due to security r
 			o.call(r, n) || (r[n] = t[n]);
 		}
 	}
-	function ne(e) {
+	function re(e) {
 		let t = e.anchorMapTransactions.pop(), n = Object.keys(t);
 		for (let r = n.length - 1; r >= 0; --r) {
 			let i = t[n[r]];
 			i.existed ? e.anchorMap[n[r]] = i.value : delete e.anchorMap[n[r]];
 		}
 	}
-	function re(e) {
+	function I(e) {
 		return {
 			position: e.position,
 			line: e.line,
@@ -4285,21 +4287,21 @@ Please double check that your authentication token is correct. Due to security r
 	}
 	var L = {
 		YAML: function(e, t, n) {
-			e.version !== null && N(e, "duplication of %YAML directive"), n.length !== 1 && N(e, "YAML directive accepts exactly one argument");
+			e.version !== null && M(e, "duplication of %YAML directive"), n.length !== 1 && M(e, "YAML directive accepts exactly one argument");
 			let r = /^([0-9]+)\.([0-9]+)$/.exec(n[0]);
-			r === null && N(e, "ill-formed argument of the YAML directive");
+			r === null && M(e, "ill-formed argument of the YAML directive");
 			let i = parseInt(r[1], 10), a = parseInt(r[2], 10);
-			i !== 1 && N(e, "unacceptable YAML version of the document"), e.version = n[0], e.checkLineBreaks = a < 2, a !== 1 && a !== 2 && P(e, "unsupported YAML version of the document");
+			i !== 1 && M(e, "unacceptable YAML version of the document"), e.version = n[0], e.checkLineBreaks = a < 2, a !== 1 && a !== 2 && N(e, "unsupported YAML version of the document");
 		},
 		TAG: function(e, t, n) {
 			let r;
-			n.length !== 2 && N(e, "TAG directive accepts exactly two arguments");
+			n.length !== 2 && M(e, "TAG directive accepts exactly two arguments");
 			let i = n[0];
-			r = n[1], _.test(i) || N(e, "ill-formed tag handle (first argument) of the TAG directive"), o.call(e.tagMap, i) && N(e, "there is a previously declared suffix for \"" + i + "\" tag handle"), v.test(r) || N(e, "ill-formed tag prefix (second argument) of the TAG directive");
+			r = n[1], _.test(i) || M(e, "ill-formed tag handle (first argument) of the TAG directive"), o.call(e.tagMap, i) && M(e, "there is a previously declared suffix for \"" + i + "\" tag handle"), v.test(r) || M(e, "ill-formed tag prefix (second argument) of the TAG directive");
 			try {
 				r = decodeURIComponent(r);
 			} catch {
-				N(e, "tag prefix is malformed: " + r);
+				M(e, "tag prefix is malformed: " + r);
 			}
 			e.tagMap[i] = r;
 		}
@@ -4309,60 +4311,60 @@ Please double check that your authentication token is correct. Due to security r
 			let i = e.input.slice(t, n);
 			if (r) for (let t = 0, n = i.length; t < n; t += 1) {
 				let n = i.charCodeAt(t);
-				n === 9 || n >= 32 && n <= 1114111 || N(e, "expected valid JSON character");
+				n === 9 || n >= 32 && n <= 1114111 || M(e, "expected valid JSON character");
 			}
-			else m.test(i) && N(e, "the stream contains non-printable characters");
+			else m.test(i) && M(e, "the stream contains non-printable characters");
 			e.result += i;
 		}
 	}
 	function ae(e) {
-		e.totalMergeKeys++, e.maxTotalMergeKeys !== -1 && e.totalMergeKeys > e.maxTotalMergeKeys && N(e, "merge keys exceeded maxTotalMergeKeys (" + e.maxTotalMergeKeys + ")");
+		e.totalMergeKeys++, e.maxTotalMergeKeys !== -1 && e.totalMergeKeys > e.maxTotalMergeKeys && M(e, "merge keys exceeded maxTotalMergeKeys (" + e.maxTotalMergeKeys + ")");
 	}
-	function z(e, t, r, i) {
-		n.isObject(r) || N(e, "cannot merge mappings; the provided source object is unacceptable"), ae(e);
+	function oe(e, t, r, i) {
+		n.isObject(r) || M(e, "cannot merge mappings; the provided source object is unacceptable"), ae(e);
 		let a = Object.keys(r);
 		for (let n = 0, s = a.length; n < s; n += 1) {
 			let s = a[n];
-			ae(e), o.call(t, s) || (k(t, s, r[s]), i[s] = !0);
+			ae(e), o.call(t, s) || (O(t, s, r[s]), i[s] = !0);
 		}
 	}
-	function B(e, t, n, r, i, a, s, c, l) {
+	function z(e, t, n, r, i, a, s, c, l) {
 		if (Array.isArray(i)) {
 			i = Array.prototype.slice.call(i);
-			for (let t = 0, n = i.length; t < n; t += 1) Array.isArray(i[t]) && N(e, "nested arrays are not supported inside keys"), typeof i == "object" && y(i[t]) === "[object Object]" && (i[t] = "[object Object]");
+			for (let t = 0, n = i.length; t < n; t += 1) Array.isArray(i[t]) && M(e, "nested arrays are not supported inside keys"), typeof i == "object" && y(i[t]) === "[object Object]" && (i[t] = "[object Object]");
 		}
 		if (typeof i == "object" && y(i) === "[object Object]" && (i = "[object Object]"), i = String(i), t === null && (t = {}), r === "tag:yaml.org,2002:merge") {
 			if (Array.isArray(a)) {
-				a.length > 100 && N(e, "abnormal merge sequence size");
-				for (let r = 0, i = a.length; r < i; r += 1) z(e, t, a[r], n);
-			} else z(e, t, a, n);
-		} else !e.json && !o.call(n, i) && o.call(t, i) && (e.line = s || e.line, e.lineStart = c || e.lineStart, e.position = l || e.position, N(e, "duplicated mapping key")), k(t, i, a), delete n[i];
+				a.length > 100 && M(e, "abnormal merge sequence size");
+				for (let r = 0, i = a.length; r < i; r += 1) oe(e, t, a[r], n);
+			} else oe(e, t, a, n);
+		} else !e.json && !o.call(n, i) && o.call(t, i) && (e.line = s || e.line, e.lineStart = c || e.lineStart, e.position = l || e.position, M(e, "duplicated mapping key")), O(t, i, a), delete n[i];
 		return t;
 	}
-	function V(e) {
+	function B(e) {
 		let t = e.input.charCodeAt(e.position);
-		t === 10 ? e.position++ : t === 13 ? (e.position++, e.input.charCodeAt(e.position) === 10 && e.position++) : N(e, "a line break is expected"), e.line += 1, e.lineStart = e.position, e.firstTabInLine = -1;
+		t === 10 ? e.position++ : t === 13 ? (e.position++, e.input.charCodeAt(e.position) === 10 && e.position++) : M(e, "a line break is expected"), e.line += 1, e.lineStart = e.position, e.firstTabInLine = -1;
 	}
-	function H(e, t, n) {
+	function V(e, t, n) {
 		let r = 0, i = e.input.charCodeAt(e.position);
 		for (; i !== 0;) {
 			for (; x(i);) i === 9 && e.firstTabInLine === -1 && (e.firstTabInLine = e.position), i = e.input.charCodeAt(++e.position);
 			if (t && i === 35) do
 				i = e.input.charCodeAt(++e.position);
 			while (i !== 10 && i !== 13 && i !== 0);
-			if (b(i)) for (V(e), i = e.input.charCodeAt(e.position), r++, e.lineIndent = 0; i === 32;) e.lineIndent++, i = e.input.charCodeAt(++e.position);
+			if (b(i)) for (B(e), i = e.input.charCodeAt(e.position), r++, e.lineIndent = 0; i === 32;) e.lineIndent++, i = e.input.charCodeAt(++e.position);
 			else break;
 		}
-		return n !== -1 && r !== 0 && e.lineIndent < n && P(e, "deficient indentation"), r;
+		return n !== -1 && r !== 0 && e.lineIndent < n && N(e, "deficient indentation"), r;
 	}
-	function U(e) {
+	function H(e) {
 		let t = e.position, n = e.input.charCodeAt(t);
 		return !!((n === 45 || n === 46) && n === e.input.charCodeAt(t + 1) && n === e.input.charCodeAt(t + 2) && (t += 3, n = e.input.charCodeAt(t), n === 0 || S(n)));
 	}
-	function oe(e, t) {
+	function se(e, t) {
 		t === 1 ? e.result += " " : t > 1 && (e.result += n.repeat("\n", t - 1));
 	}
-	function se(e, t, n) {
+	function ce(e, t, n) {
 		let r, i, a, o, s, c, l = e.kind, u = e.result, d = e.input.charCodeAt(e.position);
 		if (S(d) || C(d) || d === 35 || d === 38 || d === 42 || d === 33 || d === 124 || d === 62 || d === 39 || d === 34 || d === 37 || d === 64 || d === 96) return !1;
 		if (d === 63 || d === 45) {
@@ -4375,62 +4377,62 @@ Please double check that your authentication token is correct. Due to security r
 				if (S(t) || n && C(t)) break;
 			} else if (d === 35) {
 				if (S(e.input.charCodeAt(e.position - 1))) break;
-			} else if (e.position === e.lineStart && U(e) || n && C(d)) break;
+			} else if (e.position === e.lineStart && H(e) || n && C(d)) break;
 			else if (b(d)) {
-				if (o = e.line, s = e.lineStart, c = e.lineIndent, H(e, !1, -1), e.lineIndent >= t) {
+				if (o = e.line, s = e.lineStart, c = e.lineIndent, V(e, !1, -1), e.lineIndent >= t) {
 					a = !0, d = e.input.charCodeAt(e.position);
 					continue;
 				}
 				e.position = i, e.line = o, e.lineStart = s, e.lineIndent = c;
 				break;
 			}
-			a &&= (R(e, r, i, !1), oe(e, e.line - o), r = i = e.position, !1), x(d) || (i = e.position + 1), d = e.input.charCodeAt(++e.position);
+			a &&= (R(e, r, i, !1), se(e, e.line - o), r = i = e.position, !1), x(d) || (i = e.position + 1), d = e.input.charCodeAt(++e.position);
 		}
 		return R(e, r, i, !1), e.result ? !0 : (e.kind = l, e.result = u, !1);
 	}
-	function ce(e, t) {
+	function le(e, t) {
 		let n, r, i = e.input.charCodeAt(e.position);
 		if (i !== 39) return !1;
 		for (e.kind = "scalar", e.result = "", e.position++, n = r = e.position; (i = e.input.charCodeAt(e.position)) !== 0;) if (i === 39) {
 			if (R(e, n, e.position, !0), i = e.input.charCodeAt(++e.position), i === 39) n = e.position, e.position++, r = e.position;
 			else return !0;
-		} else b(i) ? (R(e, n, r, !0), oe(e, H(e, !1, t)), n = r = e.position) : e.position === e.lineStart && U(e) ? N(e, "unexpected end of the document within a single quoted scalar") : (e.position++, x(i) || (r = e.position));
-		N(e, "unexpected end of the stream within a single quoted scalar");
+		} else b(i) ? (R(e, n, r, !0), se(e, V(e, !1, t)), n = r = e.position) : e.position === e.lineStart && H(e) ? M(e, "unexpected end of the document within a single quoted scalar") : (e.position++, x(i) || (r = e.position));
+		M(e, "unexpected end of the stream within a single quoted scalar");
 	}
-	function le(e, t) {
+	function ue(e, t) {
 		let n, r, i, a = e.input.charCodeAt(e.position);
 		if (a !== 34) return !1;
 		for (e.kind = "scalar", e.result = "", e.position++, n = r = e.position; (a = e.input.charCodeAt(e.position)) !== 0;) if (a === 34) return R(e, n, e.position, !0), e.position++, !0;
 		else if (a === 92) {
-			if (R(e, n, e.position, !0), a = e.input.charCodeAt(++e.position), b(a)) H(e, !1, t);
-			else if (a < 256 && ee[a]) e.result += A[a], e.position++;
-			else if ((i = T(a)) > 0) {
+			if (R(e, n, e.position, !0), a = e.input.charCodeAt(++e.position), b(a)) V(e, !1, t);
+			else if (a < 256 && te[a]) e.result += k[a], e.position++;
+			else if ((i = ee(a)) > 0) {
 				let t = i, n = 0;
-				for (; t > 0; t--) a = e.input.charCodeAt(++e.position), (i = w(a)) >= 0 ? n = (n << 4) + i : N(e, "expected hexadecimal character");
-				e.result += O(n), e.position++;
-			} else N(e, "unknown escape sequence");
+				for (; t > 0; t--) a = e.input.charCodeAt(++e.position), (i = w(a)) >= 0 ? n = (n << 4) + i : M(e, "expected hexadecimal character");
+				e.result += D(n), e.position++;
+			} else M(e, "unknown escape sequence");
 			n = r = e.position;
-		} else b(a) ? (R(e, n, r, !0), oe(e, H(e, !1, t)), n = r = e.position) : e.position === e.lineStart && U(e) ? N(e, "unexpected end of the document within a double quoted scalar") : (e.position++, x(a) || (r = e.position));
-		N(e, "unexpected end of the stream within a double quoted scalar");
+		} else b(a) ? (R(e, n, r, !0), se(e, V(e, !1, t)), n = r = e.position) : e.position === e.lineStart && H(e) ? M(e, "unexpected end of the document within a double quoted scalar") : (e.position++, x(a) || (r = e.position));
+		M(e, "unexpected end of the stream within a double quoted scalar");
 	}
-	function ue(e, t) {
+	function de(e, t) {
 		let n = !0, r, i, a, o = e.tag, c, l = e.anchor, u, d, f, p, m = Object.create(null), h, g, _, v = e.input.charCodeAt(e.position);
 		if (v === 91) u = 93, p = !1, c = [];
 		else if (v === 123) u = 125, p = !0, c = {};
 		else return !1;
-		for (e.anchor !== null && F(e, e.anchor, c), v = e.input.charCodeAt(++e.position); v !== 0;) {
-			if (H(e, !0, t), v = e.input.charCodeAt(e.position), v === u) return e.position++, e.tag = o, e.anchor = l, e.kind = p ? "mapping" : "sequence", e.result = c, !0;
-			n ? v === 44 && N(e, "expected the node content, but found ','") : N(e, "missed comma between flow collection entries"), g = h = _ = null, d = f = !1, v === 63 && S(e.input.charCodeAt(e.position + 1)) && (d = f = !0, e.position++, H(e, !0, t)), r = e.line, i = e.lineStart, a = e.position, K(e, t, s, !1, !0), g = e.tag, h = e.result, H(e, !0, t), v = e.input.charCodeAt(e.position), (f || e.line === r) && v === 58 && (d = !0, v = e.input.charCodeAt(++e.position), H(e, !0, t), K(e, t, s, !1, !0), _ = e.result), p ? B(e, c, m, g, h, _, r, i, a) : d ? c.push(B(e, null, m, g, h, _, r, i, a)) : c.push(h), H(e, !0, t), v = e.input.charCodeAt(e.position), v === 44 ? (n = !0, v = e.input.charCodeAt(++e.position)) : n = !1;
+		for (e.anchor !== null && P(e, e.anchor, c), v = e.input.charCodeAt(++e.position); v !== 0;) {
+			if (V(e, !0, t), v = e.input.charCodeAt(e.position), v === u) return e.position++, e.tag = o, e.anchor = l, e.kind = p ? "mapping" : "sequence", e.result = c, !0;
+			n ? v === 44 && M(e, "expected the node content, but found ','") : M(e, "missed comma between flow collection entries"), g = h = _ = null, d = f = !1, v === 63 && S(e.input.charCodeAt(e.position + 1)) && (d = f = !0, e.position++, V(e, !0, t)), r = e.line, i = e.lineStart, a = e.position, W(e, t, s, !1, !0), g = e.tag, h = e.result, V(e, !0, t), v = e.input.charCodeAt(e.position), (f || e.line === r) && v === 58 && (d = !0, v = e.input.charCodeAt(++e.position), V(e, !0, t), W(e, t, s, !1, !0), _ = e.result), p ? z(e, c, m, g, h, _, r, i, a) : d ? c.push(z(e, null, m, g, h, _, r, i, a)) : c.push(h), V(e, !0, t), v = e.input.charCodeAt(e.position), v === 44 ? (n = !0, v = e.input.charCodeAt(++e.position)) : n = !1;
 		}
-		N(e, "unexpected end of the stream within a flow collection");
+		M(e, "unexpected end of the stream within a flow collection");
 	}
-	function W(e, t) {
+	function fe(e, t) {
 		let r, i = d, a = !1, o = !1, s = t, c = 0, l = !1, u, m = e.input.charCodeAt(e.position);
 		if (m === 124) r = !1;
 		else if (m === 62) r = !0;
 		else return !1;
-		for (e.kind = "scalar", e.result = ""; m !== 0;) if (m = e.input.charCodeAt(++e.position), m === 43 || m === 45) d === i ? i = m === 43 ? p : f : N(e, "repeat of a chomping mode identifier");
-		else if ((u = E(m)) >= 0) u === 0 ? N(e, "bad explicit indentation width of a block scalar; it cannot be less than one") : o ? N(e, "repeat of an indentation width identifier") : (s = t + u - 1, o = !0);
+		for (e.kind = "scalar", e.result = ""; m !== 0;) if (m = e.input.charCodeAt(++e.position), m === 43 || m === 45) d === i ? i = m === 43 ? p : f : M(e, "repeat of a chomping mode identifier");
+		else if ((u = T(m)) >= 0) u === 0 ? M(e, "bad explicit indentation width of a block scalar; it cannot be less than one") : o ? M(e, "repeat of an indentation width identifier") : (s = t + u - 1, o = !0);
 		else break;
 		if (x(m)) {
 			do
@@ -4441,12 +4443,12 @@ Please double check that your authentication token is correct. Due to security r
 			while (!b(m) && m !== 0);
 		}
 		for (; m !== 0;) {
-			for (V(e), e.lineIndent = 0, m = e.input.charCodeAt(e.position); (!o || e.lineIndent < s) && m === 32;) e.lineIndent++, m = e.input.charCodeAt(++e.position);
+			for (B(e), e.lineIndent = 0, m = e.input.charCodeAt(e.position); (!o || e.lineIndent < s) && m === 32;) e.lineIndent++, m = e.input.charCodeAt(++e.position);
 			if (!o && e.lineIndent > s && (s = e.lineIndent), b(m)) {
 				c++;
 				continue;
 			}
-			if (!o && s === 0 && N(e, "missing indentation for block scalar"), e.lineIndent < s) {
+			if (!o && s === 0 && M(e, "missing indentation for block scalar"), e.lineIndent < s) {
 				i === p ? e.result += n.repeat("\n", a ? 1 + c : c) : i === d && a && (e.result += "\n");
 				break;
 			}
@@ -4457,113 +4459,113 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !0;
 	}
-	function de(e, t) {
+	function pe(e, t) {
 		let n = e.tag, r = e.anchor, i = [], a = !1;
 		if (e.firstTabInLine !== -1) return !1;
-		e.anchor !== null && F(e, e.anchor, i);
+		e.anchor !== null && P(e, e.anchor, i);
 		let o = e.input.charCodeAt(e.position);
-		for (; o !== 0 && (e.firstTabInLine !== -1 && (e.position = e.firstTabInLine, N(e, "tab characters must not be used in indentation")), o === 45 && S(e.input.charCodeAt(e.position + 1)));) {
-			if (a = !0, e.position++, H(e, !0, -1) && e.lineIndent <= t) {
+		for (; o !== 0 && (e.firstTabInLine !== -1 && (e.position = e.firstTabInLine, M(e, "tab characters must not be used in indentation")), o === 45 && S(e.input.charCodeAt(e.position + 1)));) {
+			if (a = !0, e.position++, V(e, !0, -1) && e.lineIndent <= t) {
 				i.push(null), o = e.input.charCodeAt(e.position);
 				continue;
 			}
 			let n = e.line;
-			if (K(e, t, l, !1, !0), i.push(e.result), H(e, !0, -1), o = e.input.charCodeAt(e.position), (e.line === n || e.lineIndent > t) && o !== 0) N(e, "bad indentation of a sequence entry");
+			if (W(e, t, l, !1, !0), i.push(e.result), V(e, !0, -1), o = e.input.charCodeAt(e.position), (e.line === n || e.lineIndent > t) && o !== 0) M(e, "bad indentation of a sequence entry");
 			else if (e.lineIndent < t) break;
 		}
 		return a ? (e.tag = n, e.anchor = r, e.kind = "sequence", e.result = i, !0) : !1;
 	}
-	function G(e, t, n) {
+	function U(e, t, n) {
 		let r, i, a, o, s = e.tag, l = e.anchor, d = {}, f = Object.create(null), p = null, m = null, h = null, g = !1, _ = !1;
 		if (e.firstTabInLine !== -1) return !1;
-		e.anchor !== null && F(e, e.anchor, d);
+		e.anchor !== null && P(e, e.anchor, d);
 		let v = e.input.charCodeAt(e.position);
 		for (; v !== 0;) {
-			!g && e.firstTabInLine !== -1 && (e.position = e.firstTabInLine, N(e, "tab characters must not be used in indentation"));
+			!g && e.firstTabInLine !== -1 && (e.position = e.firstTabInLine, M(e, "tab characters must not be used in indentation"));
 			let y = e.input.charCodeAt(e.position + 1), b = e.line;
-			if ((v === 63 || v === 58) && S(y)) v === 63 ? (g && (B(e, d, f, p, m, null, i, a, o), p = m = h = null), _ = !0, g = !0, r = !0) : g ? (g = !1, r = !0) : N(e, "incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line"), e.position += 1, v = y;
+			if ((v === 63 || v === 58) && S(y)) v === 63 ? (g && (z(e, d, f, p, m, null, i, a, o), p = m = h = null), _ = !0, g = !0, r = !0) : g ? (g = !1, r = !0) : M(e, "incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line"), e.position += 1, v = y;
 			else {
-				if (i = e.line, a = e.lineStart, o = e.position, !K(e, n, c, !1, !0)) break;
+				if (i = e.line, a = e.lineStart, o = e.position, !W(e, n, c, !1, !0)) break;
 				if (e.line === b) {
 					for (v = e.input.charCodeAt(e.position); x(v);) v = e.input.charCodeAt(++e.position);
-					if (v === 58) v = e.input.charCodeAt(++e.position), S(v) || N(e, "a whitespace character is expected after the key-value separator within a block mapping"), g && (B(e, d, f, p, m, null, i, a, o), p = m = h = null), _ = !0, g = !1, r = !1, p = e.tag, m = e.result;
-					else if (_) N(e, "can not read an implicit mapping pair; a colon is missed");
+					if (v === 58) v = e.input.charCodeAt(++e.position), S(v) || M(e, "a whitespace character is expected after the key-value separator within a block mapping"), g && (z(e, d, f, p, m, null, i, a, o), p = m = h = null), _ = !0, g = !1, r = !1, p = e.tag, m = e.result;
+					else if (_) M(e, "can not read an implicit mapping pair; a colon is missed");
 					else return e.tag = s, e.anchor = l, !0;
-				} else if (_) N(e, "can not read a block mapping entry; a multiline key may not be an implicit key");
+				} else if (_) M(e, "can not read a block mapping entry; a multiline key may not be an implicit key");
 				else return e.tag = s, e.anchor = l, !0;
 			}
-			if ((e.line === b || e.lineIndent > t) && (g && (i = e.line, a = e.lineStart, o = e.position), K(e, t, u, !0, r) && (g ? m = e.result : h = e.result), g || (B(e, d, f, p, m, h, i, a, o), p = m = h = null), H(e, !0, -1), v = e.input.charCodeAt(e.position)), (e.line === b || e.lineIndent > t) && v !== 0) N(e, "bad indentation of a mapping entry");
+			if ((e.line === b || e.lineIndent > t) && (g && (i = e.line, a = e.lineStart, o = e.position), W(e, t, u, !0, r) && (g ? m = e.result : h = e.result), g || (z(e, d, f, p, m, h, i, a, o), p = m = h = null), V(e, !0, -1), v = e.input.charCodeAt(e.position)), (e.line === b || e.lineIndent > t) && v !== 0) M(e, "bad indentation of a mapping entry");
 			else if (e.lineIndent < t) break;
 		}
-		return g && B(e, d, f, p, m, null, i, a, o), _ && (e.tag = s, e.anchor = l, e.kind = "mapping", e.result = d), _;
+		return g && z(e, d, f, p, m, null, i, a, o), _ && (e.tag = s, e.anchor = l, e.kind = "mapping", e.result = d), _;
 	}
-	function fe(e) {
+	function me(e) {
 		let t = !1, n = !1, r, i, a = e.input.charCodeAt(e.position);
 		if (a !== 33) return !1;
-		e.tag !== null && N(e, "duplication of a tag property"), a = e.input.charCodeAt(++e.position), a === 60 ? (t = !0, a = e.input.charCodeAt(++e.position)) : a === 33 ? (n = !0, r = "!!", a = e.input.charCodeAt(++e.position)) : r = "!";
+		e.tag !== null && M(e, "duplication of a tag property"), a = e.input.charCodeAt(++e.position), a === 60 ? (t = !0, a = e.input.charCodeAt(++e.position)) : a === 33 ? (n = !0, r = "!!", a = e.input.charCodeAt(++e.position)) : r = "!";
 		let s = e.position;
 		if (t) {
 			do
 				a = e.input.charCodeAt(++e.position);
 			while (a !== 0 && a !== 62);
-			e.position < e.length ? (i = e.input.slice(s, e.position), a = e.input.charCodeAt(++e.position)) : N(e, "unexpected end of the stream within a verbatim tag");
+			e.position < e.length ? (i = e.input.slice(s, e.position), a = e.input.charCodeAt(++e.position)) : M(e, "unexpected end of the stream within a verbatim tag");
 		} else {
-			for (; a !== 0 && !S(a);) a === 33 && (n ? N(e, "tag suffix cannot contain exclamation marks") : (r = e.input.slice(s - 1, e.position + 1), _.test(r) || N(e, "named tag handle cannot contain such characters"), n = !0, s = e.position + 1)), a = e.input.charCodeAt(++e.position);
-			i = e.input.slice(s, e.position), g.test(i) && N(e, "tag suffix cannot contain flow indicator characters");
+			for (; a !== 0 && !S(a);) a === 33 && (n ? M(e, "tag suffix cannot contain exclamation marks") : (r = e.input.slice(s - 1, e.position + 1), _.test(r) || M(e, "named tag handle cannot contain such characters"), n = !0, s = e.position + 1)), a = e.input.charCodeAt(++e.position);
+			i = e.input.slice(s, e.position), g.test(i) && M(e, "tag suffix cannot contain flow indicator characters");
 		}
-		i && !v.test(i) && N(e, "tag name cannot contain such characters: " + i);
+		i && !v.test(i) && M(e, "tag name cannot contain such characters: " + i);
 		try {
 			i = decodeURIComponent(i);
 		} catch {
-			N(e, "tag name is malformed: " + i);
+			M(e, "tag name is malformed: " + i);
 		}
-		return t ? e.tag = i : o.call(e.tagMap, r) ? e.tag = e.tagMap[r] + i : r === "!" ? e.tag = "!" + i : r === "!!" ? e.tag = "tag:yaml.org,2002:" + i : N(e, "undeclared tag handle \"" + r + "\""), !0;
+		return t ? e.tag = i : o.call(e.tagMap, r) ? e.tag = e.tagMap[r] + i : r === "!" ? e.tag = "!" + i : r === "!!" ? e.tag = "tag:yaml.org,2002:" + i : M(e, "undeclared tag handle \"" + r + "\""), !0;
 	}
-	function pe(e) {
+	function he(e) {
 		let t = e.input.charCodeAt(e.position);
 		if (t !== 38) return !1;
-		e.anchor !== null && N(e, "duplication of an anchor property"), t = e.input.charCodeAt(++e.position);
+		e.anchor !== null && M(e, "duplication of an anchor property"), t = e.input.charCodeAt(++e.position);
 		let n = e.position;
 		for (; t !== 0 && !S(t) && !C(t);) t = e.input.charCodeAt(++e.position);
-		return e.position === n && N(e, "name of an anchor node must contain at least one character"), e.anchor = e.input.slice(n, e.position), !0;
+		return e.position === n && M(e, "name of an anchor node must contain at least one character"), e.anchor = e.input.slice(n, e.position), !0;
 	}
-	function me(e) {
+	function ge(e) {
 		let t = e.input.charCodeAt(e.position);
 		if (t !== 42) return !1;
 		t = e.input.charCodeAt(++e.position);
 		let n = e.position;
 		for (; t !== 0 && !S(t) && !C(t);) t = e.input.charCodeAt(++e.position);
-		e.position === n && N(e, "name of an alias node must contain at least one character");
+		e.position === n && M(e, "name of an alias node must contain at least one character");
 		let r = e.input.slice(n, e.position);
-		return o.call(e.anchorMap, r) || N(e, "unidentified alias \"" + r + "\""), e.result = e.anchorMap[r], H(e, !0, -1), !0;
+		return o.call(e.anchorMap, r) || M(e, "unidentified alias \"" + r + "\""), e.result = e.anchorMap[r], V(e, !0, -1), !0;
 	}
-	function he(e, t, n, r) {
-		let i = re(e);
-		return te(e), ie(e, t), e.tag = null, e.anchor = null, e.kind = null, e.result = null, G(e, n, r) && e.kind === "mapping" ? (I(e), !0) : (ne(e), ie(e, i), !1);
+	function _e(e, t, n, r) {
+		let i = I(e);
+		return ne(e), ie(e, t), e.tag = null, e.anchor = null, e.kind = null, e.result = null, U(e, n, r) && e.kind === "mapping" ? (F(e), !0) : (re(e), ie(e, i), !1);
 	}
-	function K(e, t, n, r, i) {
+	function W(e, t, n, r, i) {
 		let a, d, f = 1, p = !1, m = !1, h = null, g, _, v;
-		e.depth >= e.maxDepth && N(e, "nesting exceeded maxDepth (" + e.maxDepth + ")"), e.depth += 1, e.listener !== null && e.listener("open", e), e.tag = null, e.anchor = null, e.kind = null, e.result = null;
+		e.depth >= e.maxDepth && M(e, "nesting exceeded maxDepth (" + e.maxDepth + ")"), e.depth += 1, e.listener !== null && e.listener("open", e), e.tag = null, e.anchor = null, e.kind = null, e.result = null;
 		let y = a = d = u === n || l === n;
-		if (r && H(e, !0, -1) && (p = !0, e.lineIndent > t ? f = 1 : e.lineIndent === t ? f = 0 : e.lineIndent < t && (f = -1)), f === 1) for (;;) {
-			let n = e.input.charCodeAt(e.position), r = re(e);
-			if (p && (n === 33 && e.tag !== null || n === 38 && e.anchor !== null) || !fe(e) && !pe(e)) break;
-			h === null && (h = r), H(e, !0, -1) ? (p = !0, d = y, e.lineIndent > t ? f = 1 : e.lineIndent === t ? f = 0 : e.lineIndent < t && (f = -1)) : d = !1;
+		if (r && V(e, !0, -1) && (p = !0, e.lineIndent > t ? f = 1 : e.lineIndent === t ? f = 0 : e.lineIndent < t && (f = -1)), f === 1) for (;;) {
+			let n = e.input.charCodeAt(e.position), r = I(e);
+			if (p && (n === 33 && e.tag !== null || n === 38 && e.anchor !== null) || !me(e) && !he(e)) break;
+			h === null && (h = r), V(e, !0, -1) ? (p = !0, d = y, e.lineIndent > t ? f = 1 : e.lineIndent === t ? f = 0 : e.lineIndent < t && (f = -1)) : d = !1;
 		}
 		if (d &&= p || i, f === 1 || u === n) {
 			if (_ = s === n || c === n ? t : t + 1, v = e.position - e.lineStart, f === 1) {
-				if (d && (de(e, v) || G(e, v, _)) || ue(e, _)) m = !0;
+				if (d && (pe(e, v) || U(e, v, _)) || de(e, _)) m = !0;
 				else {
 					let t = e.input.charCodeAt(e.position);
-					h !== null && y && !d && t !== 124 && t !== 62 && he(e, h, h.position - h.lineStart, _) || a && W(e, _) || ce(e, _) || le(e, _) ? m = !0 : me(e) ? (m = !0, (e.tag !== null || e.anchor !== null) && N(e, "alias node should not have any properties")) : se(e, _, s === n) && (m = !0, e.tag === null && (e.tag = "?")), e.anchor !== null && F(e, e.anchor, e.result);
+					h !== null && y && !d && t !== 124 && t !== 62 && _e(e, h, h.position - h.lineStart, _) || a && fe(e, _) || le(e, _) || ue(e, _) ? m = !0 : ge(e) ? (m = !0, (e.tag !== null || e.anchor !== null) && M(e, "alias node should not have any properties")) : ce(e, _, s === n) && (m = !0, e.tag === null && (e.tag = "?")), e.anchor !== null && P(e, e.anchor, e.result);
 				}
-			} else f === 0 && (m = d && de(e, v));
+			} else f === 0 && (m = d && pe(e, v));
 		}
-		if (e.tag === null) e.anchor !== null && F(e, e.anchor, e.result);
+		if (e.tag === null) e.anchor !== null && P(e, e.anchor, e.result);
 		else if (e.tag === "?") {
-			e.result !== null && e.kind !== "scalar" && N(e, "unacceptable node kind for !<?> tag; it should be \"scalar\", not \"" + e.kind + "\"");
+			e.result !== null && e.kind !== "scalar" && M(e, "unacceptable node kind for !<?> tag; it should be \"scalar\", not \"" + e.kind + "\"");
 			for (let t = 0, n = e.implicitTypes.length; t < n; t += 1) if (g = e.implicitTypes[t], g.resolve(e.result)) {
-				e.result = g.construct(e.result), e.tag = g.tag, e.anchor !== null && F(e, e.anchor, e.result);
+				e.result = g.construct(e.result), e.tag = g.tag, e.anchor !== null && P(e, e.anchor, e.result);
 				break;
 			}
 		} else if (e.tag !== "!") {
@@ -4576,18 +4578,18 @@ Please double check that your authentication token is correct. Due to security r
 					break;
 				}
 			}
-			g || N(e, "unknown tag !<" + e.tag + ">"), e.result !== null && g.kind !== e.kind && N(e, "unacceptable node kind for !<" + e.tag + "> tag; it should be \"" + g.kind + "\", not \"" + e.kind + "\""), g.resolve(e.result, e.tag) ? (e.result = g.construct(e.result, e.tag), e.anchor !== null && F(e, e.anchor, e.result)) : N(e, "cannot resolve a node with !<" + e.tag + "> explicit tag");
+			g || M(e, "unknown tag !<" + e.tag + ">"), e.result !== null && g.kind !== e.kind && M(e, "unacceptable node kind for !<" + e.tag + "> tag; it should be \"" + g.kind + "\", not \"" + e.kind + "\""), g.resolve(e.result, e.tag) ? (e.result = g.construct(e.result, e.tag), e.anchor !== null && P(e, e.anchor, e.result)) : M(e, "cannot resolve a node with !<" + e.tag + "> explicit tag");
 		}
 		return e.listener !== null && e.listener("close", e), --e.depth, e.tag !== null || e.anchor !== null || m;
 	}
-	function ge(e) {
+	function ve(e) {
 		let t = e.position, n = !1, r;
-		for (e.version = null, e.checkLineBreaks = e.legacy, e.tagMap = Object.create(null), e.anchorMap = Object.create(null); (r = e.input.charCodeAt(e.position)) !== 0 && (H(e, !0, -1), r = e.input.charCodeAt(e.position), !(e.lineIndent > 0 || r !== 37));) {
+		for (e.version = null, e.checkLineBreaks = e.legacy, e.tagMap = Object.create(null), e.anchorMap = Object.create(null); (r = e.input.charCodeAt(e.position)) !== 0 && (V(e, !0, -1), r = e.input.charCodeAt(e.position), !(e.lineIndent > 0 || r !== 37));) {
 			n = !0, r = e.input.charCodeAt(++e.position);
 			let t = e.position;
 			for (; r !== 0 && !S(r);) r = e.input.charCodeAt(++e.position);
 			let i = e.input.slice(t, e.position), a = [];
-			for (i.length < 1 && N(e, "directive name must not be less than one character in length"); r !== 0;) {
+			for (i.length < 1 && M(e, "directive name must not be less than one character in length"); r !== 0;) {
 				for (; x(r);) r = e.input.charCodeAt(++e.position);
 				if (r === 35) {
 					do
@@ -4599,39 +4601,39 @@ Please double check that your authentication token is correct. Due to security r
 				for (t = e.position; r !== 0 && !S(r);) r = e.input.charCodeAt(++e.position);
 				a.push(e.input.slice(t, e.position));
 			}
-			r !== 0 && V(e), o.call(L, i) ? L[i](e, i, a) : P(e, "unknown document directive \"" + i + "\"");
+			r !== 0 && B(e), o.call(L, i) ? L[i](e, i, a) : N(e, "unknown document directive \"" + i + "\"");
 		}
-		if (H(e, !0, -1), e.lineIndent === 0 && e.input.charCodeAt(e.position) === 45 && e.input.charCodeAt(e.position + 1) === 45 && e.input.charCodeAt(e.position + 2) === 45 ? (e.position += 3, H(e, !0, -1)) : n && N(e, "directives end mark is expected"), K(e, e.lineIndent - 1, u, !1, !0), H(e, !0, -1), e.checkLineBreaks && h.test(e.input.slice(t, e.position)) && P(e, "non-ASCII line breaks are interpreted as content"), e.documents.push(e.result), e.position === e.lineStart && U(e)) {
-			e.input.charCodeAt(e.position) === 46 && (e.position += 3, H(e, !0, -1));
+		if (V(e, !0, -1), e.lineIndent === 0 && e.input.charCodeAt(e.position) === 45 && e.input.charCodeAt(e.position + 1) === 45 && e.input.charCodeAt(e.position + 2) === 45 ? (e.position += 3, V(e, !0, -1)) : n && M(e, "directives end mark is expected"), W(e, e.lineIndent - 1, u, !1, !0), V(e, !0, -1), e.checkLineBreaks && h.test(e.input.slice(t, e.position)) && N(e, "non-ASCII line breaks are interpreted as content"), e.documents.push(e.result), e.position === e.lineStart && H(e)) {
+			e.input.charCodeAt(e.position) === 46 && (e.position += 3, V(e, !0, -1));
 			return;
 		}
-		e.position < e.length - 1 && N(e, "end of the stream or a document separator is expected");
+		e.position < e.length - 1 && M(e, "end of the stream or a document separator is expected");
 	}
-	function _e(e, t) {
+	function ye(e, t) {
 		e = String(e), t ||= {}, e.length !== 0 && (e.charCodeAt(e.length - 1) !== 10 && e.charCodeAt(e.length - 1) !== 13 && (e += "\n"), e.charCodeAt(0) === 65279 && (e = e.slice(1)));
-		let n = new j(e, t), r = e.indexOf("\0");
-		for (r !== -1 && (n.position = r, N(n, "null byte is not allowed in input")), n.input += "\0"; n.input.charCodeAt(n.position) === 32;) n.lineIndent += 1, n.position += 1;
-		for (; n.position < n.length - 1;) ge(n);
+		let n = new A(e, t), r = e.indexOf("\0");
+		for (r !== -1 && (n.position = r, M(n, "null byte is not allowed in input")), n.input += "\0"; n.input.charCodeAt(n.position) === 32;) n.lineIndent += 1, n.position += 1;
+		for (; n.position < n.length - 1;) ve(n);
 		return n.documents;
 	}
-	function q(e, t, n) {
+	function be(e, t, n) {
 		typeof t == "object" && t && n === void 0 && (n = t, t = null);
-		let r = _e(e, n);
+		let r = ye(e, n);
 		if (typeof t != "function") return r;
 		for (let e = 0, n = r.length; e < n; e += 1) t(r[e]);
 	}
-	function Y(e, t) {
-		let n = _e(e, t);
+	function xe(e, t) {
+		let n = ye(e, t);
 		if (n.length !== 0) {
 			if (n.length === 1) return n[0];
 			throw new r("expected a single document in the stream, but found more");
 		}
 	}
-	t.exports.loadAll = q, t.exports.load = Y;
-})), Re = /* @__PURE__ */ c(((e, t) => {
-	var n = J(), r = ve(), i = Ie(), a = Object.prototype.toString, o = Object.prototype.hasOwnProperty, s = 65279, c = 9, l = 10, u = 13, d = 32, f = 33, p = 34, m = 35, h = 37, g = 38, _ = 39, v = 42, y = 44, b = 45, x = 58, S = 61, C = 62, w = 63, T = 64, E = 91, D = 93, O = 96, k = 123, ee = 124, A = 125, j = {};
-	j[0] = "\\0", j[7] = "\\a", j[8] = "\\b", j[9] = "\\t", j[10] = "\\n", j[11] = "\\v", j[12] = "\\f", j[13] = "\\r", j[27] = "\\e", j[34] = "\\\"", j[92] = "\\\\", j[133] = "\\N", j[160] = "\\_", j[8232] = "\\L", j[8233] = "\\P";
-	var M = [
+	t.exports.loadAll = be, t.exports.load = xe;
+})), He = /* @__PURE__ */ u(((e, t) => {
+	var n = Se(), r = Ce(), i = J(), a = Object.prototype.toString, o = Object.prototype.hasOwnProperty, s = 65279, c = 9, l = 10, u = 13, d = 32, f = 33, p = 34, m = 35, h = 37, g = 38, _ = 39, v = 42, y = 44, b = 45, x = 58, S = 61, C = 62, w = 63, ee = 64, T = 91, E = 93, D = 96, O = 123, te = 124, k = 125, A = {};
+	A[0] = "\\0", A[7] = "\\a", A[8] = "\\b", A[9] = "\\t", A[10] = "\\n", A[11] = "\\v", A[12] = "\\f", A[13] = "\\r", A[27] = "\\e", A[34] = "\\\"", A[92] = "\\\\", A[133] = "\\N", A[160] = "\\_", A[8232] = "\\L", A[8233] = "\\P";
+	var j = [
 		"y",
 		"Y",
 		"yes",
@@ -4648,8 +4650,8 @@ Please double check that your authentication token is correct. Due to security r
 		"off",
 		"Off",
 		"OFF"
-	], N = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
-	function P(e, t) {
+	], M = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
+	function N(e, t) {
 		if (t === null) return {};
 		let n = {}, r = Object.keys(t);
 		for (let i = 0, a = r.length; i < a; i += 1) {
@@ -4660,7 +4662,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return n;
 	}
-	function F(e) {
+	function P(e) {
 		let t, i, a = e.toString(16).toUpperCase();
 		if (e <= 255) t = "x", i = 2;
 		else if (e <= 65535) t = "u", i = 4;
@@ -4668,11 +4670,11 @@ Please double check that your authentication token is correct. Due to security r
 		else throw new r("code point within a string may not be greater than 0xFFFFFFFF");
 		return "\\" + t + n.repeat("0", i - a.length) + a;
 	}
-	var te = 1, I = 2;
-	function ne(e) {
-		this.schema = e.schema || i, this.indent = Math.max(1, e.indent || 2), this.noArrayIndent = e.noArrayIndent || !1, this.skipInvalid = e.skipInvalid || !1, this.flowLevel = n.isNothing(e.flowLevel) ? -1 : e.flowLevel, this.styleMap = P(this.schema, e.styles || null), this.sortKeys = e.sortKeys || !1, this.lineWidth = e.lineWidth || 80, this.noRefs = e.noRefs || !1, this.noCompatMode = e.noCompatMode || !1, this.condenseFlow = e.condenseFlow || !1, this.quotingType = e.quotingType === "\"" ? I : te, this.forceQuotes = e.forceQuotes || !1, this.replacer = typeof e.replacer == "function" ? e.replacer : null, this.implicitTypes = this.schema.compiledImplicit, this.explicitTypes = this.schema.compiledExplicit, this.tag = null, this.result = "", this.duplicates = [], this.usedDuplicates = null;
+	var ne = 1, F = 2;
+	function re(e) {
+		this.schema = e.schema || i, this.indent = Math.max(1, e.indent || 2), this.noArrayIndent = e.noArrayIndent || !1, this.skipInvalid = e.skipInvalid || !1, this.flowLevel = n.isNothing(e.flowLevel) ? -1 : e.flowLevel, this.styleMap = N(this.schema, e.styles || null), this.sortKeys = e.sortKeys || !1, this.lineWidth = e.lineWidth || 80, this.noRefs = e.noRefs || !1, this.noCompatMode = e.noCompatMode || !1, this.condenseFlow = e.condenseFlow || !1, this.quotingType = e.quotingType === "\"" ? F : ne, this.forceQuotes = e.forceQuotes || !1, this.replacer = typeof e.replacer == "function" ? e.replacer : null, this.implicitTypes = this.schema.compiledImplicit, this.explicitTypes = this.schema.compiledExplicit, this.tag = null, this.result = "", this.duplicates = [], this.usedDuplicates = null;
 	}
-	function re(e, t) {
+	function I(e, t) {
 		let r = n.repeat(" ", t), i = 0, a = "", o = e.length;
 		for (; i < o;) {
 			let t, n = e.indexOf("\n", i);
@@ -4693,121 +4695,121 @@ Please double check that your authentication token is correct. Due to security r
 	function ae(e) {
 		return e >= 32 && e <= 126 || e >= 161 && e <= 55295 && e !== 8232 && e !== 8233 || e >= 57344 && e <= 65533 && e !== s || e >= 65536 && e <= 1114111;
 	}
-	function z(e) {
+	function oe(e) {
 		return ae(e) && e !== s && e !== u && e !== l;
 	}
-	function B(e, t, n) {
-		let r = z(e), i = r && !R(e);
-		return (n ? r : r && e !== y && e !== E && e !== D && e !== k && e !== A) && e !== m && !(t === x && !i) || z(t) && !R(t) && e === m || t === x && i;
+	function z(e, t, n) {
+		let r = oe(e), i = r && !R(e);
+		return (n ? r : r && e !== y && e !== T && e !== E && e !== O && e !== k) && e !== m && !(t === x && !i) || oe(t) && !R(t) && e === m || t === x && i;
+	}
+	function B(e) {
+		return ae(e) && e !== s && !R(e) && e !== b && e !== w && e !== x && e !== y && e !== T && e !== E && e !== O && e !== k && e !== m && e !== g && e !== v && e !== f && e !== te && e !== S && e !== C && e !== _ && e !== p && e !== h && e !== ee && e !== D;
 	}
 	function V(e) {
-		return ae(e) && e !== s && !R(e) && e !== b && e !== w && e !== x && e !== y && e !== E && e !== D && e !== k && e !== A && e !== m && e !== g && e !== v && e !== f && e !== ee && e !== S && e !== C && e !== _ && e !== p && e !== h && e !== T && e !== O;
-	}
-	function H(e) {
 		return !R(e) && e !== x;
 	}
-	function U(e, t) {
+	function H(e, t) {
 		let n = e.charCodeAt(t), r;
 		return n >= 55296 && n <= 56319 && t + 1 < e.length && (r = e.charCodeAt(t + 1), r >= 56320 && r <= 57343) ? (n - 55296) * 1024 + r - 56320 + 65536 : n;
 	}
-	function oe(e) {
+	function se(e) {
 		return /^\n* /.test(e);
 	}
-	var se = 1, ce = 2, le = 3, ue = 4, W = 5;
-	function de(e, t, n, r, i, a, o, s) {
-		let c, u = 0, d = null, f = !1, p = !1, m = r !== -1, h = -1, g = V(U(e, 0)) && H(U(e, e.length - 1));
+	var ce = 1, le = 2, ue = 3, de = 4, fe = 5;
+	function pe(e, t, n, r, i, a, o, s) {
+		let c, u = 0, d = null, f = !1, p = !1, m = r !== -1, h = -1, g = B(H(e, 0)) && V(H(e, e.length - 1));
 		if (t || o) for (c = 0; c < e.length; u >= 65536 ? c += 2 : c++) {
-			if (u = U(e, c), !ae(u)) return W;
-			g &&= B(u, d, s), d = u;
+			if (u = H(e, c), !ae(u)) return fe;
+			g &&= z(u, d, s), d = u;
 		}
 		else {
 			for (c = 0; c < e.length; u >= 65536 ? c += 2 : c++) {
-				if (u = U(e, c), u === l) f = !0, m && (p ||= c - h - 1 > r && e[h + 1] !== " ", h = c);
-				else if (!ae(u)) return W;
-				g &&= B(u, d, s), d = u;
+				if (u = H(e, c), u === l) f = !0, m && (p ||= c - h - 1 > r && e[h + 1] !== " ", h = c);
+				else if (!ae(u)) return fe;
+				g &&= z(u, d, s), d = u;
 			}
 			p ||= m && c - h - 1 > r && e[h + 1] !== " ";
 		}
-		return !f && !p ? g && !o && !i(e) ? se : a === I ? W : ce : n > 9 && oe(e) ? W : o ? a === I ? W : ce : p ? ue : le;
+		return !f && !p ? g && !o && !i(e) ? ce : a === F ? fe : le : n > 9 && se(e) ? fe : o ? a === F ? fe : le : p ? de : ue;
 	}
-	function G(e, t, n, i, a) {
+	function U(e, t, n, i, a) {
 		e.dump = function() {
-			if (t.length === 0) return e.quotingType === I ? "\"\"" : "''";
-			if (!e.noCompatMode && (M.indexOf(t) !== -1 || N.test(t))) return e.quotingType === I ? "\"" + t + "\"" : "'" + t + "'";
+			if (t.length === 0) return e.quotingType === F ? "\"\"" : "''";
+			if (!e.noCompatMode && (j.indexOf(t) !== -1 || M.test(t))) return e.quotingType === F ? "\"" + t + "\"" : "'" + t + "'";
 			let o = e.indent * Math.max(1, n), s = e.lineWidth === -1 ? -1 : Math.max(Math.min(e.lineWidth, 40), e.lineWidth - o), c = i || e.flowLevel > -1 && n >= e.flowLevel;
 			function l(t) {
 				return L(e, t);
 			}
-			switch (de(t, c, e.indent, s, l, e.quotingType, e.forceQuotes && !i, a)) {
-				case se: return t;
-				case ce: return "'" + t.replace(/'/g, "''") + "'";
-				case le: return "|" + fe(t, e.indent) + pe(re(t, o));
-				case ue: return ">" + fe(t, e.indent) + pe(re(me(t, s), o));
-				case W: return "\"" + K(t, s) + "\"";
+			switch (pe(t, c, e.indent, s, l, e.quotingType, e.forceQuotes && !i, a)) {
+				case ce: return t;
+				case le: return "'" + t.replace(/'/g, "''") + "'";
+				case ue: return "|" + me(t, e.indent) + he(I(t, o));
+				case de: return ">" + me(t, e.indent) + he(I(ge(t, s), o));
+				case fe: return "\"" + W(t, s) + "\"";
 				default: throw new r("impossible error: invalid scalar style");
 			}
 		}();
 	}
-	function fe(e, t) {
-		let n = oe(e) ? String(t) : "", r = e[e.length - 1] === "\n";
+	function me(e, t) {
+		let n = se(e) ? String(t) : "", r = e[e.length - 1] === "\n";
 		return n + (r && (e[e.length - 2] === "\n" || e === "\n") ? "+" : r ? "" : "-") + "\n";
 	}
-	function pe(e) {
+	function he(e) {
 		return e[e.length - 1] === "\n" ? e.slice(0, -1) : e;
 	}
-	function me(e, t) {
+	function ge(e, t) {
 		let n = /(\n+)([^\n]*)/g, r = function() {
 			let r = e.indexOf("\n");
-			return r = r === -1 ? e.length : r, n.lastIndex = r, he(e.slice(0, r), t);
+			return r = r === -1 ? e.length : r, n.lastIndex = r, _e(e.slice(0, r), t);
 		}(), i = e[0] === "\n" || e[0] === " ", a, o;
 		for (; o = n.exec(e);) {
 			let e = o[1], n = o[2];
-			a = n[0] === " ", r += e + (!i && !a && n !== "" ? "\n" : "") + he(n, t), i = a;
+			a = n[0] === " ", r += e + (!i && !a && n !== "" ? "\n" : "") + _e(n, t), i = a;
 		}
 		return r;
 	}
-	function he(e, t) {
+	function _e(e, t) {
 		if (e === "" || e[0] === " ") return e;
 		let n = / [^ ]/g, r, i = 0, a, o = 0, s = 0, c = "";
 		for (; r = n.exec(e);) s = r.index, s - i > t && (a = o > i ? o : s, c += "\n" + e.slice(i, a), i = a + 1), o = s;
 		return c += "\n", e.length - i > t && o > i ? c += e.slice(i, o) + "\n" + e.slice(o + 1) : c += e.slice(i), c.slice(1);
 	}
-	function K(e) {
+	function W(e) {
 		let t = "", n = 0;
 		for (let r = 0; r < e.length; n >= 65536 ? r += 2 : r++) {
-			n = U(e, r);
-			let i = j[n];
-			!i && ae(n) ? (t += e[r], n >= 65536 && (t += e[r + 1])) : t += i || F(n);
+			n = H(e, r);
+			let i = A[n];
+			!i && ae(n) ? (t += e[r], n >= 65536 && (t += e[r + 1])) : t += i || P(n);
 		}
 		return t;
 	}
-	function ge(e, t, n) {
+	function ve(e, t, n) {
 		let r = "", i = e.tag;
 		for (let i = 0, a = n.length; i < a; i += 1) {
 			let a = n[i];
-			e.replacer && (a = e.replacer.call(n, String(i), a)), (X(e, t, a, !1, !1) || a === void 0 && X(e, t, null, !1, !1)) && (r !== "" && (r += "," + (e.condenseFlow ? "" : " ")), r += e.dump);
+			e.replacer && (a = e.replacer.call(n, String(i), a)), (K(e, t, a, !1, !1) || a === void 0 && K(e, t, null, !1, !1)) && (r !== "" && (r += "," + (e.condenseFlow ? "" : " ")), r += e.dump);
 		}
 		e.tag = i, e.dump = "[" + r + "]";
 	}
-	function _e(e, t, n, r) {
+	function ye(e, t, n, r) {
 		let i = "", a = e.tag;
 		for (let a = 0, o = n.length; a < o; a += 1) {
 			let o = n[a];
-			e.replacer && (o = e.replacer.call(n, String(a), o)), (X(e, t + 1, o, !0, !0, !1, !0) || o === void 0 && X(e, t + 1, null, !0, !0, !1, !0)) && ((!r || i !== "") && (i += ie(e, t)), e.dump && l === e.dump.charCodeAt(0) ? i += "-" : i += "- ", i += e.dump);
+			e.replacer && (o = e.replacer.call(n, String(a), o)), (K(e, t + 1, o, !0, !0, !1, !0) || o === void 0 && K(e, t + 1, null, !0, !0, !1, !0)) && ((!r || i !== "") && (i += ie(e, t)), e.dump && l === e.dump.charCodeAt(0) ? i += "-" : i += "- ", i += e.dump);
 		}
 		e.tag = a, e.dump = i || "[]";
 	}
-	function q(e, t, n) {
+	function be(e, t, n) {
 		let r = "", i = e.tag, a = Object.keys(n);
 		for (let i = 0, o = a.length; i < o; i += 1) {
 			let o = "";
 			r !== "" && (o += ", "), e.condenseFlow && (o += "\"");
 			let s = a[i], c = n[s];
-			e.replacer && (c = e.replacer.call(n, s, c)), X(e, t, s, !1, !1) && (e.dump.length > 1024 && (o += "? "), o += e.dump + (e.condenseFlow ? "\"" : "") + ":" + (e.condenseFlow ? "" : " "), X(e, t, c, !1, !1) && (o += e.dump, r += o));
+			e.replacer && (c = e.replacer.call(n, s, c)), K(e, t, s, !1, !1) && (e.dump.length > 1024 && (o += "? "), o += e.dump + (e.condenseFlow ? "\"" : "") + ":" + (e.condenseFlow ? "" : " "), K(e, t, c, !1, !1) && (o += e.dump, r += o));
 		}
 		e.tag = i, e.dump = "{" + r + "}";
 	}
-	function ye(e, t, n, i) {
+	function xe(e, t, n, i) {
 		let a = "", o = e.tag, s = Object.keys(n);
 		if (e.sortKeys === !0) s.sort();
 		else if (typeof e.sortKeys == "function") s.sort(e.sortKeys);
@@ -4816,13 +4818,13 @@ Please double check that your authentication token is correct. Due to security r
 			let o = "";
 			(!i || a !== "") && (o += ie(e, t));
 			let c = s[r], u = n[c];
-			if (e.replacer && (u = e.replacer.call(n, c, u)), !X(e, t + 1, c, !0, !0, !0)) continue;
+			if (e.replacer && (u = e.replacer.call(n, c, u)), !K(e, t + 1, c, !0, !0, !0)) continue;
 			let d = e.tag !== null && e.tag !== "?" || e.dump && e.dump.length > 1024;
-			d && (e.dump && l === e.dump.charCodeAt(0) ? o += "?" : o += "? "), o += e.dump, d && (o += ie(e, t)), X(e, t + 1, u, !0, d) && (e.dump && l === e.dump.charCodeAt(0) ? o += ":" : o += ": ", o += e.dump, a += o);
+			d && (e.dump && l === e.dump.charCodeAt(0) ? o += "?" : o += "? "), o += e.dump, d && (o += ie(e, t)), K(e, t + 1, u, !0, d) && (e.dump && l === e.dump.charCodeAt(0) ? o += ":" : o += ": ", o += e.dump, a += o);
 		}
 		e.tag = o, e.dump = a || "{}";
 	}
-	function Y(e, t, n) {
+	function G(e, t, n) {
 		let i = n ? e.explicitTypes : e.implicitTypes;
 		for (let s = 0, c = i.length; s < c; s += 1) {
 			let c = i[s];
@@ -4839,16 +4841,16 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !1;
 	}
-	function X(e, t, n, i, o, s, c) {
-		e.tag = null, e.dump = n, Y(e, n, !1) || Y(e, n, !0);
+	function K(e, t, n, i, o, s, c) {
+		e.tag = null, e.dump = n, G(e, n, !1) || G(e, n, !0);
 		let l = a.call(e.dump), u = i;
 		i &&= e.flowLevel < 0 || e.flowLevel > t;
 		let d = l === "[object Object]" || l === "[object Array]", f, p;
 		if (d && (f = e.duplicates.indexOf(n), p = f !== -1), (e.tag !== null && e.tag !== "?" || p || e.indent !== 2 && t > 0) && (o = !1), p && e.usedDuplicates[f]) e.dump = "*ref_" + f;
 		else {
-			if (d && p && !e.usedDuplicates[f] && (e.usedDuplicates[f] = !0), l === "[object Object]") i && Object.keys(e.dump).length !== 0 ? (ye(e, t, e.dump, o), p && (e.dump = "&ref_" + f + e.dump)) : (q(e, t, e.dump), p && (e.dump = "&ref_" + f + " " + e.dump));
-			else if (l === "[object Array]") i && e.dump.length !== 0 ? (e.noArrayIndent && !c && t > 0 ? _e(e, t - 1, e.dump, o) : _e(e, t, e.dump, o), p && (e.dump = "&ref_" + f + e.dump)) : (ge(e, t, e.dump), p && (e.dump = "&ref_" + f + " " + e.dump));
-			else if (l === "[object String]") e.tag !== "?" && G(e, e.dump, t, s, u);
+			if (d && p && !e.usedDuplicates[f] && (e.usedDuplicates[f] = !0), l === "[object Object]") i && Object.keys(e.dump).length !== 0 ? (xe(e, t, e.dump, o), p && (e.dump = "&ref_" + f + e.dump)) : (be(e, t, e.dump), p && (e.dump = "&ref_" + f + " " + e.dump));
+			else if (l === "[object Array]") i && e.dump.length !== 0 ? (e.noArrayIndent && !c && t > 0 ? ye(e, t - 1, e.dump, o) : ye(e, t, e.dump, o), p && (e.dump = "&ref_" + f + e.dump)) : (ve(e, t, e.dump), p && (e.dump = "&ref_" + f + " " + e.dump));
+			else if (l === "[object String]") e.tag !== "?" && U(e, e.dump, t, s, u);
 			else if (l === "[object Undefined]") return !1;
 			else {
 				if (e.skipInvalid) return !1;
@@ -4861,55 +4863,55 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !0;
 	}
-	function be(e, t) {
+	function q(e, t) {
 		let n = [], r = [];
-		xe(e, n, r);
+		we(e, n, r);
 		let i = r.length;
 		for (let e = 0; e < i; e += 1) t.duplicates.push(n[r[e]]);
 		t.usedDuplicates = Array(i);
 	}
-	function xe(e, t, n) {
+	function we(e, t, n) {
 		if (typeof e == "object" && e) {
 			let r = t.indexOf(e);
 			if (r !== -1) n.indexOf(r) === -1 && n.push(r);
-			else if (t.push(e), Array.isArray(e)) for (let r = 0, i = e.length; r < i; r += 1) xe(e[r], t, n);
+			else if (t.push(e), Array.isArray(e)) for (let r = 0, i = e.length; r < i; r += 1) we(e[r], t, n);
 			else {
 				let r = Object.keys(e);
-				for (let i = 0, a = r.length; i < a; i += 1) xe(e[r[i]], t, n);
+				for (let i = 0, a = r.length; i < a; i += 1) we(e[r[i]], t, n);
 			}
 		}
 	}
-	function Se(e, t) {
+	function Te(e, t) {
 		t ||= {};
-		let n = new ne(t);
-		n.noRefs || be(e, n);
+		let n = new re(t);
+		n.noRefs || q(e, n);
 		let r = e;
-		return n.replacer && (r = n.replacer.call({ "": r }, "", r)), X(n, 0, r, !0, !0) ? n.dump + "\n" : "";
+		return n.replacer && (r = n.replacer.call({ "": r }, "", r)), K(n, 0, r, !0, !0) ? n.dump + "\n" : "";
 	}
-	t.exports.dump = Se;
-})), ze = /* @__PURE__ */ c(((e, t) => {
-	var n = Le(), r = Re();
+	t.exports.dump = Te;
+})), Ue = /* @__PURE__ */ u(((e, t) => {
+	var n = Ve(), r = He();
 	function i(e, t) {
 		return function() {
 			throw Error("Function yaml." + e + " is removed in js-yaml 4. Use yaml." + t + " instead, which is now safe by default.");
 		};
 	}
-	t.exports.Type = Y(), t.exports.Schema = X(), t.exports.FAILSAFE_SCHEMA = Ce(), t.exports.JSON_SCHEMA = Oe(), t.exports.CORE_SCHEMA = ke(), t.exports.DEFAULT_SCHEMA = Ie(), t.exports.load = n.load, t.exports.loadAll = n.loadAll, t.exports.dump = r.dump, t.exports.YAMLException = ve(), t.exports.types = {
-		binary: Me(),
-		float: De(),
-		map: Se(),
-		null: we(),
-		pairs: Pe(),
-		set: Fe(),
-		timestamp: Ae(),
-		bool: Te(),
-		int: Ee(),
-		merge: je(),
-		omap: Ne(),
-		seq: xe(),
-		str: be()
+	t.exports.Type = q(), t.exports.Schema = we(), t.exports.FAILSAFE_SCHEMA = Oe(), t.exports.JSON_SCHEMA = Ne(), t.exports.CORE_SCHEMA = Pe(), t.exports.DEFAULT_SCHEMA = J(), t.exports.load = n.load, t.exports.loadAll = n.loadAll, t.exports.dump = r.dump, t.exports.YAMLException = Ce(), t.exports.types = {
+		binary: Le(),
+		float: Me(),
+		map: De(),
+		null: ke(),
+		pairs: ze(),
+		set: Be(),
+		timestamp: Fe(),
+		bool: Ae(),
+		int: je(),
+		merge: Ie(),
+		omap: Re(),
+		seq: Ee(),
+		str: Te()
 	}, t.exports.safeLoad = i("safeLoad", "load"), t.exports.safeLoadAll = i("safeLoadAll", "loadAll"), t.exports.safeDump = i("safeDump", "dump");
-})), Be = /* @__PURE__ */ c(((e) => {
+})), We = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.Lazy = void 0, e.Lazy = class {
 		constructor(e) {
 			this._value = null, this.creator = e;
@@ -4926,7 +4928,7 @@ Please double check that your authentication token is correct. Due to security r
 			this._value = e, this.creator = null;
 		}
 	};
-})), Ve = /* @__PURE__ */ c(((e, t) => {
+})), Ge = /* @__PURE__ */ u(((e, t) => {
 	t.exports = {
 		MAX_LENGTH: 256,
 		MAX_SAFE_COMPONENT_LENGTH: 16,
@@ -4946,10 +4948,10 @@ Please double check that your authentication token is correct. Due to security r
 		FLAG_INCLUDE_PRERELEASE: 1,
 		FLAG_LOOSE: 2
 	};
-})), He = /* @__PURE__ */ c(((e, t) => {
+})), Ke = /* @__PURE__ */ u(((e, t) => {
 	t.exports = typeof process == "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...e) => console.error("SEMVER", ...e) : () => {};
-})), Ue = /* @__PURE__ */ c(((e, t) => {
-	var { MAX_SAFE_COMPONENT_LENGTH: n, MAX_SAFE_BUILD_LENGTH: r, MAX_LENGTH: i } = Ve(), a = He();
+})), qe = /* @__PURE__ */ u(((e, t) => {
+	var { MAX_SAFE_COMPONENT_LENGTH: n, MAX_SAFE_BUILD_LENGTH: r, MAX_LENGTH: i } = Ge(), a = Ke();
 	e = t.exports = {};
 	var o = e.re = [], s = e.safeRe = [], c = e.src = [], l = e.safeSrc = [], u = e.t = {}, d = 0, f = "[a-zA-Z0-9-]", p = [
 		["\\s", 1],
@@ -4963,10 +4965,10 @@ Please double check that your authentication token is correct. Due to security r
 		a(e, i, t), u[e] = i, c[i] = t, l[i] = r, o[i] = new RegExp(t, n ? "g" : void 0), s[i] = new RegExp(r, n ? "g" : void 0);
 	};
 	h("NUMERICIDENTIFIER", "0|[1-9]\\d*"), h("NUMERICIDENTIFIERLOOSE", "\\d+"), h("NONNUMERICIDENTIFIER", `\\d*[a-zA-Z-]${f}*`), h("MAINVERSION", `(${c[u.NUMERICIDENTIFIER]})\\.(${c[u.NUMERICIDENTIFIER]})\\.(${c[u.NUMERICIDENTIFIER]})`), h("MAINVERSIONLOOSE", `(${c[u.NUMERICIDENTIFIERLOOSE]})\\.(${c[u.NUMERICIDENTIFIERLOOSE]})\\.(${c[u.NUMERICIDENTIFIERLOOSE]})`), h("PRERELEASEIDENTIFIER", `(?:${c[u.NONNUMERICIDENTIFIER]}|${c[u.NUMERICIDENTIFIER]})`), h("PRERELEASEIDENTIFIERLOOSE", `(?:${c[u.NONNUMERICIDENTIFIER]}|${c[u.NUMERICIDENTIFIERLOOSE]})`), h("PRERELEASE", `(?:-(${c[u.PRERELEASEIDENTIFIER]}(?:\\.${c[u.PRERELEASEIDENTIFIER]})*))`), h("PRERELEASELOOSE", `(?:-?(${c[u.PRERELEASEIDENTIFIERLOOSE]}(?:\\.${c[u.PRERELEASEIDENTIFIERLOOSE]})*))`), h("BUILDIDENTIFIER", `${f}+`), h("BUILD", `(?:\\+(${c[u.BUILDIDENTIFIER]}(?:\\.${c[u.BUILDIDENTIFIER]})*))`), h("FULLPLAIN", `v?${c[u.MAINVERSION]}${c[u.PRERELEASE]}?${c[u.BUILD]}?`), h("FULL", `^${c[u.FULLPLAIN]}$`), h("LOOSEPLAIN", `[v=\\s]*${c[u.MAINVERSIONLOOSE]}${c[u.PRERELEASELOOSE]}?${c[u.BUILD]}?`), h("LOOSE", `^${c[u.LOOSEPLAIN]}$`), h("GTLT", "((?:<|>)?=?)"), h("XRANGEIDENTIFIERLOOSE", `${c[u.NUMERICIDENTIFIERLOOSE]}|x|X|\\*`), h("XRANGEIDENTIFIER", `${c[u.NUMERICIDENTIFIER]}|x|X|\\*`), h("XRANGEPLAIN", `[v=\\s]*(${c[u.XRANGEIDENTIFIER]})(?:\\.(${c[u.XRANGEIDENTIFIER]})(?:\\.(${c[u.XRANGEIDENTIFIER]})(?:${c[u.PRERELEASE]})?${c[u.BUILD]}?)?)?`), h("XRANGEPLAINLOOSE", `[v=\\s]*(${c[u.XRANGEIDENTIFIERLOOSE]})(?:\\.(${c[u.XRANGEIDENTIFIERLOOSE]})(?:\\.(${c[u.XRANGEIDENTIFIERLOOSE]})(?:${c[u.PRERELEASELOOSE]})?${c[u.BUILD]}?)?)?`), h("XRANGE", `^${c[u.GTLT]}\\s*${c[u.XRANGEPLAIN]}$`), h("XRANGELOOSE", `^${c[u.GTLT]}\\s*${c[u.XRANGEPLAINLOOSE]}$`), h("COERCEPLAIN", `(^|[^\\d])(\\d{1,${n}})(?:\\.(\\d{1,${n}}))?(?:\\.(\\d{1,${n}}))?`), h("COERCE", `${c[u.COERCEPLAIN]}(?:$|[^\\d])`), h("COERCEFULL", c[u.COERCEPLAIN] + `(?:${c[u.PRERELEASE]})?(?:${c[u.BUILD]})?(?:$|[^\\d])`), h("COERCERTL", c[u.COERCE], !0), h("COERCERTLFULL", c[u.COERCEFULL], !0), h("LONETILDE", "(?:~>?)"), h("TILDETRIM", `(\\s*)${c[u.LONETILDE]}\\s+`, !0), e.tildeTrimReplace = "$1~", h("TILDE", `^${c[u.LONETILDE]}${c[u.XRANGEPLAIN]}$`), h("TILDELOOSE", `^${c[u.LONETILDE]}${c[u.XRANGEPLAINLOOSE]}$`), h("LONECARET", "(?:\\^)"), h("CARETTRIM", `(\\s*)${c[u.LONECARET]}\\s+`, !0), e.caretTrimReplace = "$1^", h("CARET", `^${c[u.LONECARET]}${c[u.XRANGEPLAIN]}$`), h("CARETLOOSE", `^${c[u.LONECARET]}${c[u.XRANGEPLAINLOOSE]}$`), h("COMPARATORLOOSE", `^${c[u.GTLT]}\\s*(${c[u.LOOSEPLAIN]})$|^$`), h("COMPARATOR", `^${c[u.GTLT]}\\s*(${c[u.FULLPLAIN]})$|^$`), h("COMPARATORTRIM", `(\\s*)${c[u.GTLT]}\\s*(${c[u.LOOSEPLAIN]}|${c[u.XRANGEPLAIN]})`, !0), e.comparatorTrimReplace = "$1$2$3", h("HYPHENRANGE", `^\\s*(${c[u.XRANGEPLAIN]})\\s+-\\s+(${c[u.XRANGEPLAIN]})\\s*$`), h("HYPHENRANGELOOSE", `^\\s*(${c[u.XRANGEPLAINLOOSE]})\\s+-\\s+(${c[u.XRANGEPLAINLOOSE]})\\s*$`), h("STAR", "(<|>)?=?\\s*\\*"), h("GTE0", "^\\s*>=\\s*0\\.0\\.0\\s*$"), h("GTE0PRE", "^\\s*>=\\s*0\\.0\\.0-0\\s*$");
-})), We = /* @__PURE__ */ c(((e, t) => {
+})), Je = /* @__PURE__ */ u(((e, t) => {
 	var n = Object.freeze({ loose: !0 }), r = Object.freeze({});
 	t.exports = (e) => e ? typeof e == "object" ? e : n : r;
-})), Ge = /* @__PURE__ */ c(((e, t) => {
+})), Ye = /* @__PURE__ */ u(((e, t) => {
 	var n = /^[0-9]+$/, r = (e, t) => {
 		if (typeof e == "number" && typeof t == "number") return e === t ? 0 : e < t ? -1 : 1;
 		let r = n.test(e), i = n.test(t);
@@ -4976,8 +4978,8 @@ Please double check that your authentication token is correct. Due to security r
 		compareIdentifiers: r,
 		rcompareIdentifiers: (e, t) => r(t, e)
 	};
-})), Z = /* @__PURE__ */ c(((e, t) => {
-	var n = He(), { MAX_LENGTH: r, MAX_SAFE_INTEGER: i } = Ve(), { safeRe: a, t: o } = Ue(), s = We(), { compareIdentifiers: c } = Ge();
+})), Y = /* @__PURE__ */ u(((e, t) => {
+	var n = Ke(), { MAX_LENGTH: r, MAX_SAFE_INTEGER: i } = Ge(), { safeRe: a, t: o } = qe(), s = Je(), { compareIdentifiers: c } = Ye();
 	t.exports = class e {
 		constructor(t, c) {
 			if (c = s(c), t instanceof e) {
@@ -5095,8 +5097,8 @@ Please double check that your authentication token is correct. Due to security r
 			return this.raw = this.format(), this.build.length && (this.raw += `+${this.build.join(".")}`), this;
 		}
 	};
-})), Ke = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), Xe = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t, r = !1) => {
 		if (e instanceof n) return e;
 		try {
@@ -5106,20 +5108,20 @@ Please double check that your authentication token is correct. Due to security r
 			throw e;
 		}
 	};
-})), qe = /* @__PURE__ */ c(((e, t) => {
-	var n = Ke();
+})), Ze = /* @__PURE__ */ u(((e, t) => {
+	var n = Xe();
 	t.exports = (e, t) => {
 		let r = n(e, t);
 		return r ? r.version : null;
 	};
-})), Je = /* @__PURE__ */ c(((e, t) => {
-	var n = Ke();
+})), Qe = /* @__PURE__ */ u(((e, t) => {
+	var n = Xe();
 	t.exports = (e, t) => {
 		let r = n(e.trim().replace(/^[=v]+/, ""), t);
 		return r ? r.version : null;
 	};
-})), Ye = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), $e = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t, r, i, a) => {
 		typeof r == "string" && (a = i, i = r, r = void 0);
 		try {
@@ -5128,8 +5130,8 @@ Please double check that your authentication token is correct. Due to security r
 			return null;
 		}
 	};
-})), Xe = /* @__PURE__ */ c(((e, t) => {
-	var n = Ke();
+})), et = /* @__PURE__ */ u(((e, t) => {
+	var n = Xe();
 	t.exports = (e, t) => {
 		let r = n(e, null, !0), i = n(t, null, !0), a = r.compare(i);
 		if (a === 0) return null;
@@ -5141,62 +5143,62 @@ Please double check that your authentication token is correct. Due to security r
 		let u = l ? "pre" : "";
 		return r.major === i.major ? r.minor === i.minor ? r.patch === i.patch ? "prerelease" : u + "patch" : u + "minor" : u + "major";
 	};
-})), Ze = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), tt = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t) => new n(e, t).major;
-})), Qe = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), nt = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t) => new n(e, t).minor;
-})), $e = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), rt = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t) => new n(e, t).patch;
-})), et = /* @__PURE__ */ c(((e, t) => {
-	var n = Ke();
+})), it = /* @__PURE__ */ u(((e, t) => {
+	var n = Xe();
 	t.exports = (e, t) => {
 		let r = n(e, t);
 		return r && r.prerelease.length ? r.prerelease : null;
 	};
-})), tt = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), X = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t, r) => new n(e, r).compare(new n(t, r));
-})), nt = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), at = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(t, e, r);
-})), rt = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), ot = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t) => n(e, t, !0);
-})), it = /* @__PURE__ */ c(((e, t) => {
-	var n = Z();
+})), st = /* @__PURE__ */ u(((e, t) => {
+	var n = Y();
 	t.exports = (e, t, r) => {
 		let i = new n(e, r), a = new n(t, r);
 		return i.compare(a) || i.compareBuild(a);
 	};
-})), at = /* @__PURE__ */ c(((e, t) => {
-	var n = it();
+})), ct = /* @__PURE__ */ u(((e, t) => {
+	var n = st();
 	t.exports = (e, t) => e.sort((e, r) => n(e, r, t));
-})), ot = /* @__PURE__ */ c(((e, t) => {
-	var n = it();
+})), lt = /* @__PURE__ */ u(((e, t) => {
+	var n = st();
 	t.exports = (e, t) => e.sort((e, r) => n(r, e, t));
-})), st = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), ut = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) > 0;
-})), ct = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), dt = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) < 0;
-})), lt = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), ft = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) === 0;
-})), ut = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), pt = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) !== 0;
-})), dt = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), mt = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) >= 0;
-})), ft = /* @__PURE__ */ c(((e, t) => {
-	var n = tt();
+})), ht = /* @__PURE__ */ u(((e, t) => {
+	var n = X();
 	t.exports = (e, t, r) => n(e, t, r) <= 0;
-})), pt = /* @__PURE__ */ c(((e, t) => {
-	var n = lt(), r = ut(), i = st(), a = dt(), o = ct(), s = ft();
+})), gt = /* @__PURE__ */ u(((e, t) => {
+	var n = ft(), r = pt(), i = ut(), a = mt(), o = dt(), s = ht();
 	t.exports = (e, t, c, l) => {
 		switch (t) {
 			case "===": return typeof e == "object" && (e = e.version), typeof c == "object" && (c = c.version), e === c;
@@ -5212,8 +5214,8 @@ Please double check that your authentication token is correct. Due to security r
 			default: throw TypeError(`Invalid operator: ${t}`);
 		}
 	};
-})), mt = /* @__PURE__ */ c(((e, t) => {
-	var n = Z(), r = Ke(), { safeRe: i, t: a } = Ue();
+})), _t = /* @__PURE__ */ u(((e, t) => {
+	var n = Y(), r = Xe(), { safeRe: i, t: a } = qe();
 	t.exports = (e, t) => {
 		if (e instanceof n) return e;
 		if (typeof e == "number" && (e = String(e)), typeof e != "string") return null;
@@ -5229,7 +5231,7 @@ Please double check that your authentication token is correct. Due to security r
 		let s = o[2];
 		return r(`${s}.${o[3] || "0"}.${o[4] || "0"}${t.includePrerelease && o[5] ? `-${o[5]}` : ""}${t.includePrerelease && o[6] ? `+${o[6]}` : ""}`, t);
 	};
-})), ht = /* @__PURE__ */ c(((e, t) => {
+})), vt = /* @__PURE__ */ u(((e, t) => {
 	t.exports = class {
 		constructor() {
 			this.max = 1e3, this.map = /* @__PURE__ */ new Map();
@@ -5252,7 +5254,7 @@ Please double check that your authentication token is correct. Due to security r
 			return this;
 		}
 	};
-})), gt = /* @__PURE__ */ c(((e, t) => {
+})), Z = /* @__PURE__ */ u(((e, t) => {
 	var n = /\s+/g;
 	t.exports = class e {
 		constructor(t, r) {
@@ -5292,8 +5294,8 @@ Please double check that your authentication token is correct. Due to security r
 			let t = ((this.options.includePrerelease && p) | (this.options.loose && m)) + ":" + e, n = r.get(t);
 			if (n) return n;
 			let i = this.options.loose, s = i ? c[l.HYPHENRANGELOOSE] : c[l.HYPHENRANGE];
-			e = e.replace(s, O(this.options.includePrerelease)), o("hyphen replace", e), e = e.replace(c[l.COMPARATORTRIM], u), o("comparator trim", e), e = e.replace(c[l.TILDETRIM], d), o("tilde trim", e), e = e.replace(c[l.CARETTRIM], f), o("caret trim", e);
-			let g = e.split(" ").map((e) => v(e, this.options)).join(" ").split(/\s+/).map((e) => D(e, this.options));
+			e = e.replace(s, D(this.options.includePrerelease)), o("hyphen replace", e), e = e.replace(c[l.COMPARATORTRIM], u), o("comparator trim", e), e = e.replace(c[l.TILDETRIM], d), o("tilde trim", e), e = e.replace(c[l.CARETTRIM], f), o("caret trim", e);
+			let g = e.split(" ").map((e) => v(e, this.options)).join(" ").split(/\s+/).map((e) => E(e, this.options));
 			i && (g = g.filter((e) => (o("loose invalid filter", e, this.options), !!e.match(c[l.COMPARATORLOOSE])))), o("range list", g);
 			let _ = /* @__PURE__ */ new Map(), y = g.map((e) => new a(e, this.options));
 			for (let e of y) {
@@ -5315,15 +5317,15 @@ Please double check that your authentication token is correct. Due to security r
 			} catch {
 				return !1;
 			}
-			for (let t = 0; t < this.set.length; t++) if (k(this.set[t], e, this.options)) return !0;
+			for (let t = 0; t < this.set.length; t++) if (O(this.set[t], e, this.options)) return !0;
 			return !1;
 		}
 	};
-	var r = new (ht())(), i = We(), a = _t(), o = He(), s = Z(), { safeRe: c, t: l, comparatorTrimReplace: u, tildeTrimReplace: d, caretTrimReplace: f } = Ue(), { FLAG_INCLUDE_PRERELEASE: p, FLAG_LOOSE: m } = Ve(), h = (e) => e.value === "<0.0.0-0", g = (e) => e.value === "", _ = (e, t) => {
+	var r = new (vt())(), i = Je(), a = yt(), o = Ke(), s = Y(), { safeRe: c, t: l, comparatorTrimReplace: u, tildeTrimReplace: d, caretTrimReplace: f } = qe(), { FLAG_INCLUDE_PRERELEASE: p, FLAG_LOOSE: m } = Ge(), h = (e) => e.value === "<0.0.0-0", g = (e) => e.value === "", _ = (e, t) => {
 		let n = !0, r = e.slice(), i = r.pop();
 		for (; n && r.length;) n = r.every((e) => i.intersects(e, t)), i = r.pop();
 		return n;
-	}, v = (e, t) => (e = e.replace(c[l.BUILD], ""), o("comp", e, t), e = S(e, t), o("caret", e), e = b(e, t), o("tildes", e), e = w(e, t), o("xrange", e), e = E(e, t), o("stars", e), e), y = (e) => !e || e.toLowerCase() === "x" || e === "*", b = (e, t) => e.trim().split(/\s+/).map((e) => x(e, t)).join(" "), x = (e, t) => {
+	}, v = (e, t) => (e = e.replace(c[l.BUILD], ""), o("comp", e, t), e = S(e, t), o("caret", e), e = b(e, t), o("tildes", e), e = w(e, t), o("xrange", e), e = T(e, t), o("stars", e), e), y = (e) => !e || e.toLowerCase() === "x" || e === "*", b = (e, t) => e.trim().split(/\s+/).map((e) => x(e, t)).join(" "), x = (e, t) => {
 		let n = t.loose ? c[l.TILDELOOSE] : c[l.TILDE];
 		return e.replace(n, (t, n, r, i, a) => {
 			o("tilde", e, t, n, r, i, a);
@@ -5338,7 +5340,7 @@ Please double check that your authentication token is correct. Due to security r
 			let c;
 			return y(n) ? c = "" : y(i) ? c = `>=${n}.0.0${r} <${+n + 1}.0.0-0` : y(a) ? c = n === "0" ? `>=${n}.${i}.0${r} <${n}.${+i + 1}.0-0` : `>=${n}.${i}.0${r} <${+n + 1}.0.0-0` : s ? (o("replaceCaret pr", s), c = n === "0" ? i === "0" ? `>=${n}.${i}.${a}-${s} <${n}.${i}.${+a + 1}-0` : `>=${n}.${i}.${a}-${s} <${n}.${+i + 1}.0-0` : `>=${n}.${i}.${a}-${s} <${+n + 1}.0.0-0`) : (o("no pr"), c = n === "0" ? i === "0" ? `>=${n}.${i}.${a}${r} <${n}.${i}.${+a + 1}-0` : `>=${n}.${i}.${a}${r} <${n}.${+i + 1}.0-0` : `>=${n}.${i}.${a} <${+n + 1}.0.0-0`), o("caret return", c), c;
 		});
-	}, w = (e, t) => (o("replaceXRanges", e, t), e.split(/\s+/).map((e) => T(e, t)).join(" ")), T = (e, t) => {
+	}, w = (e, t) => (o("replaceXRanges", e, t), e.split(/\s+/).map((e) => ee(e, t)).join(" ")), ee = (e, t) => {
 		e = e.trim();
 		let n = t.loose ? c[l.XRANGELOOSE] : c[l.XRANGE];
 		return e.replace(n, (n, r, i, a, s, c) => {
@@ -5346,7 +5348,7 @@ Please double check that your authentication token is correct. Due to security r
 			let l = y(i), u = l || y(a), d = u || y(s), f = d;
 			return r === "=" && f && (r = ""), c = t.includePrerelease ? "-0" : "", l ? n = r === ">" || r === "<" ? "<0.0.0-0" : "*" : r && f ? (u && (a = 0), s = 0, r === ">" ? (r = ">=", u ? (i = +i + 1, a = 0, s = 0) : (a = +a + 1, s = 0)) : r === "<=" && (r = "<", u ? i = +i + 1 : a = +a + 1), r === "<" && (c = "-0"), n = `${r + i}.${a}.${s}${c}`) : u ? n = `>=${i}.0.0${c} <${+i + 1}.0.0-0` : d && (n = `>=${i}.${a}.0${c} <${i}.${+a + 1}.0-0`), o("xRange return", n), n;
 		});
-	}, E = (e, t) => (o("replaceStars", e, t), e.trim().replace(c[l.STAR], "")), D = (e, t) => (o("replaceGTE0", e, t), e.trim().replace(c[t.includePrerelease ? l.GTE0PRE : l.GTE0], "")), O = (e) => (t, n, r, i, a, o, s, c, l, u, d, f) => (n = y(r) ? "" : y(i) ? `>=${r}.0.0${e ? "-0" : ""}` : y(a) ? `>=${r}.${i}.0${e ? "-0" : ""}` : o ? `>=${n}` : `>=${n}${e ? "-0" : ""}`, c = y(l) ? "" : y(u) ? `<${+l + 1}.0.0-0` : y(d) ? `<${l}.${+u + 1}.0-0` : f ? `<=${l}.${u}.${d}-${f}` : e ? `<${l}.${u}.${+d + 1}-0` : `<=${c}`, `${n} ${c}`.trim()), k = (e, t, n) => {
+	}, T = (e, t) => (o("replaceStars", e, t), e.trim().replace(c[l.STAR], "")), E = (e, t) => (o("replaceGTE0", e, t), e.trim().replace(c[t.includePrerelease ? l.GTE0PRE : l.GTE0], "")), D = (e) => (t, n, r, i, a, o, s, c, l, u, d, f) => (n = y(r) ? "" : y(i) ? `>=${r}.0.0${e ? "-0" : ""}` : y(a) ? `>=${r}.${i}.0${e ? "-0" : ""}` : o ? `>=${n}` : `>=${n}${e ? "-0" : ""}`, c = y(l) ? "" : y(u) ? `<${+l + 1}.0.0-0` : y(d) ? `<${l}.${+u + 1}.0-0` : f ? `<=${l}.${u}.${d}-${f}` : e ? `<${l}.${u}.${+d + 1}-0` : `<=${c}`, `${n} ${c}`.trim()), O = (e, t, n) => {
 		for (let n = 0; n < e.length; n++) if (!e[n].test(t)) return !1;
 		if (t.prerelease.length && !n.includePrerelease) {
 			for (let n = 0; n < e.length; n++) if (o(e[n].semver), e[n].semver !== a.ANY && e[n].semver.prerelease.length > 0) {
@@ -5357,7 +5359,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !0;
 	};
-})), _t = /* @__PURE__ */ c(((e, t) => {
+})), yt = /* @__PURE__ */ u(((e, t) => {
 	var n = Symbol("SemVer ANY");
 	t.exports = class e {
 		static get ANY() {
@@ -5392,9 +5394,9 @@ Please double check that your authentication token is correct. Due to security r
 			return this.operator === "" ? this.value === "" || new l(t.value, n).test(this.value) : t.operator === "" ? t.value === "" || new l(this.value, n).test(t.semver) : (n = r(n), n.includePrerelease && (this.value === "<0.0.0-0" || t.value === "<0.0.0-0") || !n.includePrerelease && (this.value.startsWith("<0.0.0") || t.value.startsWith("<0.0.0")) ? !1 : !!(this.operator.startsWith(">") && t.operator.startsWith(">") || this.operator.startsWith("<") && t.operator.startsWith("<") || this.semver.version === t.semver.version && this.operator.includes("=") && t.operator.includes("=") || o(this.semver, "<", t.semver, n) && this.operator.startsWith(">") && t.operator.startsWith("<") || o(this.semver, ">", t.semver, n) && this.operator.startsWith("<") && t.operator.startsWith(">")));
 		}
 	};
-	var r = We(), { safeRe: i, t: a } = Ue(), o = pt(), s = He(), c = Z(), l = gt();
-})), vt = /* @__PURE__ */ c(((e, t) => {
-	var n = gt();
+	var r = Je(), { safeRe: i, t: a } = qe(), o = gt(), s = Ke(), c = Y(), l = Z();
+})), bt = /* @__PURE__ */ u(((e, t) => {
+	var n = Z();
 	t.exports = (e, t, r) => {
 		try {
 			t = new n(t, r);
@@ -5403,11 +5405,11 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return t.test(e);
 	};
-})), yt = /* @__PURE__ */ c(((e, t) => {
-	var n = gt();
+})), xt = /* @__PURE__ */ u(((e, t) => {
+	var n = Z();
 	t.exports = (e, t) => new n(e, t).set.map((e) => e.map((e) => e.value).join(" ").trim().split(" "));
-})), bt = /* @__PURE__ */ c(((e, t) => {
-	var n = Z(), r = gt();
+})), St = /* @__PURE__ */ u(((e, t) => {
+	var n = Y(), r = Z();
 	t.exports = (e, t, i) => {
 		let a = null, o = null, s = null;
 		try {
@@ -5419,8 +5421,8 @@ Please double check that your authentication token is correct. Due to security r
 			s.test(e) && (!a || o.compare(e) === -1) && (a = e, o = new n(a, i));
 		}), a;
 	};
-})), xt = /* @__PURE__ */ c(((e, t) => {
-	var n = Z(), r = gt();
+})), Ct = /* @__PURE__ */ u(((e, t) => {
+	var n = Y(), r = Z();
 	t.exports = (e, t, i) => {
 		let a = null, o = null, s = null;
 		try {
@@ -5432,8 +5434,8 @@ Please double check that your authentication token is correct. Due to security r
 			s.test(e) && (!a || o.compare(e) === 1) && (a = e, o = new n(a, i));
 		}), a;
 	};
-})), St = /* @__PURE__ */ c(((e, t) => {
-	var n = Z(), r = gt(), i = st();
+})), wt = /* @__PURE__ */ u(((e, t) => {
+	var n = Y(), r = Z(), i = ut();
 	t.exports = (e, t) => {
 		e = new r(e, t);
 		let a = new n("0.0.0");
@@ -5458,8 +5460,8 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return a && e.test(a) ? a : null;
 	};
-})), Ct = /* @__PURE__ */ c(((e, t) => {
-	var n = gt();
+})), Tt = /* @__PURE__ */ u(((e, t) => {
+	var n = Z();
 	t.exports = (e, t) => {
 		try {
 			return new n(e, t).range || "*";
@@ -5467,8 +5469,8 @@ Please double check that your authentication token is correct. Due to security r
 			return null;
 		}
 	};
-})), wt = /* @__PURE__ */ c(((e, t) => {
-	var n = Z(), r = _t(), { ANY: i } = r, a = gt(), o = vt(), s = st(), c = ct(), l = ft(), u = dt();
+})), Et = /* @__PURE__ */ u(((e, t) => {
+	var n = Y(), r = yt(), { ANY: i } = r, a = Z(), o = bt(), s = ut(), c = dt(), l = ht(), u = mt();
 	t.exports = (e, t, d, f) => {
 		e = new n(e, f), t = new a(t, f);
 		let p, m, h, g, _;
@@ -5490,17 +5492,17 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !0;
 	};
-})), Tt = /* @__PURE__ */ c(((e, t) => {
-	var n = wt();
+})), Dt = /* @__PURE__ */ u(((e, t) => {
+	var n = Et();
 	t.exports = (e, t, r) => n(e, t, ">", r);
-})), Et = /* @__PURE__ */ c(((e, t) => {
-	var n = wt();
+})), Ot = /* @__PURE__ */ u(((e, t) => {
+	var n = Et();
 	t.exports = (e, t, r) => n(e, t, "<", r);
-})), Dt = /* @__PURE__ */ c(((e, t) => {
-	var n = gt();
+})), kt = /* @__PURE__ */ u(((e, t) => {
+	var n = Z();
 	t.exports = (e, t, r) => (e = new n(e, r), t = new n(t, r), e.intersects(t, r));
-})), Ot = /* @__PURE__ */ c(((e, t) => {
-	var n = vt(), r = tt();
+})), At = /* @__PURE__ */ u(((e, t) => {
+	var n = bt(), r = X();
 	t.exports = (e, t, i) => {
 		let a = [], o = null, s = null, c = e.sort((e, t) => r(e, t, i));
 		for (let e of c) n(e, t, i) ? (s = e, o ||= e) : (s && a.push([o, s]), s = null, o = null);
@@ -5510,8 +5512,8 @@ Please double check that your authentication token is correct. Due to security r
 		let u = l.join(" || "), d = typeof t.raw == "string" ? t.raw : String(t);
 		return u.length < d.length ? u : t;
 	};
-})), kt = /* @__PURE__ */ c(((e, t) => {
-	var n = gt(), r = _t(), { ANY: i } = r, a = vt(), o = tt(), s = (e, t, r = {}) => {
+})), jt = /* @__PURE__ */ u(((e, t) => {
+	var n = Z(), r = yt(), { ANY: i } = r, a = bt(), o = X(), s = (e, t, r = {}) => {
 		if (e === t) return !0;
 		e = new n(e, r), t = new n(t, r);
 		let i = !1;
@@ -5569,46 +5571,46 @@ Please double check that your authentication token is correct. Due to security r
 		return r < 0 ? e : r > 0 || t.operator === "<" && e.operator === "<=" ? t : e;
 	};
 	t.exports = s;
-})), At = /* @__PURE__ */ c(((e, t) => {
-	var n = Ue(), r = Ve(), i = Z(), a = Ge();
+})), Mt = /* @__PURE__ */ u(((e, t) => {
+	var n = qe(), r = Ge(), i = Y(), a = Ye();
 	t.exports = {
-		parse: Ke(),
-		valid: qe(),
-		clean: Je(),
-		inc: Ye(),
-		diff: Xe(),
-		major: Ze(),
-		minor: Qe(),
-		patch: $e(),
-		prerelease: et(),
-		compare: tt(),
-		rcompare: nt(),
-		compareLoose: rt(),
-		compareBuild: it(),
-		sort: at(),
-		rsort: ot(),
-		gt: st(),
-		lt: ct(),
-		eq: lt(),
-		neq: ut(),
-		gte: dt(),
-		lte: ft(),
-		cmp: pt(),
-		coerce: mt(),
-		Comparator: _t(),
-		Range: gt(),
-		satisfies: vt(),
-		toComparators: yt(),
-		maxSatisfying: bt(),
-		minSatisfying: xt(),
-		minVersion: St(),
-		validRange: Ct(),
-		outside: wt(),
-		gtr: Tt(),
-		ltr: Et(),
-		intersects: Dt(),
-		simplifyRange: Ot(),
-		subset: kt(),
+		parse: Xe(),
+		valid: Ze(),
+		clean: Qe(),
+		inc: $e(),
+		diff: et(),
+		major: tt(),
+		minor: nt(),
+		patch: rt(),
+		prerelease: it(),
+		compare: X(),
+		rcompare: at(),
+		compareLoose: ot(),
+		compareBuild: st(),
+		sort: ct(),
+		rsort: lt(),
+		gt: ut(),
+		lt: dt(),
+		eq: ft(),
+		neq: pt(),
+		gte: mt(),
+		lte: ht(),
+		cmp: gt(),
+		coerce: _t(),
+		Comparator: yt(),
+		Range: Z(),
+		satisfies: bt(),
+		toComparators: xt(),
+		maxSatisfying: St(),
+		minSatisfying: Ct(),
+		minVersion: wt(),
+		validRange: Tt(),
+		outside: Et(),
+		gtr: Dt(),
+		ltr: Ot(),
+		intersects: kt(),
+		simplifyRange: At(),
+		subset: jt(),
 		SemVer: i,
 		re: n.re,
 		src: n.src,
@@ -5618,14 +5620,14 @@ Please double check that your authentication token is correct. Due to security r
 		compareIdentifiers: a.compareIdentifiers,
 		rcompareIdentifiers: a.rcompareIdentifiers
 	};
-})), jt = /* @__PURE__ */ c(((e, t) => {
-	var n = "__lodash_hash_undefined__", r = 9007199254740991, i = "[object Arguments]", a = "[object Array]", o = "[object Boolean]", s = "[object Date]", c = "[object Error]", l = "[object Function]", u = "[object Map]", d = "[object Number]", f = "[object Object]", p = "[object Promise]", m = "[object RegExp]", h = "[object Set]", g = "[object String]", _ = "[object WeakMap]", v = "[object ArrayBuffer]", y = "[object DataView]", b = "[object Float32Array]", x = "[object Float64Array]", S = "[object Int8Array]", C = "[object Int16Array]", w = "[object Int32Array]", T = "[object Uint8Array]", E = "[object Uint8ClampedArray]", D = "[object Uint16Array]", O = "[object Uint32Array]", k = /[\\^$.*+?()[\]{}|]/g, ee = /^\[object .+?Constructor\]$/, A = /^(?:0|[1-9]\d*)$/, j = {};
-	j[b] = j[x] = j[S] = j[C] = j[w] = j[T] = j[E] = j[D] = j[O] = !0, j[i] = j[a] = j[v] = j[o] = j[y] = j[s] = j[c] = j[l] = j[u] = j[d] = j[f] = j[m] = j[h] = j[g] = j[_] = !1;
-	var M = typeof global == "object" && global && global.Object === Object && global, N = typeof self == "object" && self && self.Object === Object && self, P = M || N || Function("return this")(), F = typeof e == "object" && e && !e.nodeType && e, te = F && typeof t == "object" && t && !t.nodeType && t, I = te && te.exports === F, ne = I && M.process, re = function() {
+})), Nt = /* @__PURE__ */ u(((e, t) => {
+	var n = "__lodash_hash_undefined__", r = 9007199254740991, i = "[object Arguments]", a = "[object Array]", o = "[object Boolean]", s = "[object Date]", c = "[object Error]", l = "[object Function]", u = "[object Map]", d = "[object Number]", f = "[object Object]", p = "[object Promise]", m = "[object RegExp]", h = "[object Set]", g = "[object String]", _ = "[object WeakMap]", v = "[object ArrayBuffer]", y = "[object DataView]", b = "[object Float32Array]", x = "[object Float64Array]", S = "[object Int8Array]", C = "[object Int16Array]", w = "[object Int32Array]", ee = "[object Uint8Array]", T = "[object Uint8ClampedArray]", E = "[object Uint16Array]", D = "[object Uint32Array]", O = /[\\^$.*+?()[\]{}|]/g, te = /^\[object .+?Constructor\]$/, k = /^(?:0|[1-9]\d*)$/, A = {};
+	A[b] = A[x] = A[S] = A[C] = A[w] = A[ee] = A[T] = A[E] = A[D] = !0, A[i] = A[a] = A[v] = A[o] = A[y] = A[s] = A[c] = A[l] = A[u] = A[d] = A[f] = A[m] = A[h] = A[g] = A[_] = !1;
+	var j = typeof global == "object" && global && global.Object === Object && global, M = typeof self == "object" && self && self.Object === Object && self, N = j || M || Function("return this")(), P = typeof e == "object" && e && !e.nodeType && e, ne = P && typeof t == "object" && t && !t.nodeType && t, F = ne && ne.exports === P, re = F && j.process, I = function() {
 		try {
-			return ne && ne.binding && ne.binding("util");
+			return re && re.binding && re.binding("util");
 		} catch {}
-	}(), ie = re && re.isTypedArray;
+	}(), ie = I && I.isTypedArray;
 	function L(e, t) {
 		for (var n = -1, r = e == null ? 0 : e.length, i = 0, a = []; ++n < r;) {
 			var o = e[n];
@@ -5641,189 +5643,189 @@ Please double check that your authentication token is correct. Due to security r
 		for (var n = -1, r = e == null ? 0 : e.length; ++n < r;) if (t(e[n], n, e)) return !0;
 		return !1;
 	}
-	function z(e, t) {
+	function oe(e, t) {
 		for (var n = -1, r = Array(e); ++n < e;) r[n] = t(n);
 		return r;
 	}
-	function B(e) {
+	function z(e) {
 		return function(t) {
 			return e(t);
 		};
 	}
-	function V(e, t) {
+	function B(e, t) {
 		return e.has(t);
 	}
-	function H(e, t) {
+	function V(e, t) {
 		return e?.[t];
 	}
-	function U(e) {
+	function H(e) {
 		var t = -1, n = Array(e.size);
 		return e.forEach(function(e, r) {
 			n[++t] = [r, e];
 		}), n;
 	}
-	function oe(e, t) {
+	function se(e, t) {
 		return function(n) {
 			return e(t(n));
 		};
 	}
-	function se(e) {
+	function ce(e) {
 		var t = -1, n = Array(e.size);
 		return e.forEach(function(e) {
 			n[++t] = e;
 		}), n;
 	}
-	var ce = Array.prototype, le = Function.prototype, ue = Object.prototype, W = P["__core-js_shared__"], de = le.toString, G = ue.hasOwnProperty, fe = function() {
-		var e = /[^.]+$/.exec(W && W.keys && W.keys.IE_PROTO || "");
+	var le = Array.prototype, ue = Function.prototype, de = Object.prototype, fe = N["__core-js_shared__"], pe = ue.toString, U = de.hasOwnProperty, me = function() {
+		var e = /[^.]+$/.exec(fe && fe.keys && fe.keys.IE_PROTO || "");
 		return e ? "Symbol(src)_1." + e : "";
-	}(), pe = ue.toString, me = RegExp("^" + de.call(G).replace(k, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"), he = I ? P.Buffer : void 0, K = P.Symbol, ge = P.Uint8Array, _e = ue.propertyIsEnumerable, q = ce.splice, J = K ? K.toStringTag : void 0, ve = Object.getOwnPropertySymbols, ye = he ? he.isBuffer : void 0, Y = oe(Object.keys, Object), X = yt(P, "DataView"), be = yt(P, "Map"), xe = yt(P, "Promise"), Se = yt(P, "Set"), Ce = yt(P, "WeakMap"), we = yt(Object, "create"), Te = Ot(X), Ee = Ot(be), De = Ot(xe), Oe = Ot(Se), ke = Ot(Ce), Ae = K ? K.prototype : void 0, je = Ae ? Ae.valueOf : void 0;
-	function Me(e) {
+	}(), he = de.toString, ge = RegExp("^" + pe.call(U).replace(O, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"), _e = F ? N.Buffer : void 0, W = N.Symbol, ve = N.Uint8Array, ye = de.propertyIsEnumerable, be = le.splice, xe = W ? W.toStringTag : void 0, G = Object.getOwnPropertySymbols, Se = _e ? _e.isBuffer : void 0, Ce = se(Object.keys, Object), K = yt(N, "DataView"), q = yt(N, "Map"), we = yt(N, "Promise"), Te = yt(N, "Set"), Ee = yt(N, "WeakMap"), De = yt(Object, "create"), Oe = Ot(K), ke = Ot(q), Ae = Ot(we), je = Ot(Te), Me = Ot(Ee), Ne = W ? W.prototype : void 0, Pe = Ne ? Ne.valueOf : void 0;
+	function Fe(e) {
 		var t = -1, n = e == null ? 0 : e.length;
 		for (this.clear(); ++t < n;) {
 			var r = e[t];
 			this.set(r[0], r[1]);
 		}
 	}
-	function Ne() {
-		this.__data__ = we ? we(null) : {}, this.size = 0;
+	function Ie() {
+		this.__data__ = De ? De(null) : {}, this.size = 0;
 	}
-	function Pe(e) {
+	function Le(e) {
 		var t = this.has(e) && delete this.__data__[e];
 		return this.size -= +!!t, t;
 	}
-	function Fe(e) {
+	function Re(e) {
 		var t = this.__data__;
-		if (we) {
+		if (De) {
 			var r = t[e];
 			return r === n ? void 0 : r;
 		}
-		return G.call(t, e) ? t[e] : void 0;
+		return U.call(t, e) ? t[e] : void 0;
 	}
-	function Ie(e) {
+	function ze(e) {
 		var t = this.__data__;
-		return we ? t[e] !== void 0 : G.call(t, e);
+		return De ? t[e] !== void 0 : U.call(t, e);
 	}
-	function Le(e, t) {
+	function Be(e, t) {
 		var r = this.__data__;
-		return this.size += +!this.has(e), r[e] = we && t === void 0 ? n : t, this;
+		return this.size += +!this.has(e), r[e] = De && t === void 0 ? n : t, this;
 	}
-	Me.prototype.clear = Ne, Me.prototype.delete = Pe, Me.prototype.get = Fe, Me.prototype.has = Ie, Me.prototype.set = Le;
-	function Re(e) {
+	Fe.prototype.clear = Ie, Fe.prototype.delete = Le, Fe.prototype.get = Re, Fe.prototype.has = ze, Fe.prototype.set = Be;
+	function J(e) {
 		var t = -1, n = e == null ? 0 : e.length;
 		for (this.clear(); ++t < n;) {
 			var r = e[t];
 			this.set(r[0], r[1]);
 		}
 	}
-	function ze() {
+	function Ve() {
 		this.__data__ = [], this.size = 0;
 	}
-	function Be(e) {
-		var t = this.__data__, n = at(t, e);
-		return n < 0 ? !1 : (n == t.length - 1 ? t.pop() : q.call(t, n, 1), --this.size, !0);
+	function He(e) {
+		var t = this.__data__, n = ot(t, e);
+		return n < 0 ? !1 : (n == t.length - 1 ? t.pop() : be.call(t, n, 1), --this.size, !0);
 	}
-	function Ve(e) {
-		var t = this.__data__, n = at(t, e);
+	function Ue(e) {
+		var t = this.__data__, n = ot(t, e);
 		return n < 0 ? void 0 : t[n][1];
 	}
-	function He(e) {
-		return at(this.__data__, e) > -1;
+	function We(e) {
+		return ot(this.__data__, e) > -1;
 	}
-	function Ue(e, t) {
-		var n = this.__data__, r = at(n, e);
+	function Ge(e, t) {
+		var n = this.__data__, r = ot(n, e);
 		return r < 0 ? (++this.size, n.push([e, t])) : n[r][1] = t, this;
 	}
-	Re.prototype.clear = ze, Re.prototype.delete = Be, Re.prototype.get = Ve, Re.prototype.has = He, Re.prototype.set = Ue;
-	function We(e) {
+	J.prototype.clear = Ve, J.prototype.delete = He, J.prototype.get = Ue, J.prototype.has = We, J.prototype.set = Ge;
+	function Ke(e) {
 		var t = -1, n = e == null ? 0 : e.length;
 		for (this.clear(); ++t < n;) {
 			var r = e[t];
 			this.set(r[0], r[1]);
 		}
 	}
-	function Ge() {
+	function qe() {
 		this.size = 0, this.__data__ = {
-			hash: new Me(),
-			map: new (be || Re)(),
-			string: new Me()
+			hash: new Fe(),
+			map: new (q || J)(),
+			string: new Fe()
 		};
 	}
-	function Z(e) {
-		var t = vt(this, e).delete(e);
+	function Je(e) {
+		var t = Z(this, e).delete(e);
 		return this.size -= +!!t, t;
 	}
-	function Ke(e) {
-		return vt(this, e).get(e);
+	function Ye(e) {
+		return Z(this, e).get(e);
 	}
-	function qe(e) {
-		return vt(this, e).has(e);
+	function Y(e) {
+		return Z(this, e).has(e);
 	}
-	function Je(e, t) {
-		var n = vt(this, e), r = n.size;
+	function Xe(e, t) {
+		var n = Z(this, e), r = n.size;
 		return n.set(e, t), this.size += n.size == r ? 0 : 1, this;
 	}
-	We.prototype.clear = Ge, We.prototype.delete = Z, We.prototype.get = Ke, We.prototype.has = qe, We.prototype.set = Je;
-	function Ye(e) {
+	Ke.prototype.clear = qe, Ke.prototype.delete = Je, Ke.prototype.get = Ye, Ke.prototype.has = Y, Ke.prototype.set = Xe;
+	function Ze(e) {
 		var t = -1, n = e == null ? 0 : e.length;
-		for (this.__data__ = new We(); ++t < n;) this.add(e[t]);
+		for (this.__data__ = new Ke(); ++t < n;) this.add(e[t]);
 	}
-	function Xe(e) {
+	function Qe(e) {
 		return this.__data__.set(e, n), this;
 	}
-	function Ze(e) {
+	function $e(e) {
 		return this.__data__.has(e);
 	}
-	Ye.prototype.add = Ye.prototype.push = Xe, Ye.prototype.has = Ze;
-	function Qe(e) {
-		var t = this.__data__ = new Re(e);
+	Ze.prototype.add = Ze.prototype.push = Qe, Ze.prototype.has = $e;
+	function et(e) {
+		var t = this.__data__ = new J(e);
 		this.size = t.size;
 	}
-	function $e() {
-		this.__data__ = new Re(), this.size = 0;
+	function tt() {
+		this.__data__ = new J(), this.size = 0;
 	}
-	function et(e) {
+	function nt(e) {
 		var t = this.__data__, n = t.delete(e);
 		return this.size = t.size, n;
 	}
-	function tt(e) {
+	function rt(e) {
 		return this.__data__.get(e);
 	}
-	function nt(e) {
+	function it(e) {
 		return this.__data__.has(e);
 	}
-	function rt(e, t) {
+	function X(e, t) {
 		var n = this.__data__;
-		if (n instanceof Re) {
+		if (n instanceof J) {
 			var r = n.__data__;
-			if (!be || r.length < 199) return r.push([e, t]), this.size = ++n.size, this;
-			n = this.__data__ = new We(r);
+			if (!q || r.length < 199) return r.push([e, t]), this.size = ++n.size, this;
+			n = this.__data__ = new Ke(r);
 		}
 		return n.set(e, t), this.size = n.size, this;
 	}
-	Qe.prototype.clear = $e, Qe.prototype.delete = et, Qe.prototype.get = tt, Qe.prototype.has = nt, Qe.prototype.set = rt;
-	function it(e, t) {
-		var n = jt(e), r = !n && At(e), i = !n && !r && Nt(e), a = !n && !r && !i && Rt(e), o = n || r || i || a, s = o ? z(e.length, String) : [], c = s.length;
-		for (var l in e) (t || G.call(e, l)) && !(o && (l == "length" || i && (l == "offset" || l == "parent") || a && (l == "buffer" || l == "byteLength" || l == "byteOffset") || Ct(l, c))) && s.push(l);
+	et.prototype.clear = tt, et.prototype.delete = nt, et.prototype.get = rt, et.prototype.has = it, et.prototype.set = X;
+	function at(e, t) {
+		var n = jt(e), r = !n && At(e), i = !n && !r && Nt(e), a = !n && !r && !i && zt(e), o = n || r || i || a, s = o ? oe(e.length, String) : [], c = s.length;
+		for (var l in e) (t || U.call(e, l)) && !(o && (l == "length" || i && (l == "offset" || l == "parent") || a && (l == "buffer" || l == "byteLength" || l == "byteOffset") || Ct(l, c))) && s.push(l);
 		return s;
 	}
-	function at(e, t) {
+	function ot(e, t) {
 		for (var n = e.length; n--;) if (kt(e[n][0], t)) return n;
 		return -1;
 	}
-	function ot(e, t, n) {
+	function st(e, t, n) {
 		var r = t(e);
 		return jt(e) ? r : R(r, n(e));
 	}
-	function st(e) {
-		return e == null ? e === void 0 ? "[object Undefined]" : "[object Null]" : J && J in Object(e) ? bt(e) : Dt(e);
-	}
 	function ct(e) {
-		return Q(e) && st(e) == i;
+		return e == null ? e === void 0 ? "[object Undefined]" : "[object Null]" : xe && xe in Object(e) ? bt(e) : Dt(e);
 	}
-	function lt(e, t, n, r, i) {
-		return e === t ? !0 : e == null || t == null || !Q(e) && !Q(t) ? e !== e && t !== t : ut(e, t, n, r, lt, i);
+	function lt(e) {
+		return Rt(e) && ct(e) == i;
 	}
-	function ut(e, t, n, r, o, s) {
+	function ut(e, t, n, r, i) {
+		return e === t ? !0 : e == null || t == null || !Rt(e) && !Rt(t) ? e !== e && t !== t : dt(e, t, n, r, ut, i);
+	}
+	function dt(e, t, n, r, o, s) {
 		var c = jt(e), l = jt(t), u = c ? a : St(e), d = l ? a : St(t);
 		u = u == i ? f : u, d = d == i ? f : d;
 		var p = u == f, m = d == f, h = u == d;
@@ -5831,34 +5833,34 @@ Please double check that your authentication token is correct. Due to security r
 			if (!Nt(t)) return !1;
 			c = !0, p = !1;
 		}
-		if (h && !p) return s ||= new Qe(), c || Rt(e) ? mt(e, t, n, r, o, s) : ht(e, t, u, n, r, o, s);
+		if (h && !p) return s ||= new et(), c || zt(e) ? ht(e, t, n, r, o, s) : gt(e, t, u, n, r, o, s);
 		if (!(n & 1)) {
-			var g = p && G.call(e, "__wrapped__"), _ = m && G.call(t, "__wrapped__");
+			var g = p && U.call(e, "__wrapped__"), _ = m && U.call(t, "__wrapped__");
 			if (g || _) {
 				var v = g ? e.value() : e, y = _ ? t.value() : t;
-				return s ||= new Qe(), o(v, y, n, r, s);
+				return s ||= new et(), o(v, y, n, r, s);
 			}
 		}
-		return h ? (s ||= new Qe(), gt(e, t, n, r, o, s)) : !1;
-	}
-	function dt(e) {
-		return !Lt(e) || Tt(e) ? !1 : (Ft(e) ? me : ee).test(Ot(e));
+		return h ? (s ||= new et(), _t(e, t, n, r, o, s)) : !1;
 	}
 	function ft(e) {
-		return Q(e) && It(e.length) && !!j[st(e)];
+		return !Lt(e) || Tt(e) ? !1 : (Ft(e) ? ge : te).test(Ot(e));
 	}
 	function pt(e) {
-		if (!Et(e)) return Y(e);
+		return Rt(e) && It(e.length) && !!A[ct(e)];
+	}
+	function mt(e) {
+		if (!Et(e)) return Ce(e);
 		var t = [];
-		for (var n in Object(e)) G.call(e, n) && n != "constructor" && t.push(n);
+		for (var n in Object(e)) U.call(e, n) && n != "constructor" && t.push(n);
 		return t;
 	}
-	function mt(e, t, n, r, i, a) {
+	function ht(e, t, n, r, i, a) {
 		var o = n & 1, s = e.length, c = t.length;
 		if (s != c && !(o && c > s)) return !1;
 		var l = a.get(e);
 		if (l && a.get(t)) return l == t;
-		var u = -1, d = !0, f = n & 2 ? new Ye() : void 0;
+		var u = -1, d = !0, f = n & 2 ? new Ze() : void 0;
 		for (a.set(e, t), a.set(t, e); ++u < s;) {
 			var p = e[u], m = t[u];
 			if (r) var h = o ? r(m, p, u, t, e, a) : r(p, m, u, e, t, a);
@@ -5869,7 +5871,7 @@ Please double check that your authentication token is correct. Due to security r
 			}
 			if (f) {
 				if (!ae(t, function(e, t) {
-					if (!V(f, t) && (p === e || i(p, e, n, r, a))) return f.push(t);
+					if (!B(f, t) && (p === e || i(p, e, n, r, a))) return f.push(t);
 				})) {
 					d = !1;
 					break;
@@ -5881,37 +5883,37 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return a.delete(e), a.delete(t), d;
 	}
-	function ht(e, t, n, r, i, a, l) {
+	function gt(e, t, n, r, i, a, l) {
 		switch (n) {
 			case y:
 				if (e.byteLength != t.byteLength || e.byteOffset != t.byteOffset) return !1;
 				e = e.buffer, t = t.buffer;
-			case v: return !(e.byteLength != t.byteLength || !a(new ge(e), new ge(t)));
+			case v: return !(e.byteLength != t.byteLength || !a(new ve(e), new ve(t)));
 			case o:
 			case s:
 			case d: return kt(+e, +t);
 			case c: return e.name == t.name && e.message == t.message;
 			case m:
 			case g: return e == t + "";
-			case u: var f = U;
+			case u: var f = H;
 			case h:
 				var p = r & 1;
-				if (f ||= se, e.size != t.size && !p) return !1;
+				if (f ||= ce, e.size != t.size && !p) return !1;
 				var _ = l.get(e);
 				if (_) return _ == t;
 				r |= 2, l.set(e, t);
-				var b = mt(f(e), f(t), r, i, a, l);
+				var b = ht(f(e), f(t), r, i, a, l);
 				return l.delete(e), b;
-			case "[object Symbol]": if (je) return je.call(e) == je.call(t);
+			case "[object Symbol]": if (Pe) return Pe.call(e) == Pe.call(t);
 		}
 		return !1;
 	}
-	function gt(e, t, n, r, i, a) {
-		var o = n & 1, s = _t(e), c = s.length;
-		if (c != _t(t).length && !o) return !1;
+	function _t(e, t, n, r, i, a) {
+		var o = n & 1, s = vt(e), c = s.length;
+		if (c != vt(t).length && !o) return !1;
 		for (var l = c; l--;) {
 			var u = s[l];
-			if (!(o ? u in t : G.call(t, u))) return !1;
+			if (!(o ? u in t : U.call(t, u))) return !1;
 		}
 		var d = a.get(e);
 		if (d && a.get(t)) return d == t;
@@ -5933,63 +5935,63 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return a.delete(e), a.delete(t), f;
 	}
-	function _t(e) {
-		return ot(e, zt, xt);
+	function vt(e) {
+		return st(e, Q, xt);
 	}
-	function vt(e, t) {
+	function Z(e, t) {
 		var n = e.__data__;
 		return wt(t) ? n[typeof t == "string" ? "string" : "hash"] : n.map;
 	}
 	function yt(e, t) {
-		var n = H(e, t);
-		return dt(n) ? n : void 0;
+		var n = V(e, t);
+		return ft(n) ? n : void 0;
 	}
 	function bt(e) {
-		var t = G.call(e, J), n = e[J];
+		var t = U.call(e, xe), n = e[xe];
 		try {
-			e[J] = void 0;
+			e[xe] = void 0;
 			var r = !0;
 		} catch {}
-		var i = pe.call(e);
-		return r && (t ? e[J] = n : delete e[J]), i;
+		var i = he.call(e);
+		return r && (t ? e[xe] = n : delete e[xe]), i;
 	}
-	var xt = ve ? function(e) {
-		return e == null ? [] : (e = Object(e), L(ve(e), function(t) {
-			return _e.call(e, t);
+	var xt = G ? function(e) {
+		return e == null ? [] : (e = Object(e), L(G(e), function(t) {
+			return ye.call(e, t);
 		}));
-	} : Bt, St = st;
-	(X && St(new X(/* @__PURE__ */ new ArrayBuffer(1))) != y || be && St(new be()) != u || xe && St(xe.resolve()) != p || Se && St(new Se()) != h || Ce && St(new Ce()) != _) && (St = function(e) {
-		var t = st(e), n = t == f ? e.constructor : void 0, r = n ? Ot(n) : "";
+	} : Bt, St = ct;
+	(K && St(new K(/* @__PURE__ */ new ArrayBuffer(1))) != y || q && St(new q()) != u || we && St(we.resolve()) != p || Te && St(new Te()) != h || Ee && St(new Ee()) != _) && (St = function(e) {
+		var t = ct(e), n = t == f ? e.constructor : void 0, r = n ? Ot(n) : "";
 		if (r) switch (r) {
-			case Te: return y;
-			case Ee: return u;
-			case De: return p;
-			case Oe: return h;
-			case ke: return _;
+			case Oe: return y;
+			case ke: return u;
+			case Ae: return p;
+			case je: return h;
+			case Me: return _;
 		}
 		return t;
 	});
 	function Ct(e, t) {
-		return t ??= r, !!t && (typeof e == "number" || A.test(e)) && e > -1 && e % 1 == 0 && e < t;
+		return t ??= r, !!t && (typeof e == "number" || k.test(e)) && e > -1 && e % 1 == 0 && e < t;
 	}
 	function wt(e) {
 		var t = typeof e;
 		return t == "string" || t == "number" || t == "symbol" || t == "boolean" ? e !== "__proto__" : e === null;
 	}
 	function Tt(e) {
-		return !!fe && fe in e;
+		return !!me && me in e;
 	}
 	function Et(e) {
 		var t = e && e.constructor;
-		return e === (typeof t == "function" && t.prototype || ue);
+		return e === (typeof t == "function" && t.prototype || de);
 	}
 	function Dt(e) {
-		return pe.call(e);
+		return he.call(e);
 	}
 	function Ot(e) {
 		if (e != null) {
 			try {
-				return de.call(e);
+				return pe.call(e);
 			} catch {}
 			try {
 				return e + "";
@@ -6000,21 +6002,21 @@ Please double check that your authentication token is correct. Due to security r
 	function kt(e, t) {
 		return e === t || e !== e && t !== t;
 	}
-	var At = ct(function() {
+	var At = lt(function() {
 		return arguments;
-	}()) ? ct : function(e) {
-		return Q(e) && G.call(e, "callee") && !_e.call(e, "callee");
+	}()) ? lt : function(e) {
+		return Rt(e) && U.call(e, "callee") && !ye.call(e, "callee");
 	}, jt = Array.isArray;
 	function Mt(e) {
 		return e != null && It(e.length) && !Ft(e);
 	}
-	var Nt = ye || Vt;
+	var Nt = Se || Vt;
 	function Pt(e, t) {
-		return lt(e, t);
+		return ut(e, t);
 	}
 	function Ft(e) {
 		if (!Lt(e)) return !1;
-		var t = st(e);
+		var t = ct(e);
 		return t == l || t == "[object GeneratorFunction]" || t == "[object AsyncFunction]" || t == "[object Proxy]";
 	}
 	function It(e) {
@@ -6024,12 +6026,12 @@ Please double check that your authentication token is correct. Due to security r
 		var t = typeof e;
 		return e != null && (t == "object" || t == "function");
 	}
-	function Q(e) {
+	function Rt(e) {
 		return typeof e == "object" && !!e;
 	}
-	var Rt = ie ? B(ie) : ft;
-	function zt(e) {
-		return Mt(e) ? it(e) : pt(e);
+	var zt = ie ? z(ie) : pt;
+	function Q(e) {
+		return Mt(e) ? at(e) : mt(e);
 	}
 	function Bt() {
 		return [];
@@ -6038,9 +6040,9 @@ Please double check that your authentication token is correct. Due to security r
 		return !1;
 	}
 	t.exports = Pt;
-})), Mt = /* @__PURE__ */ c(((e) => {
+})), Pt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DownloadedUpdateHelper = void 0, e.createTempUpdateFile = s;
-	var t = l("crypto"), n = l("fs"), r = jt(), i = z(), a = l("path");
+	var t = d("crypto"), n = d("fs"), r = Nt(), i = B(), a = d("path");
 	e.DownloadedUpdateHelper = class {
 		constructor(e) {
 			this.cacheDir = e, this._file = null, this._packageFile = null, this.versionInfo = null, this.fileInfo = null, this._downloadedFileInfo = null;
@@ -6119,18 +6121,18 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return o;
 	}
-})), Nt = /* @__PURE__ */ c(((e) => {
+})), Ft = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.getAppCacheDir = r;
-	var t = l("path"), n = l("os");
+	var t = d("path"), n = d("os");
 	function r() {
 		let e = (0, n.homedir)(), r;
 		return r = process.platform === "win32" ? process.env.LOCALAPPDATA || t.join(e, "AppData", "Local") : process.platform === "darwin" ? t.join(e, "Library", "Caches") : process.env.XDG_CACHE_HOME || t.join(e, ".cache"), r;
 	}
-})), Pt = /* @__PURE__ */ c(((e) => {
+})), It = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.ElectronAppAdapter = void 0;
-	var t = l("path"), n = Nt();
+	var t = d("path"), n = Ft();
 	e.ElectronAppAdapter = class {
-		constructor(e = l("electron").app) {
+		constructor(e = d("electron").app) {
 			this.app = e;
 		}
 		whenReady() {
@@ -6164,12 +6166,12 @@ Please double check that your authentication token is correct. Due to security r
 			this.app.once("quit", (t, n) => e(n));
 		}
 	};
-})), Ft = /* @__PURE__ */ c(((e) => {
+})), Lt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.ElectronHttpExecutor = e.NET_SESSION_NAME = void 0, e.getNetSession = n;
-	var t = q();
+	var t = G();
 	e.NET_SESSION_NAME = "electron-updater";
 	function n() {
-		return l("electron").session.fromPartition(e.NET_SESSION_NAME, { cache: !1 });
+		return d("electron").session.fromPartition(e.NET_SESSION_NAME, { cache: !1 });
 	}
 	e.ElectronHttpExecutor = class extends t.HttpExecutor {
 		constructor(e) {
@@ -6194,7 +6196,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		createRequest(e, t) {
 			e.headers && e.headers.Host && (e.host = e.headers.Host, delete e.headers.Host), this.cachedSession ??= n();
-			let r = l("electron").net.request({
+			let r = d("electron").net.request({
 				...e,
 				session: this.cachedSession
 			});
@@ -6206,9 +6208,9 @@ Please double check that your authentication token is correct. Due to security r
 			});
 		}
 	};
-})), It = /* @__PURE__ */ c(((e) => {
+})), Rt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.newBaseUrl = n, e.newUrlFromBase = r, e.getChannelFilename = i;
-	var t = l("url");
+	var t = d("url");
 	function n(e) {
 		let n = new t.URL(e);
 		return n.pathname.endsWith("/") || (n.pathname += "/"), n;
@@ -6220,7 +6222,7 @@ Please double check that your authentication token is correct. Due to security r
 	function i(e) {
 		return `${e}.yml`;
 	}
-})), Lt = /* @__PURE__ */ c(((e, t) => {
+})), zt = /* @__PURE__ */ u(((e, t) => {
 	var n = /[\\^$.*+?()[\]{}|]/g, r = RegExp(n.source), i = typeof global == "object" && global && global.Object === Object && global, a = typeof self == "object" && self && self.Object === Object && self, o = i || a || Function("return this")(), s = Object.prototype.toString, c = o.Symbol, l = c ? c.prototype : void 0, u = l ? l.toString : void 0;
 	function d(e) {
 		if (typeof e == "string") return e;
@@ -6241,9 +6243,9 @@ Please double check that your authentication token is correct. Due to security r
 		return e = m(e), e && r.test(e) ? e.replace(n, "\\$&") : e;
 	}
 	t.exports = h;
-})), Q = /* @__PURE__ */ c(((e) => {
-	Object.defineProperty(e, "__esModule", { value: !0 }), e.Provider = void 0, e.findFile = o, e.parseUpdateInfo = s, e.getFileList = c, e.resolveFiles = u;
-	var t = q(), n = ze(), r = l("url"), i = It(), a = Lt();
+})), Q = /* @__PURE__ */ u(((e) => {
+	Object.defineProperty(e, "__esModule", { value: !0 }), e.Provider = void 0, e.findFile = o, e.parseUpdateInfo = s, e.getFileList = c, e.resolveFiles = l;
+	var t = G(), n = Ue(), r = d("url"), i = Rt(), a = zt();
 	e.Provider = class {
 		constructor(e) {
 			this.runtimeOptions = e, this.requestHeaders = null, this.executor = e.executor;
@@ -6310,7 +6312,7 @@ Please double check that your authentication token is correct. Due to security r
 		}];
 		throw (0, t.newError)(`No files provided: ${(0, t.safeStringifyJson)(e)}`, "ERR_UPDATER_NO_FILES_PROVIDED");
 	}
-	function u(e, n, r = (e) => e) {
+	function l(e, n, r = (e) => e) {
 		let a = c(e).map((e) => {
 			if (e.sha2 == null && e.sha512 == null) throw (0, t.newError)(`Update info doesn't contain nor sha256 neither sha512 checksum: ${(0, t.safeStringifyJson)(e)}`, "ERR_UPDATER_NO_CHECKSUM");
 			return {
@@ -6323,9 +6325,9 @@ Please double check that your authentication token is correct. Due to security r
 			path: (0, i.newUrlFromBase)(r(s.path), n).href
 		}), a;
 	}
-})), Rt = /* @__PURE__ */ c(((e) => {
+})), Bt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.GenericProvider = void 0;
-	var t = q(), n = It(), r = Q();
+	var t = G(), n = Rt(), r = Q();
 	e.GenericProvider = class extends r.Provider {
 		constructor(e, t, r) {
 			super(r), this.configuration = e, this.updater = t, this.baseUrl = (0, n.newBaseUrl)(this.configuration.url);
@@ -6357,9 +6359,9 @@ Please double check that your authentication token is correct. Due to security r
 			return (0, r.resolveFiles)(e, this.baseUrl);
 		}
 	};
-})), zt = /* @__PURE__ */ c(((e) => {
+})), Vt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.BitbucketProvider = void 0;
-	var t = q(), n = It(), r = Q();
+	var t = G(), n = Rt(), r = Q();
 	e.BitbucketProvider = class extends r.Provider {
 		constructor(e, t, r) {
 			super({
@@ -6389,9 +6391,9 @@ Please double check that your authentication token is correct. Due to security r
 			return `Bitbucket (owner: ${e}, slug: ${t}, channel: ${this.channel})`;
 		}
 	};
-})), Bt = /* @__PURE__ */ c(((e) => {
-	Object.defineProperty(e, "__esModule", { value: !0 }), e.GitHubProvider = e.BaseGitHubProvider = void 0, e.computeReleaseNotes = u;
-	var t = q(), n = At(), r = l("url"), i = It(), a = Q(), o = /\/tag\/(v?[^/]+)$/, s = class extends a.Provider {
+})), Ht = /* @__PURE__ */ u(((e) => {
+	Object.defineProperty(e, "__esModule", { value: !0 }), e.GitHubProvider = e.BaseGitHubProvider = void 0, e.computeReleaseNotes = l;
+	var t = G(), n = Mt(), r = d("url"), i = Rt(), a = Q(), o = /\/tag\/(v?[^/]+)$/, s = class extends a.Provider {
 		constructor(e, n, r) {
 			super({
 				...r,
@@ -6414,31 +6416,31 @@ Please double check that your authentication token is correct. Due to security r
 			return e == null ? this.getDefaultChannelName() : this.getCustomChannelName(e);
 		}
 		async getLatestVersion() {
-			let e = new t.CancellationToken(), r = await this.httpRequest((0, i.newUrlFromBase)(`${this.basePath}.atom`, this.baseUrl), { accept: "application/xml, application/atom+xml, text/xml, */*" }, e), s = (0, t.parseXml)(r), c = s.element("entry", !1, "No published versions on GitHub"), l = null;
+			let e = new t.CancellationToken(), r = await this.httpRequest((0, i.newUrlFromBase)(`${this.basePath}.atom`, this.baseUrl), { accept: "application/xml, application/atom+xml, text/xml, */*" }, e), s = (0, t.parseXml)(r), c = s.element("entry", !1, "No published versions on GitHub"), u = null;
 			try {
 				if (this.updater.allowPrerelease) {
 					let e = this.updater?.channel || n.prerelease(this.updater.currentVersion)?.[0] || null;
-					if (e === null) l = o.exec(c.element("link").attribute("href"))[1];
+					if (e === null) u = o.exec(c.element("link").attribute("href"))[1];
 					else for (let t of s.getElements("entry")) {
 						let r = o.exec(t.element("link").attribute("href"));
 						if (r === null) continue;
 						let i = r[1];
 						if (!n.valid(i)) continue;
-						let a = n.prerelease(i)?.[0] || null, s = !e || ["alpha", "beta"].includes(e), u = a !== null && !["alpha", "beta"].includes(String(a));
-						if (s && !u && (e !== "beta" || a !== "alpha")) {
-							l = i, c = t;
+						let a = n.prerelease(i)?.[0] || null, s = !e || ["alpha", "beta"].includes(e), l = a !== null && !["alpha", "beta"].includes(String(a));
+						if (s && !l && (e !== "beta" || a !== "alpha")) {
+							u = i, c = t;
 							break;
 						}
 						if (a && a === e) {
-							l = i, c = t;
+							u = i, c = t;
 							break;
 						}
 					}
 				} else {
-					l = await this.getLatestTagName(e);
+					u = await this.getLatestTagName(e);
 					for (let e of s.getElements("entry")) {
 						let t = o.exec(e.element("link").attribute("href"));
-						if (t != null && t[1] === l) {
+						if (t != null && t[1] === u) {
 							c = e;
 							break;
 						}
@@ -6447,9 +6449,9 @@ Please double check that your authentication token is correct. Due to security r
 			} catch (e) {
 				throw (0, t.newError)(`Cannot parse releases feed: ${e.stack || e.message},\nXML:\n${r}`, "ERR_UPDATER_INVALID_RELEASE_FEED");
 			}
-			if (l == null) throw (0, t.newError)("No published versions on GitHub", "ERR_UPDATER_NO_PUBLISHED_VERSIONS");
+			if (u == null) throw (0, t.newError)("No published versions on GitHub", "ERR_UPDATER_NO_PUBLISHED_VERSIONS");
 			let d, f = "", p = "", m = async (n) => {
-				f = (0, i.getChannelFilename)(n), p = (0, i.newUrlFromBase)(this.getBaseDownloadPath(String(l), f), this.baseUrl);
+				f = (0, i.getChannelFilename)(n), p = (0, i.newUrlFromBase)(this.getBaseDownloadPath(String(u), f), this.baseUrl);
 				let r = this.createRequestOptions(p);
 				try {
 					return await this.executor.request(r, e);
@@ -6459,14 +6461,14 @@ Please double check that your authentication token is correct. Due to security r
 			};
 			try {
 				let e = this.channel;
-				this.updater.allowPrerelease && n.prerelease(l)?.[0] && (e = this.getCustomChannelName(String(n.prerelease(l)?.[0]))), d = await m(e);
+				this.updater.allowPrerelease && n.prerelease(u)?.[0] && (e = this.getCustomChannelName(String(n.prerelease(u)?.[0]))), d = await m(e);
 			} catch (e) {
 				if (this.updater.allowPrerelease) d = await m(this.getDefaultChannelName());
 				else throw e;
 			}
 			let h = (0, a.parseUpdateInfo)(d, f, p);
-			return h.releaseName ??= c.elementValueOrEmpty("title"), h.releaseNotes ??= u(this.updater.currentVersion, this.updater.fullChangelog, s, c), {
-				tag: l,
+			return h.releaseName ??= c.elementValueOrEmpty("title"), h.releaseNotes ??= l(this.updater.currentVersion, this.updater.fullChangelog, s, c), {
+				tag: u,
 				...h
 			};
 		}
@@ -6493,7 +6495,7 @@ Please double check that your authentication token is correct. Due to security r
 		let t = e.elementValueOrEmpty("content");
 		return t === "No content." ? "" : t;
 	}
-	function u(e, t, r, i) {
+	function l(e, t, r, i) {
 		if (!t) return c(i);
 		let a = /\/tag\/v?([^/]+)$/, o;
 		try {
@@ -6519,9 +6521,9 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return s.sort((e, t) => n.rcompare(e.version, t.version));
 	}
-})), Vt = /* @__PURE__ */ c(((e) => {
+})), Ut = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.GitLabProvider = void 0;
-	var t = q(), n = l("url"), r = Lt(), i = It(), a = Q();
+	var t = G(), n = d("url"), r = zt(), i = Rt(), a = Q();
 	e.GitLabProvider = class extends a.Provider {
 		normalizeFilename(e) {
 			return e.replace(/ |_/g, "-");
@@ -6662,9 +6664,9 @@ Please double check that your authentication token is correct. Due to security r
 			return `GitLab (projectId: ${this.options.projectId}, channel: ${this.channel})`;
 		}
 	};
-})), Ht = /* @__PURE__ */ c(((e) => {
+})), Wt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.KeygenProvider = void 0;
-	var t = q(), n = It(), r = Q();
+	var t = G(), n = Rt(), r = Q();
 	e.KeygenProvider = class extends r.Provider {
 		constructor(e, t, r) {
 			super({
@@ -6697,9 +6699,9 @@ Please double check that your authentication token is correct. Due to security r
 			return `Keygen (account: ${e}, product: ${t}, platform: ${n}, channel: ${this.channel})`;
 		}
 	};
-})), Ut = /* @__PURE__ */ c(((e) => {
+})), Gt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.PrivateGitHubProvider = void 0;
-	var t = q(), n = ze(), r = l("path"), i = l("url"), a = It(), o = Bt(), s = Q();
+	var t = G(), n = Ue(), r = d("path"), i = d("url"), a = Rt(), o = Ht(), s = Q();
 	e.PrivateGitHubProvider = class extends o.BaseGitHubProvider {
 		constructor(e, t, n, r) {
 			super(e, "api.github.com", r), this.updater = t, this.token = n;
@@ -6757,9 +6759,9 @@ Please double check that your authentication token is correct. Due to security r
 			});
 		}
 	};
-})), Wt = /* @__PURE__ */ c(((e) => {
+})), Kt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.isUrlProbablySupportMultiRangeRequests = c, e.createClient = l;
-	var t = q(), n = zt(), r = Rt(), i = Bt(), a = Vt(), o = Ht(), s = Ut();
+	var t = G(), n = Vt(), r = Bt(), i = Ht(), a = Ut(), o = Wt(), s = Gt();
 	function c(e) {
 		return !e.includes("s3.amazonaws.com");
 	}
@@ -6798,7 +6800,7 @@ Please double check that your authentication token is correct. Due to security r
 			default: throw (0, t.newError)(`Unsupported provider: ${d}`, "ERR_UPDATER_UNSUPPORTED_PROVIDER");
 		}
 	}
-})), Gt = /* @__PURE__ */ c(((e) => {
+})), qt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.OperationKind = void 0, e.computeOperations = n;
 	var t;
 	(function(e) {
@@ -6859,9 +6861,9 @@ Please double check that your authentication token is correct. Due to security r
 		for (let n of e) t.set(n.name, n);
 		return t;
 	}
-})), Kt = /* @__PURE__ */ c(((e) => {
+})), Jt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DataSplitter = void 0, e.copyData = s;
-	var t = q(), n = l("fs"), r = l("stream"), i = Gt(), a = Buffer.from("\r\n\r\n"), o;
+	var t = G(), n = d("fs"), r = d("stream"), i = qt(), a = Buffer.from("\r\n\r\n"), o;
 	(function(e) {
 		e[e.INIT = 0] = "INIT", e[e.HEADER = 1] = "HEADER", e[e.BODY = 2] = "BODY";
 	})(o ||= {});
@@ -6989,9 +6991,9 @@ Please double check that your authentication token is correct. Due to security r
 			});
 		}
 	};
-})), qt = /* @__PURE__ */ c(((e) => {
+})), Yt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.executeTasksUsingMultipleRangeRequests = i, e.checkIsRangesSupported = o;
-	var t = q(), n = Kt(), r = Gt();
+	var t = G(), n = Jt(), r = qt();
 	function i(e, t, n, r, i) {
 		let o = (s) => {
 			if (s >= t.length) {
@@ -7060,9 +7062,9 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		return !0;
 	}
-})), Jt = /* @__PURE__ */ c(((e) => {
+})), Xt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.ProgressDifferentialDownloadCallbackTransform = void 0;
-	var t = l("stream"), n;
+	var t = d("stream"), n;
 	(function(e) {
 		e[e.COPY = 0] = "COPY", e[e.DOWNLOAD = 1] = "DOWNLOAD";
 	})(n ||= {}), e.ProgressDifferentialDownloadCallbackTransform = class extends t.Transform {
@@ -7117,9 +7119,9 @@ Please double check that your authentication token is correct. Due to security r
 			}), this.delta = 0, this.transferred = 0, e(null);
 		}
 	};
-})), Yt = /* @__PURE__ */ c(((e) => {
+})), Zt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DifferentialDownloader = void 0;
-	var t = q(), n = z(), r = l("fs"), i = Kt(), a = l("url"), o = Gt(), s = qt(), c = Jt();
+	var t = G(), n = B(), r = d("fs"), i = Jt(), a = d("url"), o = qt(), s = Yt(), c = Xt();
 	e.DifferentialDownloader = class {
 		constructor(e, t, n) {
 			this.blockAwareFileInfo = e, this.httpExecutor = t, this.options = n, this.fileMetadataBuffer = null, this.logger = n.logger;
@@ -7142,7 +7144,7 @@ Please double check that your authentication token is correct. Due to security r
 			}
 			let s = this.blockAwareFileInfo.size;
 			if (i + a + (this.fileMetadataBuffer == null ? 0 : this.fileMetadataBuffer.length) !== s) throw Error(`Internal error, size mismatch: downloadSize: ${i}, copySize: ${a}, newSize: ${s}`);
-			return n.info(`Full: ${u(s)}, To download: ${u(i)} (${Math.round(i / (s / 100))}%)`), this.downloadFile(r);
+			return n.info(`Full: ${l(s)}, To download: ${l(i)} (${Math.round(i / (s / 100))}%)`), this.downloadFile(r);
 		}
 		downloadFile(e) {
 			let t = [], r = () => Promise.all(t.map((e) => (0, n.close)(e.descriptor).catch((t) => {
@@ -7162,9 +7164,9 @@ Please double check that your authentication token is correct. Due to security r
 			}));
 		}
 		async doDownloadFile(e, l) {
-			let u = await (0, n.open)(this.options.oldFile, "r");
+			let d = await (0, n.open)(this.options.oldFile, "r");
 			l.push({
-				descriptor: u,
+				descriptor: d,
 				path: this.options.oldFile
 			});
 			let f = await (0, n.open)(this.options.newFile, "w");
@@ -7201,7 +7203,7 @@ Please double check that your authentication token is correct. Due to security r
 				for (let e of f) e.on("error", r), g = g == null ? e : g.pipe(e);
 				let _ = f[0], v;
 				if (this.options.isUseMultipleRangeRequest) {
-					v = (0, s.executeTasksUsingMultipleRangeRequests)(this, e, _, u, r), v(0);
+					v = (0, s.executeTasksUsingMultipleRangeRequests)(this, e, _, d, r), v(0);
 					return;
 				}
 				let y = 0, b = null;
@@ -7215,7 +7217,7 @@ Please double check that your authentication token is correct. Due to security r
 					}
 					let l = e[n++];
 					if (l.kind === o.OperationKind.COPY) {
-						m && m.beginFileCopy(), (0, i.copyData)(l, _, u, r, () => v(n));
+						m && m.beginFileCopy(), (0, i.copyData)(l, _, d, r, () => v(n));
 						return;
 					}
 					let f = `bytes=${l.start}-${l.end - 1}`;
@@ -7228,7 +7230,7 @@ Please double check that your authentication token is correct. Due to security r
 						});
 					});
 					p.on("redirect", (e, n, r) => {
-						this.logger.info(`Redirect to ${d(r)}`), b = r, (0, t.configureRequestUrl)(new a.URL(b), x), p.followRedirect();
+						this.logger.info(`Redirect to ${u(r)}`), b = r, (0, t.configureRequestUrl)(new a.URL(b), x), p.followRedirect();
 					}), this.httpExecutor.addErrorAndTimeoutHandlers(p, r), p.end();
 				}, v(0);
 			});
@@ -7253,24 +7255,24 @@ Please double check that your authentication token is correct. Due to security r
 			});
 		}
 	};
-	function u(e, t = " KB") {
+	function l(e, t = " KB") {
 		return new Intl.NumberFormat("en").format((e / 1024).toFixed(2)) + t;
 	}
-	function d(e) {
+	function u(e) {
 		let t = e.indexOf("?");
 		return t < 0 ? e : e.substring(0, t);
 	}
-})), Xt = /* @__PURE__ */ c(((e) => {
+})), Qt = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.GenericDifferentialDownloader = void 0;
-	var t = Yt();
+	var t = Zt();
 	e.GenericDifferentialDownloader = class extends t.DifferentialDownloader {
 		download(e, t) {
 			return this.doDownload(e, t);
 		}
 	};
-})), Zt = /* @__PURE__ */ c(((e) => {
+})), $t = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.UpdaterSignal = e.UPDATE_DOWNLOADED = e.DOWNLOAD_PROGRESS = e.CancellationToken = void 0, e.addHandler = n;
-	var t = q();
+	var t = G();
 	Object.defineProperty(e, "CancellationToken", {
 		enumerable: !0,
 		get: function() {
@@ -7296,9 +7298,9 @@ Please double check that your authentication token is correct. Due to security r
 	function n(e, t, n) {
 		e.on(t, n);
 	}
-})), Qt = /* @__PURE__ */ c(((e) => {
+})), en = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NoOpLogger = e.AppUpdater = void 0;
-	var t = q(), n = l("crypto"), r = l("os"), i = l("events"), a = z(), o = ze(), s = Be(), c = l("path"), u = At(), d = Mt(), f = Pt(), p = Ft(), m = Rt(), h = Wt(), g = l("zlib"), _ = Xt(), v = Zt();
+	var t = G(), n = d("crypto"), r = d("os"), i = d("events"), a = B(), o = Ue(), s = We(), c = d("path"), l = Mt(), u = Pt(), f = It(), p = Lt(), m = Bt(), h = Kt(), g = d("zlib"), _ = Qt(), v = $t();
 	e.AppUpdater = class e extends i.EventEmitter {
 		get channel() {
 			return this._channel;
@@ -7341,7 +7343,7 @@ Please double check that your authentication token is correct. Due to security r
 			super(), this.autoDownload = !0, this.autoInstallOnAppQuit = !0, this.autoRunAppAfterInstall = !0, this.allowPrerelease = !1, this.fullChangelog = !1, this.allowDowngrade = !1, this.disableWebInstaller = !1, this.disableDifferentialDownload = !1, this.forceDevUpdateConfig = !1, this.previousBlockmapBaseUrlOverride = null, this._channel = null, this.downloadedUpdateHelper = null, this.requestHeaders = null, this._logger = console, this.signals = new v.UpdaterSignal(this), this._appUpdateConfigPath = null, this._isUpdateSupported = (e) => this.checkIfUpdateSupported(e), this._isUserWithinRollout = (e) => this.isStagingMatch(e), this.clientPromise = null, this.stagingUserIdPromise = new s.Lazy(() => this.getOrCreateStagingUserId()), this.configOnDisk = new s.Lazy(() => this.loadUpdateConfig()), this.checkForUpdatesPromise = null, this.downloadPromise = null, this.updateInfoAndProvider = null, this._testOnlyOptions = null, this.on("error", (e) => {
 				this._logger.error(`Error: ${e.stack || e.message}`);
 			}), n == null ? (this.app = new f.ElectronAppAdapter(), this.httpExecutor = new p.ElectronHttpExecutor((e, t) => this.emit("login", e, t))) : (this.app = n, this.httpExecutor = null);
-			let r = this.app.version, i = (0, u.parse)(r);
+			let r = this.app.version, i = (0, l.parse)(r);
 			if (i == null) throw (0, t.newError)(`App version is not a valid semver version: "${r}"`, "ERR_UPDATER_INVALID_VERSION");
 			this.currentVersion = i, this.allowPrerelease = y(i), e != null && (this.setFeedURL(e), typeof e != "string" && e.requestHeaders && (this.requestHeaders = e.requestHeaders));
 		}
@@ -7373,7 +7375,7 @@ Please double check that your authentication token is correct. Due to security r
 		checkForUpdatesAndNotify(t) {
 			return this.checkForUpdates().then((n) => n?.downloadPromise ? (n.downloadPromise.then(() => {
 				let r = e.formatDownloadNotification(n.updateInfo.version, this.app.name, t);
-				new (l("electron")).Notification(r).show();
+				new (d("electron")).Notification(r).show();
 			}), n) : (this._logger.debug != null && this._logger.debug("checkForUpdatesAndNotify called, downloadPromise is null"), n));
 		}
 		static formatDownloadNotification(e, t, n) {
@@ -7397,17 +7399,17 @@ Please double check that your authentication token is correct. Due to security r
 			return this.requestHeaders != null && Object.assign(e, this.requestHeaders), e;
 		}
 		async isUpdateAvailable(e) {
-			let n = (0, u.parse)(e.version);
+			let n = (0, l.parse)(e.version);
 			if (n == null) throw (0, t.newError)(`This file could not be downloaded, or the latest version (from update server) does not have a valid semver version: "${e.version}"`, "ERR_UPDATER_INVALID_VERSION");
 			let r = this.currentVersion;
-			if ((0, u.eq)(n, r) || !await Promise.resolve(this.isUpdateSupported(e)) || !await Promise.resolve(this.isUserWithinRollout(e))) return !1;
-			let i = (0, u.gt)(n, r), a = (0, u.lt)(n, r);
+			if ((0, l.eq)(n, r) || !await Promise.resolve(this.isUpdateSupported(e)) || !await Promise.resolve(this.isUserWithinRollout(e))) return !1;
+			let i = (0, l.gt)(n, r), a = (0, l.lt)(n, r);
 			return i ? !0 : this.allowDowngrade && a;
 		}
 		checkIfUpdateSupported(e) {
 			let t = e?.minimumSystemVersion, n = (0, r.release)();
 			if (t) try {
-				if ((0, u.lt)(n, t)) return this._logger.info(`Current OS version ${n} is less than the minimum OS version required ${t} for version ${n}`), !1;
+				if ((0, l.lt)(n, t)) return this._logger.info(`Current OS version ${n} is less than the minimum OS version required ${t} for version ${n}`), !1;
 			} catch (e) {
 				this._logger.warn(`Failed to compare current OS version(${n}) with minimum OS version(${t}): ${(e.message || e).toString()}`);
 			}
@@ -7530,7 +7532,7 @@ Please double check that your authentication token is correct. Due to security r
 				let t = (await this.configOnDisk.value).updaterCacheDirName, n = this._logger;
 				t ?? n.error("updaterCacheDirName is not specified in app-update.yml Was app build using at least electron-builder 20.34.0?");
 				let r = c.join(this.app.baseCachePath, t || this.app.name);
-				n.debug != null && n.debug(`updater cache dir: ${r}`), e = new d.DownloadedUpdateHelper(r), this.downloadedUpdateHelper = e;
+				n.debug != null && n.debug(`updater cache dir: ${r}`), e = new u.DownloadedUpdateHelper(r), this.downloadedUpdateHelper = e;
 			}
 			return e;
 		}
@@ -7547,18 +7549,18 @@ Please double check that your authentication token is correct. Due to security r
 				let t = decodeURIComponent(e.fileInfo.url.pathname);
 				return t.toLowerCase().endsWith(`.${e.fileExtension.toLowerCase()}`) ? c.basename(t) : c.basename(e.fileInfo.info.url);
 			}
-			let u = await this.getOrCreateDownloadHelper(), f = u.cacheDirForPendingUpdate;
+			let d = await this.getOrCreateDownloadHelper(), f = d.cacheDirForPendingUpdate;
 			await (0, a.mkdir)(f, { recursive: !0 });
 			let p = l(), m = c.join(f, p), h = s == null ? null : c.join(f, `package-${o}${c.extname(s.path) || ".7z"}`), g = async (t) => {
-				await u.setDownloadedFile(m, h, i, n, p, t), await e.done({
+				await d.setDownloadedFile(m, h, i, n, p, t), await e.done({
 					...i,
 					downloadedFile: m
 				});
 				let r = c.join(f, "current.blockmap");
-				return await (0, a.pathExists)(r) && await (0, a.copyFile)(r, c.join(u.cacheDir, "current.blockmap")), h == null ? [m] : [m, h];
-			}, _ = this._logger, y = await u.validateDownloadedPath(m, i, n, _);
+				return await (0, a.pathExists)(r) && await (0, a.copyFile)(r, c.join(d.cacheDir, "current.blockmap")), h == null ? [m] : [m, h];
+			}, _ = this._logger, y = await d.validateDownloadedPath(m, i, n, _);
 			if (y != null) return m = y, await g(!1);
-			let b = async () => (await u.clear().catch(() => {}), await (0, a.unlink)(m).catch(() => {})), x = await (0, d.createTempUpdateFile)(`temp-${p}`, f, _);
+			let b = async () => (await d.clear().catch(() => {}), await (0, a.unlink)(m).catch(() => {})), x = await (0, u.createTempUpdateFile)(`temp-${p}`, f, _);
 			try {
 				await e.task(x, r, h, b), await (0, t.retry)(() => (0, a.rename)(x, m), {
 					retries: 60,
@@ -7618,7 +7620,7 @@ Please double check that your authentication token is correct. Due to security r
 		}
 	};
 	function y(e) {
-		let t = (0, u.prerelease)(e);
+		let t = (0, l.prerelease)(e);
 		return t != null && t.length > 0;
 	}
 	var b = class {
@@ -7627,16 +7629,16 @@ Please double check that your authentication token is correct. Due to security r
 		error(e) {}
 	};
 	e.NoOpLogger = b;
-})), $t = /* @__PURE__ */ c(((e) => {
+})), tn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.BaseUpdater = void 0;
-	var t = l("child_process"), n = l("path"), r = Qt();
+	var t = d("child_process"), n = d("path"), r = en();
 	e.BaseUpdater = class extends r.AppUpdater {
 		constructor(e, t) {
 			super(e, t), this.quitAndInstallCalled = !1, this.quitHandlerAdded = !1;
 		}
 		quitAndInstall(e = !1, t = !1) {
 			this._logger.info("Install on explicit quitAndInstall"), this.install(e, e ? t : this.autoRunAppAfterInstall) ? setImmediate(() => {
-				l("electron").autoUpdater.emit("before-quit-for-update"), this.app.quit();
+				d("electron").autoUpdater.emit("before-quit-for-update"), this.app.quit();
 			}) : this.quitAndInstallCalled = !1;
 		}
 		executeDownload(e) {
@@ -7717,9 +7719,9 @@ Please double check that your authentication token is correct. Due to security r
 			});
 		}
 	};
-})), en = /* @__PURE__ */ c(((e) => {
+})), nn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.FileWithEmbeddedBlockMapDifferentialDownloader = void 0;
-	var t = z(), n = Yt(), r = l("zlib");
+	var t = B(), n = Zt(), r = d("zlib");
 	e.FileWithEmbeddedBlockMapDifferentialDownloader = class extends n.DifferentialDownloader {
 		async download() {
 			let e = this.blockAwareFileInfo, t = e.size, n = t - (e.blockMapSize + 4);
@@ -7742,9 +7744,9 @@ Please double check that your authentication token is correct. Due to security r
 			throw await (0, t.close)(n), e;
 		}
 	}
-})), tn = /* @__PURE__ */ c(((e) => {
+})), rn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.AppImageUpdater = void 0;
-	var t = q(), n = l("child_process"), r = z(), i = l("fs"), a = l("path"), o = $t(), s = en(), c = Q(), u = Zt();
+	var t = G(), n = d("child_process"), r = B(), i = d("fs"), a = d("path"), o = tn(), s = nn(), c = Q(), l = $t();
 	e.AppImageUpdater = class extends o.BaseUpdater {
 		constructor(e, t) {
 			super(e, t);
@@ -7780,7 +7782,7 @@ Please double check that your authentication token is correct. Due to security r
 					requestHeaders: i.requestHeaders,
 					cancellationToken: i.cancellationToken
 				};
-				return this.listenerCount(u.DOWNLOAD_PROGRESS) > 0 && (a.onProgress = (e) => this.emit(u.DOWNLOAD_PROGRESS, e)), await new s.FileWithEmbeddedBlockMapDifferentialDownloader(e.info, this.httpExecutor, a).download(), !1;
+				return this.listenerCount(l.DOWNLOAD_PROGRESS) > 0 && (a.onProgress = (e) => this.emit(l.DOWNLOAD_PROGRESS, e)), await new s.FileWithEmbeddedBlockMapDifferentialDownloader(e.info, this.httpExecutor, a).download(), !1;
 			} catch (e) {
 				return this._logger.error(`Cannot download differentially, fallback to full download: ${e.stack || e}`), process.platform === "linux";
 			}
@@ -7804,9 +7806,9 @@ Please double check that your authentication token is correct. Due to security r
 			return e.isForceRunAfter ? this.spawnLog(o, [], l) : (l.APPIMAGE_EXIT_AFTER_INSTALL = "true", (0, n.execFileSync)(o, [], { env: l })), !0;
 		}
 	};
-})), nn = /* @__PURE__ */ c(((e) => {
+})), an = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.LinuxUpdater = void 0;
-	var t = $t(), n = /^[a-zA-Z0-9_-]+$/;
+	var t = tn(), n = /^[a-zA-Z0-9_-]+$/;
 	e.LinuxUpdater = class extends t.BaseUpdater {
 		constructor(e, t) {
 			super(e, t);
@@ -7858,9 +7860,9 @@ Please double check that your authentication token is correct. Due to security r
 			return this._logger.warn(`No package manager found in the list: ${i}${e.join(", ")}. Utilizing default: ${a}`), a;
 		}
 	};
-})), rn = /* @__PURE__ */ c(((e) => {
+})), on = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DebUpdater = void 0;
-	var t = Q(), n = Zt(), r = nn();
+	var t = Q(), n = $t(), r = an();
 	e.DebUpdater = class e extends r.LinuxUpdater {
 		constructor(e, t) {
 			super(e, t);
@@ -7919,9 +7921,9 @@ Please double check that your authentication token is correct. Due to security r
 			else throw Error(`Package manager ${e} not supported`);
 		}
 	};
-})), an = /* @__PURE__ */ c(((e) => {
+})), sn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.PacmanUpdater = void 0;
-	var t = Zt(), n = Q(), r = nn();
+	var t = $t(), n = Q(), r = an();
 	e.PacmanUpdater = class e extends r.LinuxUpdater {
 		constructor(e, t) {
 			super(e, t);
@@ -7978,9 +7980,9 @@ Please double check that your authentication token is correct. Due to security r
 			}
 		}
 	};
-})), on = /* @__PURE__ */ c(((e) => {
+})), cn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.RpmUpdater = void 0;
-	var t = Zt(), n = Q(), r = nn();
+	var t = $t(), n = Q(), r = an();
 	e.RpmUpdater = class e extends r.LinuxUpdater {
 		constructor(e, t) {
 			super(e, t);
@@ -8051,12 +8053,12 @@ Please double check that your authentication token is correct. Due to security r
 			throw Error(`Package manager ${e} not supported`);
 		}
 	};
-})), sn = /* @__PURE__ */ c(((e) => {
+})), ln = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.MacUpdater = void 0;
-	var t = q(), n = z(), r = l("fs"), i = l("path"), a = l("http"), o = Qt(), s = Q(), c = l("child_process"), u = l("crypto");
+	var t = G(), n = B(), r = d("fs"), i = d("path"), a = d("http"), o = en(), s = Q(), c = d("child_process"), l = d("crypto");
 	e.MacUpdater = class e extends o.AppUpdater {
 		constructor(e, t) {
-			super(e, t), this.nativeUpdater = l("electron").autoUpdater, this.squirrelDownloadedUpdate = !1, this.nativeUpdater.on("error", (e) => {
+			super(e, t), this.nativeUpdater = d("electron").autoUpdater, this.squirrelDownloadedUpdate = !1, this.nativeUpdater.on("error", (e) => {
 				this._logger.warn(e), this.emit("error", e);
 			}), this.nativeUpdater.on("update-downloaded", () => {
 				this.squirrelDownloadedUpdate = !0, this.debug("nativeUpdater.update-downloaded");
@@ -8117,15 +8119,15 @@ Please double check that your authentication token is correct. Due to security r
 			this.closeServerIfExists(), this.debug(`Creating proxy server for native Squirrel.Mac (${c})`), this.server = (0, a.createServer)(), this.debug(`Proxy server for native Squirrel.Mac is created (${c})`), this.server.on("close", () => {
 				s.info(`Proxy server for native Squirrel.Mac is closed (${c})`);
 			});
-			let l = (e) => {
+			let u = (e) => {
 				let t = e.address();
 				return typeof t == "string" ? t : `http://127.0.0.1:${t?.port}`;
 			};
 			return await new Promise((e, n) => {
-				let a = (0, u.randomBytes)(64).toString("base64").replace(/\//g, "_").replace(/\+/g, "-"), d = Buffer.from(`autoupdater:${a}`, "ascii"), f = `/${(0, u.randomBytes)(64).toString("hex")}.zip`;
+				let a = (0, l.randomBytes)(64).toString("base64").replace(/\//g, "_").replace(/\+/g, "-"), d = Buffer.from(`autoupdater:${a}`, "ascii"), f = `/${(0, l.randomBytes)(64).toString("hex")}.zip`;
 				this.server.on("request", (t, c) => {
-					let u = t.url;
-					if (s.info(`${u} requested`), u === "/") {
+					let l = t.url;
+					if (s.info(`${l} requested`), l === "/") {
 						if (!t.headers.authorization || t.headers.authorization.indexOf("Basic ") === -1) {
 							c.statusCode = 401, c.statusMessage = "Invalid Authentication Credentials", c.end(), s.warn("No authenthication info");
 							return;
@@ -8135,15 +8137,15 @@ Please double check that your authentication token is correct. Due to security r
 							c.statusCode = 401, c.statusMessage = "Invalid Authentication Credentials", c.end(), s.warn("Invalid authenthication credentials");
 							return;
 						}
-						let i = Buffer.from(`{ "url": "${l(this.server)}${f}" }`);
+						let i = Buffer.from(`{ "url": "${u(this.server)}${f}" }`);
 						c.writeHead(200, {
 							"Content-Type": "application/json",
 							"Content-Length": i.length
 						}), c.end(i);
 						return;
 					}
-					if (!u.startsWith(f)) {
-						s.warn(`${u} requested, but not supported`), c.writeHead(404), c.end();
+					if (!l.startsWith(f)) {
+						s.warn(`${l} requested, but not supported`), c.writeHead(404), c.end();
 						return;
 					}
 					s.info(`${f} requested by Squirrel.Mac, pipe ${i}`);
@@ -8164,8 +8166,8 @@ Please double check that your authentication token is correct. Due to security r
 						"Content-Length": o
 					}), p.pipe(c);
 				}), this.debug(`Proxy server for native Squirrel.Mac is starting to listen (${c})`), this.server.listen(0, "127.0.0.1", () => {
-					this.debug(`Proxy server for native Squirrel.Mac is listening (address=${l(this.server)}, ${c})`), this.nativeUpdater.setFeedURL({
-						url: l(this.server),
+					this.debug(`Proxy server for native Squirrel.Mac is listening (address=${u(this.server)}, ${c})`), this.nativeUpdater.setFeedURL({
+						url: u(this.server),
 						headers: {
 							"Cache-Control": "no-cache",
 							Authorization: `Basic ${d.toString("base64")}`
@@ -8181,9 +8183,9 @@ Please double check that your authentication token is correct. Due to security r
 			this.squirrelDownloadedUpdate ? this.handleUpdateDownloaded() : (this.nativeUpdater.on("update-downloaded", () => this.handleUpdateDownloaded()), this.autoInstallOnAppQuit || this.nativeUpdater.checkForUpdates());
 		}
 	};
-})), cn = /* @__PURE__ */ c(((e) => {
+})), un = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.verifySignature = o;
-	var t = q(), n = l("child_process"), r = l("os"), i = l("path");
+	var t = G(), n = d("child_process"), r = d("os"), i = d("path");
 	function a(e, t) {
 		return [
 			"set \"PSModulePath=\" & chcp 65001 >NUL & powershell.exe",
@@ -8246,7 +8248,7 @@ Please double check that your authentication token is correct. Due to security r
 		return n != null && (delete n.Archived, delete n.Extensions, delete n.Handle, delete n.HasPrivateKey, delete n.SubjectName), t;
 	}
 	function c(e, t, r, i) {
-		if (u()) {
+		if (l()) {
 			e.warn(`Cannot execute Get-AuthenticodeSignature: ${t || r}. Ignoring signature validation due to unsupported powershell version. Please upgrade to powershell 3 or higher.`);
 			return;
 		}
@@ -8258,13 +8260,13 @@ Please double check that your authentication token is correct. Due to security r
 		}
 		t != null && i(t), r && i(/* @__PURE__ */ Error(`Cannot execute Get-AuthenticodeSignature, stderr: ${r}. Failing signature validation due to unknown stderr.`));
 	}
-	function u() {
+	function l() {
 		let e = r.release();
 		return e.startsWith("6.") && !e.startsWith("6.3");
 	}
-})), ln = /* @__PURE__ */ c(((e) => {
+})), dn = /* @__PURE__ */ u(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NsisUpdater = void 0;
-	var t = q(), n = l("path"), r = $t(), i = en(), a = Zt(), o = Q(), s = z(), c = cn(), u = l("url");
+	var t = G(), n = d("path"), r = tn(), i = nn(), a = $t(), o = Q(), s = B(), c = un(), l = d("url");
 	e.NsisUpdater = class extends r.BaseUpdater {
 		constructor(e, t) {
 			super(e, t), this._verifyUpdateCodeSignature = (e, t) => (0, c.verifySignature)(e, t, this._logger);
@@ -8282,16 +8284,16 @@ Please double check that your authentication token is correct. Due to security r
 				downloadUpdateOptions: e,
 				fileInfo: r,
 				task: async (i, a, o, c) => {
-					let l = r.packageInfo, d = l != null && o != null;
+					let u = r.packageInfo, d = u != null && o != null;
 					if (d && e.disableWebInstaller) throw (0, t.newError)(`Unable to download new version ${e.updateInfoAndProvider.info.version}. Web Installers are disabled`, "ERR_UPDATER_WEB_INSTALLER_DISABLED");
 					!d && !e.disableWebInstaller && this._logger.warn("disableWebInstaller is set to false, you should set it to true if you do not plan on using a web installer. This will default to true in a future version."), (d || e.disableDifferentialDownload || await this.differentialDownloadInstaller(r, e, i, n, t.CURRENT_APP_INSTALLER_FILE_NAME)) && await this.httpExecutor.download(r.url, i, a);
 					let f = await this.verifySignature(i);
 					if (f != null) throw await c(), (0, t.newError)(`New version ${e.updateInfoAndProvider.info.version} is not signed by the application owner: ${f}`, "ERR_UPDATER_INVALID_SIGNATURE");
-					if (d && await this.differentialDownloadWebPackage(e, l, o, n)) try {
-						await this.httpExecutor.download(new u.URL(l.path), o, {
+					if (d && await this.differentialDownloadWebPackage(e, u, o, n)) try {
+						await this.httpExecutor.download(new l.URL(u.path), o, {
 							headers: e.requestHeaders,
 							cancellationToken: e.cancellationToken,
-							sha512: l.sha512
+							sha512: u.sha512
 						});
 					} catch (e) {
 						try {
@@ -8324,14 +8326,14 @@ Please double check that your authentication token is correct. Due to security r
 			};
 			return e.isAdminRightsRequired ? (this._logger.info("isAdminRightsRequired is set to true, run installer using elevate.exe"), a(), !0) : (this.spawnLog(t, r).catch((e) => {
 				let n = e.code;
-				this._logger.info(`Cannot run installer: error code: ${n}, error message: "${e.message}", will be executed again using elevate if EACCES, and will try to use electron.shell.openItem if ENOENT`), n === "UNKNOWN" || n === "EACCES" ? a() : n === "ENOENT" ? l("electron").shell.openPath(t).catch((e) => this.dispatchError(e)) : this.dispatchError(e);
+				this._logger.info(`Cannot run installer: error code: ${n}, error message: "${e.message}", will be executed again using elevate if EACCES, and will try to use electron.shell.openItem if ENOENT`), n === "UNKNOWN" || n === "EACCES" ? a() : n === "ENOENT" ? d("electron").shell.openPath(t).catch((e) => this.dispatchError(e)) : this.dispatchError(e);
 			}), !0);
 		}
 		async differentialDownloadWebPackage(e, r, o, s) {
 			if (r.blockMapSize == null) return !0;
 			try {
 				let c = {
-					newUrl: new u.URL(r.path),
+					newUrl: new l.URL(r.path),
 					oldFile: n.join(this.downloadedUpdateHelper.cacheDir, t.CURRENT_APP_PACKAGE_FILE_NAME),
 					logger: this._logger,
 					newFile: o,
@@ -8346,7 +8348,7 @@ Please double check that your authentication token is correct. Due to security r
 			return !1;
 		}
 	};
-})), un = (/* @__PURE__ */ c(((e) => {
+})), fn = (/* @__PURE__ */ u(((e) => {
 	var t = e && e.__createBinding || (Object.create ? (function(e, t, n, r) {
 		r === void 0 && (r = n);
 		var i = Object.getOwnPropertyDescriptor(t, n);
@@ -8362,14 +8364,14 @@ Please double check that your authentication token is correct. Due to security r
 		for (var r in e) r !== "default" && !Object.prototype.hasOwnProperty.call(n, r) && t(n, e, r);
 	};
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NsisUpdater = e.MacUpdater = e.RpmUpdater = e.PacmanUpdater = e.DebUpdater = e.AppImageUpdater = e.Provider = e.NoOpLogger = e.AppUpdater = e.BaseUpdater = void 0;
-	var r = z(), i = l("path"), a = $t();
+	var r = B(), i = d("path"), a = tn();
 	Object.defineProperty(e, "BaseUpdater", {
 		enumerable: !0,
 		get: function() {
 			return a.BaseUpdater;
 		}
 	});
-	var o = Qt();
+	var o = en();
 	Object.defineProperty(e, "AppUpdater", {
 		enumerable: !0,
 		get: function() {
@@ -8388,65 +8390,65 @@ Please double check that your authentication token is correct. Due to security r
 			return s.Provider;
 		}
 	});
-	var c = tn();
+	var c = rn();
 	Object.defineProperty(e, "AppImageUpdater", {
 		enumerable: !0,
 		get: function() {
 			return c.AppImageUpdater;
 		}
 	});
-	var u = rn();
+	var l = on();
 	Object.defineProperty(e, "DebUpdater", {
 		enumerable: !0,
 		get: function() {
-			return u.DebUpdater;
+			return l.DebUpdater;
 		}
 	});
-	var d = an();
+	var u = sn();
 	Object.defineProperty(e, "PacmanUpdater", {
 		enumerable: !0,
 		get: function() {
-			return d.PacmanUpdater;
+			return u.PacmanUpdater;
 		}
 	});
-	var f = on();
+	var f = cn();
 	Object.defineProperty(e, "RpmUpdater", {
 		enumerable: !0,
 		get: function() {
 			return f.RpmUpdater;
 		}
 	});
-	var p = sn();
+	var p = ln();
 	Object.defineProperty(e, "MacUpdater", {
 		enumerable: !0,
 		get: function() {
 			return p.MacUpdater;
 		}
 	});
-	var m = ln();
+	var m = dn();
 	Object.defineProperty(e, "NsisUpdater", {
 		enumerable: !0,
 		get: function() {
 			return m.NsisUpdater;
 		}
-	}), n(Zt(), e);
+	}), n($t(), e);
 	var h;
 	function g() {
-		if (process.platform === "win32") h = new (ln()).NsisUpdater();
-		else if (process.platform === "darwin") h = new (sn()).MacUpdater();
+		if (process.platform === "win32") h = new (dn()).NsisUpdater();
+		else if (process.platform === "darwin") h = new (ln()).MacUpdater();
 		else {
-			h = new (tn()).AppImageUpdater();
+			h = new (rn()).AppImageUpdater();
 			try {
 				let e = i.join(process.resourcesPath, "package-type");
 				if (!(0, r.existsSync)(e)) return h;
 				switch ((0, r.readFileSync)(e).toString().trim()) {
 					case "deb":
-						h = new (rn()).DebUpdater();
+						h = new (on()).DebUpdater();
 						break;
 					case "rpm":
-						h = new (on()).RpmUpdater();
+						h = new (cn()).RpmUpdater();
 						break;
-					case "pacman": h = new (an()).PacmanUpdater();
+					case "pacman": h = new (sn()).PacmanUpdater();
 				}
 			} catch (e) {
 				console.warn("Unable to detect 'package-type' for autoUpdater (rpm/deb/pacman support). If you'd like to expand support, please consider contributing to electron-builder", e.message);
@@ -8458,10 +8460,10 @@ Please double check that your authentication token is correct. Due to security r
 		enumerable: !0,
 		get: () => h || g()
 	});
-})))(), dn = s(import.meta.url)("sqlite3").verbose(), fn = r(t(import.meta.url)), pn = process.env.NODE_ENV === "development" || !!process.env.VITE_DEV_SERVER_URL, mn = null, $ = null;
-function hn() {
+})))(), pn = l(import.meta.url)("sqlite3").verbose(), mn = r(t(import.meta.url)), hn = process.env.NODE_ENV === "development" || !!process.env.VITE_DEV_SERVER_URL, gn = null, $ = null;
+function _n() {
 	let e = n.join(a.getPath("userData"), "pos-offline.sqlite");
-	$ = new dn.Database(e, (t) => {
+	$ = new pn.Database(e, (t) => {
 		t ? console.error("Database open error:", t) : console.log("SQLite database opened at", e);
 	}), $.serialize(() => {
 		$.run("\n      CREATE TABLE IF NOT EXISTS products (\n        id TEXT PRIMARY KEY,\n        name TEXT NOT NULL,\n        price REAL NOT NULL,\n        vatRate REAL NOT NULL,\n        sku TEXT,\n        barcode TEXT,\n        categoryId TEXT,\n        stockQuantity REAL DEFAULT 0,\n        status TEXT DEFAULT 'ACTIVE'\n      );\n    "), $.run("ALTER TABLE products ADD COLUMN stockQuantity REAL DEFAULT 0", () => {}), $.run("ALTER TABLE products ADD COLUMN status TEXT DEFAULT 'ACTIVE'", () => {}), $.run("\n      CREATE TABLE IF NOT EXISTS inventory (\n        productId TEXT PRIMARY KEY,\n        quantity INTEGER NOT NULL\n      );\n    "), $.run("\n      CREATE TABLE IF NOT EXISTS sync_queue (\n        id TEXT PRIMARY KEY,\n        type TEXT NOT NULL,\n        payload TEXT NOT NULL,\n        status TEXT DEFAULT 'PENDING',\n        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP\n      );\n    "), $.run("\n      CREATE TABLE IF NOT EXISTS cashiers (\n        id TEXT PRIMARY KEY,\n        firstName TEXT NOT NULL,\n        lastName TEXT,\n        pinCodeHash TEXT\n      );\n    "), $.all("PRAGMA table_info(products)", (e, t) => {
@@ -8473,42 +8475,42 @@ function hn() {
 		});
 	});
 }
-function gn() {
-	mn = new i({
+function vn() {
+	gn = new i({
 		width: 1200,
 		height: 800,
 		webPreferences: {
-			preload: n.join(fn, "preload.mjs"),
+			preload: n.join(mn, "preload.mjs"),
 			nodeIntegration: !1,
 			contextIsolation: !0
 		}
-	}), pn ? (mn.loadURL(process.env.VITE_DEV_SERVER_URL || "http://localhost:5174"), mn.webContents.openDevTools()) : (mn.loadFile(n.join(fn, "../dist/index.html")), mn.setMenu(null), mn.webContents.on("before-input-event", (e, t) => {
+	}), hn ? (gn.loadURL(process.env.VITE_DEV_SERVER_URL || "http://localhost:5174"), gn.webContents.openDevTools()) : (gn.loadFile(n.join(mn, "../dist/index.html")), gn.setMenu(null), gn.webContents.on("before-input-event", (e, t) => {
 		(t.control && t.shift && t.key.toLowerCase() === "i" || t.meta && t.alt && t.key.toLowerCase() === "i" || t.key === "F12") && e.preventDefault();
 	}));
 }
 a.whenReady().then(() => {
-	hn(), gn(), pn || un.autoUpdater.checkForUpdatesAndNotify().catch((e) => {
+	_n(), vn(), hn || fn.autoUpdater.checkForUpdatesAndNotify().catch((e) => {
 		console.log("Initial update check error:", e?.message || e);
 	}), a.on("activate", () => {
-		i.getAllWindows().length === 0 && gn();
+		i.getAllWindows().length === 0 && vn();
 	});
 }), a.on("window-all-closed", () => {
 	process.platform !== "darwin" && a.quit();
-}), un.autoUpdater.autoDownload = !0, un.autoUpdater.autoInstallOnAppQuit = !0, un.autoUpdater.on("update-available", (e) => {
-	console.log("Update available:", e?.version), mn?.webContents.send("updater:update-available", e);
-}), un.autoUpdater.on("update-downloaded", (e) => {
-	console.log("Update downloaded:", e?.version), mn?.webContents.send("updater:update-downloaded", e);
-}), un.autoUpdater.on("error", (e) => {
+}), fn.autoUpdater.autoDownload = !0, fn.autoUpdater.autoInstallOnAppQuit = !0, fn.autoUpdater.on("update-available", (e) => {
+	console.log("Update available:", e?.version), gn?.webContents.send("updater:update-available", e);
+}), fn.autoUpdater.on("update-downloaded", (e) => {
+	console.log("Update downloaded:", e?.version), gn?.webContents.send("updater:update-downloaded", e);
+}), fn.autoUpdater.on("error", (e) => {
 	console.log("autoUpdater error:", e?.message || e);
 }), o.handle("updater:get-version", () => a.getVersion()), o.handle("updater:check", async () => {
-	if (pn) return {
+	if (hn) return {
 		status: "dev_mode",
 		message: "Updates disabled in development mode"
 	};
 	try {
 		return {
 			status: "checked",
-			updateInfo: (await un.autoUpdater.checkForUpdates())?.updateInfo
+			updateInfo: (await fn.autoUpdater.checkForUpdates())?.updateInfo
 		};
 	} catch (e) {
 		return {
@@ -8517,21 +8519,21 @@ a.whenReady().then(() => {
 		};
 	}
 }), o.handle("updater:install", () => {
-	un.autoUpdater.quitAndInstall(!1, !0);
+	fn.autoUpdater.quitAndInstall(!1, !0);
 });
-var _n = /* @__PURE__ */ new Map();
+var yn = /* @__PURE__ */ new Map();
 o.handle("db:query", (e, t, ...n) => new Promise((e, r) => {
 	if (!$) return r(/* @__PURE__ */ Error("DB not initialized"));
-	let i = _n.get(t);
+	let i = yn.get(t);
 	if (!i) try {
 		i = $.prepare(t, (e) => {
-			if (e) return _n.delete(t), r(e);
-		}), _n.set(t, i);
+			if (e) return yn.delete(t), r(e);
+		}), yn.set(t, i);
 	} catch (e) {
 		return r(e);
 	}
 	process.nextTick(() => {
-		_n.has(t) && (t.trim().toLowerCase().startsWith("select") || t.trim().toLowerCase().startsWith("pragma") ? i.all(n, (t, n) => {
+		yn.has(t) && (t.trim().toLowerCase().startsWith("select") || t.trim().toLowerCase().startsWith("pragma") ? i.all(n, (t, n) => {
 			t ? r(t) : e(n);
 		}) : i.run(n, function(t) {
 			t ? r(t) : e({
@@ -8541,9 +8543,9 @@ o.handle("db:query", (e, t, ...n) => new Promise((e, r) => {
 		}));
 	});
 })), o.handle("printer:get-printers", async () => {
-	if (!mn) return [];
+	if (!gn) return [];
 	try {
-		return await mn.webContents.getPrintersAsync();
+		return await gn.webContents.getPrintersAsync();
 	} catch (e) {
 		return console.error("Error fetching printers:", e), [];
 	}
@@ -8565,6 +8567,165 @@ o.handle("db:query", (e, t, ...n) => new Promise((e, r) => {
 			a.close(), !n && r !== "cancelled" ? (console.error("Silent print failed:", r), t(Error(r))) : e({ success: n });
 		});
 	});
+}), o.handle("drawer:list-ports", async () => {
+	try {
+		if (process.platform === "win32") {
+			let e = await new Promise((e) => {
+				c("powershell.exe", [
+					"-NoProfile",
+					"-NonInteractive",
+					"-Command",
+					"[System.IO.Ports.SerialPort]::GetPortNames() -join \",\""
+				], (t, n) => {
+					e(t ? "" : (n || "").trim());
+				});
+			});
+			return e ? e.split(",").map((e) => e.trim()).filter(Boolean) : [];
+		}
+		return [];
+	} catch {
+		return [];
+	}
+}), o.handle("drawer:open", async (e, t = {}) => {
+	let n = [
+		27,
+		112,
+		+(t.pin === 1),
+		25,
+		250
+	];
+	try {
+		if (t.mode === "serial") {
+			let e = (t.comPort || "COM3").trim();
+			if (process.platform === "win32") {
+				let t = e.replace(/"/g, "").replace(/'/g, ""), r = `
+$available = [System.IO.Ports.SerialPort]::GetPortNames()
+if ($available -notcontains "${t}") {
+  Write-Error "PORT_NOT_FOUND:${t}"
+  exit 2
+}
+$port = New-Object System.IO.Ports.SerialPort "${t}", 9600, None, 8, One
+$port.Open()
+try {
+  $bytes = [byte[]]@(${n.join(",")})
+  $port.Write($bytes, 0, $bytes.Length)
+} finally {
+  if ($port.IsOpen) { $port.Close() }
+}`;
+				await new Promise((e, n) => {
+					c("powershell.exe", [
+						"-NoProfile",
+						"-NonInteractive",
+						"-Command",
+						r
+					], (r, i, a) => {
+						r ? (a || "").includes("PORT_NOT_FOUND:") ? n(/* @__PURE__ */ Error(`Serial port "${t}" not found. Connect your USB/Serial cash drawer or switch to Thermal Printer (RJ11) mode.`)) : n(/* @__PURE__ */ Error(`Could not open serial port "${t}". Check cable or driver.`)) : e();
+					});
+				});
+			} else await s.writeFile(e, Buffer.from(n));
+			return {
+				success: !0,
+				mode: "serial",
+				target: e
+			};
+		}
+		let e = (t.printerName || "").trim();
+		if (!e && gn) {
+			let t = await gn.webContents.getPrintersAsync();
+			e = (t.find((e) => e.isDefault) || t[0])?.name || "";
+		}
+		if (!e) return {
+			success: !1,
+			mode: "printer",
+			target: "",
+			error: "No printer configured or detected"
+		};
+		if (process.platform === "win32") {
+			let t = e.replace(/'/g, "''"), r = `
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class RawPrinterHelper {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Ansi)]
+  public class DOCINFOA {
+    [MarshalAs(UnmanagedType.LPStr)] public string pDocName;
+    [MarshalAs(UnmanagedType.LPStr)] public string pOutputFile;
+    [MarshalAs(UnmanagedType.LPStr)] public string pDataType;
+  }
+  [DllImport("winspool.Drv", EntryPoint="OpenPrinterA", SetLastError=true, CharSet=CharSet.Ansi, ExactSpelling=true)]
+  public static extern bool OpenPrinter(string szPrinter, out IntPtr hPrinter, IntPtr pd);
+  [DllImport("winspool.Drv", EntryPoint="ClosePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool ClosePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="StartDocPrinterA", SetLastError=true, CharSet=CharSet.Ansi, ExactSpelling=true)]
+  public static extern bool StartDocPrinter(IntPtr hPrinter, int level, [In, MarshalAs(UnmanagedType.LPStruct)] DOCINFOA di);
+  [DllImport("winspool.Drv", EntryPoint="EndDocPrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool EndDocPrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="StartPagePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool StartPagePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="EndPagePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool EndPagePrinter(IntPtr hPrinter);
+  [DllImport("winspool.Drv", EntryPoint="WritePrinter", SetLastError=true, ExactSpelling=true)]
+  public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, int dwCount, out int dwWritten);
+
+  public static bool SendBytes(string printerName, byte[] bytes) {
+    IntPtr hPrinter = IntPtr.Zero;
+    DOCINFOA di = new DOCINFOA();
+    di.pDocName = "INFEPOS Cash Drawer Kick";
+    di.pDataType = "RAW";
+    if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero)) return false;
+    try {
+      if (!StartDocPrinter(hPrinter, 1, di)) return false;
+      try {
+        if (!StartPagePrinter(hPrinter)) return false;
+        IntPtr pUnmanagedBytes = Marshal.AllocCoTaskMem(bytes.Length);
+        try {
+          Marshal.Copy(bytes, 0, pUnmanagedBytes, bytes.Length);
+          int written = 0;
+          return WritePrinter(hPrinter, pUnmanagedBytes, bytes.Length, out written);
+        } finally {
+          Marshal.FreeCoTaskMem(pUnmanagedBytes);
+          EndPagePrinter(hPrinter);
+        }
+      } finally {
+        EndDocPrinter(hPrinter);
+      }
+    } finally {
+      ClosePrinter(hPrinter);
+    }
+  }
+}
+"@
+$ok = [RawPrinterHelper]::SendBytes('${t}', [byte[]]@(${n.join(",")}))
+if (-not $ok) { throw "WritePrinter failed for ${t}" }`;
+			return await new Promise((e, t) => {
+				c("powershell.exe", [
+					"-NoProfile",
+					"-NonInteractive",
+					"-Command",
+					r
+				], (n) => {
+					n ? t(n) : e();
+				});
+			}), {
+				success: !0,
+				mode: "printer",
+				target: e
+			};
+		}
+		return {
+			success: !1,
+			mode: "printer",
+			target: e,
+			error: "Raw spooler kick only supported on Windows or Serial COM/tty"
+		};
+	} catch (e) {
+		return console.warn("[CashDrawer] Open failed:", e?.message || e), {
+			success: !1,
+			mode: t.mode || "printer",
+			target: t.printerName || t.comPort || "",
+			error: e?.message || "Failed to open cash drawer"
+		};
+	}
 });
 //#endregion
 export {};

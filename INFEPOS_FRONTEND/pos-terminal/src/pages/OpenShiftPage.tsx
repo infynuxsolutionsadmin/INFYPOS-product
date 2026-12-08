@@ -7,6 +7,7 @@ import type { Shift } from '../types/shift';
 import { useShiftStore } from '../stores/shiftStore';
 import { useAuthStore } from '../stores/authStore';
 import { isDesktopApp, queueSyncEvent } from '../services/localDb';
+import { openCashDrawer } from '../services/cashDrawer';
 import logoImg from '../assets/transparent_logo.png';
 
 const OpenShiftPage: React.FC = () => {
@@ -88,6 +89,7 @@ const OpenShiftPage: React.FC = () => {
     try {
       const shift = await openShift({ startingFloat: amount });
       setShift(shift);
+      openCashDrawer('SHIFT_OPEN').catch(() => {});
       navigate('/pos', { replace: true });
     } catch (err: any) {
       const status = err?.response?.status;
@@ -148,6 +150,7 @@ const OpenShiftPage: React.FC = () => {
         }
 
         setShift(offlineShift);
+        openCashDrawer('SHIFT_OPEN').catch(() => {});
         navigate('/pos', { replace: true });
         return;
       }

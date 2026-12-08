@@ -7,6 +7,7 @@ import { createSale } from '../../api/sales.api';
 import { getActiveShift } from '../../api/shifts.api';
 import { useSyncStore } from '../../stores/syncStore';
 import { isDesktopApp } from '../../services/localDb';
+import { openCashDrawer } from '../../services/cashDrawer';
 import type { PaymentMethod, Sale } from '../../types/sale';
 
 interface PaymentModalProps {
@@ -131,6 +132,10 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose, onSuccess }) => {
           lineTotal: i.lineTotal,
           createdAt: sale.createdAt
         }));
+      }
+
+      if (paymentMethod === 'CASH') {
+        openCashDrawer('CASH_SALE').catch(() => {});
       }
 
       onSuccess(sale, isOfflineSale);
