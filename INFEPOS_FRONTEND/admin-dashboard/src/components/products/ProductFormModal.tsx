@@ -46,18 +46,18 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isEditing) {
       getStores({ limit: 100 })
         .then((res) => {
           const list = (res.items || []).filter((s) => s.status === 'ACTIVE');
           setStores(list);
-          if (list.length === 1 && !formData.storeId) {
-            setFormData((prev) => ({ ...prev, storeId: list[0].id }));
+          if (list.length === 1) {
+            setFormData((prev) => (prev.storeId ? prev : { ...prev, storeId: list[0].id }));
           }
         })
         .catch(() => {});
     }
-  }, [isOpen]);
+  }, [isOpen, isEditing]);
 
   useEffect(() => {
     if (product) {
@@ -142,6 +142,8 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
       if (!payload.storeId) delete (payload as any).storeId;
 
       if (isEditing && product) {
+        delete (payload as any).storeId;
+        delete (payload as any).initialStock;
         await updateProduct(product.id, payload as UpdateProductRequest);
       } else {
         await createProduct(payload as CreateProductRequest);

@@ -252,3 +252,25 @@ export const updateLocalCashierPin = async (cashierId: string, newPinHash: strin
   await queryLocalDb(`UPDATE cashiers SET pinCodeHash = ? WHERE id = ?`, newPinHash, cashierId);
 };
 
+export const clearLocalDeviceData = async () => {
+  try {
+    localStorage.removeItem('pos-cashiers-cache');
+    localStorage.removeItem('pos-shift-storage');
+    localStorage.removeItem('pos-sync-queue');
+  } catch {}
+
+  if (!isDesktopApp()) return;
+
+  try {
+    await queryLocalDb('BEGIN TRANSACTION');
+    await queryLocalDb('DELETE FROM cashiers');
+    await queryLocalDb('DELETE FROM products');
+    await queryLocalDb('DELETE FROM inventory');
+    await queryLocalDb('DELETE FROM sync_queue');
+    await queryLocalDb('COMMIT');
+  } catch (err) {
+    try { await queryLocalDb('ROLLBACK'); } catch {}
+    console.warn('Failed to clear local SQLite device data:', err);
+  }
+};
+

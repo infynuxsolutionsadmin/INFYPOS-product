@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AuthUser } from '../types/auth';
+import { clearLocalDeviceData } from '../services/localDb';
 
 interface POSAuthState {
   _hasHydrated: boolean;
@@ -79,6 +80,7 @@ export const useAuthStore = create<POSAuthState>()(
         localStorage.removeItem('pos_device_token');
         localStorage.removeItem('pos_device_refresh_token');
         localStorage.removeItem('pos-auth-storage');
+        clearLocalDeviceData().catch(() => {});
         set({
           isPaired: false,
           isAuthenticated: false,
