@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { X, Search, Package } from 'lucide-react';
 import type { Inventory, CreateInventoryRequest, UpdateInventoryRequest, InventoryStatus } from '../../types/inventory';
 import { createInventory, updateInventory } from '../../api/inventory.api';
 import { getStores } from '../../api/stores.api';
@@ -37,6 +37,7 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
 
   const [stores, setStores] = useState<Store[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productSearch, setProductSearch] = useState('');
   
   const [loading, setLoading] = useState(false);
   const [fetchingData, setFetchingData] = useState(false);
@@ -88,7 +89,43 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
       });
     }
     setError(null);
+    setProductSearch('');
   }, [inventory, isOpen]);
+
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter((p) => {
+      const nameMatch = p.name?.toLowerCase().includes(q);
+      const skuMatch = p.sku?.toLowerCase().includes(q);
+      const barcodeMatch = p.barcode?.toLowerCase().includes(q);
+      return Boolean(nameMatch || skuMatch || barcodeMatch);
+    });
+  }, [products, productSearch]);
+
+  const selectedProduct = useMemo(
+    () => products.find((p) => p.id === formData.productId) as (Product & { inventories?: any[] }) | undefined,
+    [products, formData.productId],
+  );
+
+  // When selecting a product + store, pre-fill existing store inventory thresholds if present
+  useEffect(() => {
+    if (isEditing || !selectedProduct) return;
+    const invList = Array.isArray(selectedProduct.inventories) ? selectedProduct.inventories : [];
+    const matched = formData.storeId
+      ? invList.find((inv: any) => inv.storeId === formData.storeId)
+      : invList[0];
+
+    if (matched) {
+      setFormData((prev) => ({
+        ...prev,
+        quantityOnHand: Number(matched.quantityOnHand ?? 0),
+        minimumStock: Number(matched.minimumStock ?? 0),
+        maximumStock: Number(matched.maximumStock ?? 1000),
+        reorderLevel: Number(matched.reorderLevel ?? 10),
+      }));
+    }
+  }, [isEditing, selectedProduct, formData.storeId]);
 
   if (!isOpen) return null;
 
@@ -205,13 +242,99 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
                       </div>
                       <div>
                         <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Product *</label>
+                        <div className="relative mb-2">
+                          <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={productSearch}
+                            onChange={(e) => setProductSearch(e.target.value)}
+                            placeholder="Search by product name, SKU, or barcode..."
+                            className="block w-full border border-gray-200 bg-white rounded-2xl py-2 pl-9 pr-3 text-xs font-medium text-gray-800 focus:ring-[#5B58F2] focus:border-[#5B58F2] shadow-sm"
+                          />
+                        </div>
                         <select name="productId" required value={formData.productId} onChange={handleChange} className="block w-full border border-gray-200 bg-gray-50/50 rounded-2xl py-2.5 px-4 text-sm font-medium text-gray-800 focus:ring-[#5B58F2] focus:border-[#5B58F2] focus:bg-white transition-colors shadow-sm">
-                          <option value="">Select a product</option>
-                          {products.map(p => (
+                          <option value="">
+                            {filteredProducts.length === 0
+                              ? 'No matching products found'
+                              : `Select a product (${filteredProducts.length})`}
+                          </option>
+                          {filteredProducts.map(p => (
                             <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>
                           ))}
                         </select>
                       </div>
+
+                      {selectedProduct && (
+                        <div className="sm:col-span-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <Package className="h-4 w-4 text-[#5B58F2]" />
+                              <span className="text-xs font-bold text-gray-800 uppercase tracking-wide">
+                                Current Product &amp; Inventory Details
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">
+                              SKU: {selectedProduct.sku}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div className="bg-white rounded-xl p-2.5 border border-gray-100">
+                              <span className="block text-[10px] font-bold text-gray-400 uppercase">Category / Unit</span>
+                              <span className="font-semibold text-gray-800">{selectedProduct.category || 'General'} ({selectedProduct.unit})</span>
+                            </div>
+                            <div className="bg-white rounded-xl p-2.5 border border-gray-100">
+                              <span className="block text-[10px] font-bold text-gray-400 uppercase">Barcode</span>
+                              <span className="font-semibold text-gray-800 font-mono">{selectedProduct.barcode || '—'}</span>
+                            </div>
+                            <div className="bg-white rounded-xl p-2.5 border border-gray-100">
+                              <span className="block text-[10px] font-bold text-gray-400 uppercase">Cost Price</span>
+                              <span className="font-semibold text-gray-800">£{Number(selectedProduct.costPrice || 0).toFixed(2)}</span>
+                            </div>
+                            <div className="bg-white rounded-xl p-2.5 border border-gray-100">
+                              <span className="block text-[10px] font-bold text-gray-400 uppercase">Selling Price</span>
+                              <span className="font-semibold text-gray-800">£{Number(selectedProduct.sellingPrice || 0).toFixed(2)}</span>
+                            </div>
+                          </div>
+
+                          {Array.isArray(selectedProduct.inventories) && selectedProduct.inventories.length > 0 ? (
+                            <div className="space-y-1.5">
+                              <span className="block text-[11px] font-bold text-gray-500 uppercase">
+                                Existing Store Inventory ({selectedProduct.inventories.length})
+                              </span>
+                              <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                                {selectedProduct.inventories.map((inv: any) => {
+                                  const st = stores.find((s) => s.id === inv.storeId);
+                                  const isSelectedStore = formData.storeId && inv.storeId === formData.storeId;
+                                  return (
+                                    <div
+                                      key={inv.storeId}
+                                      className={`flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl border ${
+                                        isSelectedStore
+                                          ? 'bg-indigo-50/70 border-indigo-200 text-indigo-950'
+                                          : 'bg-white border-gray-100 text-gray-700'
+                                      }`}
+                                    >
+                                      <span className="font-bold">
+                                        {st ? `${st.name} (${st.code})` : inv.storeId}
+                                      </span>
+                                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                                        <span>On Hand: <strong>{Number(inv.quantityOnHand ?? 0)}</strong></span>
+                                        <span>Reserved: <strong>{Number(inv.reservedQuantity ?? 0)}</strong></span>
+                                        <span>Min: <strong>{Number(inv.minimumStock ?? 0)}</strong></span>
+                                        <span>Max: <strong>{Number(inv.maximumStock ?? 1000)}</strong></span>
+                                        <span>Reorder: <strong>{Number(inv.reorderLevel ?? 10)}</strong></span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-gray-500">No store inventory records yet for this product.</p>
+                          )}
+                        </div>
+                      )}
                     </>
                   )}
                   {isEditing && (
