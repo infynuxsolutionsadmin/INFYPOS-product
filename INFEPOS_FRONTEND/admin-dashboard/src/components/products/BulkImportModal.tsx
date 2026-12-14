@@ -42,12 +42,12 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
     const sampleStoreName = stores.length > 0 ? stores[0].name : 'Main Store';
     const sampleStoreId = stores.length > 0 ? stores[0].id : '';
 
-    const csvContent = `Name,SKU,Barcode,SellingPrice,CostPrice,VatRate,Category,Unit,StoreCode,StoreName,StoreId,StockInHand,MinStock,MaxStock,ReorderLevel,Description
-Organic Whole Milk 1L,MILK-101,5012345678901,1.50,0.90,0,Dairy,L,${sampleStoreCode},${sampleStoreName},${sampleStoreId},150,10,500,20,1 Liter Fresh Organic Milk
-Wholewheat Bread 800g,BREAD-202,5012345678902,1.20,0.60,0,Bakery,Loaf,${sampleStoreCode},${sampleStoreName},${sampleStoreId},80,5,200,10,Fresh Baked Wheat Bread
-Sparkling Water 500ml,WTR-303,5012345678903,0.85,0.30,20,Beverages,Bottles,${sampleStoreCode},${sampleStoreName},${sampleStoreId},300,20,1000,50,Carbonated Mineral Water
-Dark Chocolate Bar 100g,CHOC-404,5012345678904,2.50,1.20,20,Confectionery,Bar,${sampleStoreCode},${sampleStoreName},${sampleStoreId},200,15,600,30,70% Cocoa Artisan Chocolate
-Extra Virgin Olive Oil 500ml,OIL-505,5012345678905,5.99,3.50,0,Pantry,Bottle,${sampleStoreCode},${sampleStoreName},${sampleStoreId},50,5,150,15,Cold-pressed Italian Olive Oil`;
+    const csvContent = `Name,SKU,Barcode,SellingPrice,CostPrice,VatRate,Category,Unit,StoreCode,StoreName,StoreId,StockInHand,MinStock,MaxStock,ReorderLevel,Description,Brand
+Organic Whole Milk 1L,MILK-101,5012345678901,1.50,0.90,0,Dairy,L,${sampleStoreCode},${sampleStoreName},${sampleStoreId},150,10,500,20,1 Liter Fresh Organic Milk,Organic Valley
+Wholewheat Bread 800g,BREAD-202,5012345678902,1.20,0.60,0,Bakery,Loaf,${sampleStoreCode},${sampleStoreName},${sampleStoreId},80,5,200,10,Fresh Baked Wheat Bread,Artisan Bake
+Sparkling Water 500ml,WTR-303,5012345678903,0.85,0.30,20,Beverages,Bottles,${sampleStoreCode},${sampleStoreName},${sampleStoreId},300,20,1000,50,Carbonated Mineral Water,PureSpring
+Dark Chocolate Bar 100g,CHOC-404,5012345678904,2.50,1.20,20,Confectionery,Bar,${sampleStoreCode},${sampleStoreName},${sampleStoreId},200,15,600,30,70% Cocoa Artisan Chocolate,CocoaCraft
+Extra Virgin Olive Oil 500ml,OIL-505,5012345678905,5.99,3.50,0,Pantry,Bottle,${sampleStoreCode},${sampleStoreName},${sampleStoreId},50,5,150,15,Cold-pressed Italian Olive Oil,Bella Italia`;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -111,6 +111,7 @@ Extra Virgin Olive Oil 500ml,OIL-505,5012345678905,5.99,3.50,0,Pantry,Bottle,${s
         const costPriceIdx = findIndex(['costprice', 'cost_price', 'cost', 'buy_price']);
         const vatRateIdx = findIndex(['vatrate', 'vat_rate', 'vat', 'tax_rate']);
         const categoryIdx = findIndex(['category', 'category_name', 'department']);
+        const brandIdx = findIndex(['brand', 'brand_name', 'manufacturer']);
         const unitIdx = findIndex(['unit', 'uom']);
         const descIdx = findIndex(['description', 'desc', 'notes']);
 
@@ -163,6 +164,7 @@ Extra Virgin Olive Oil 500ml,OIL-505,5012345678905,5.99,3.50,0,Pantry,Bottle,${s
             costPrice: costPriceIdx !== -1 ? parseFloat(String(values[costPriceIdx])) || 0 : 0,
             vatRate: rawVatRate !== undefined ? rawVatRate : 20,
             category: categoryIdx !== -1 ? String(values[categoryIdx] || 'General').trim() : 'General',
+            brand: brandIdx !== -1 ? String(values[brandIdx] || '').trim() : '',
             unit: unitIdx !== -1 ? String(values[unitIdx] || 'pcs').trim() : 'pcs',
             description: descIdx !== -1 ? String(values[descIdx] || '').trim() : '',
             initialStock: rawInitialStock !== undefined ? rawInitialStock : 100,
