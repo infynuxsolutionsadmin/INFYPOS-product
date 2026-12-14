@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, Search, ScanBarcode, X, Monitor, Refrigerator, WashingMachine, Smartphone, Tv, Package, Upload, Download, Archive, RotateCcw, CheckCircle2 } from 'lucide-react';
 import type { Product, FindProductsQuery, ProductStatus } from '../../types/products';
 import { getProducts, restoreProduct } from '../../api/products.api';
+import { getStores } from '../../api/stores.api';
 import { useAuthStore } from '../../stores/authStore';
 import ProductFormModal from '../../components/products/ProductFormModal';
 import DeleteConfirmModal from '../../components/products/DeleteConfirmModal';
@@ -116,9 +117,17 @@ const ProductsPage: React.FC = () => {
 
   const handleExportCsv = async () => {
     try {
-      const allData = await getProducts({ ...query, page: 1, limit: 10000 });
+      const [allData, storesRes] = await Promise.all([
+        getProducts({ ...query, page: 1, limit: 10000 }),
+        getStores({ limit: 100 }).catch(() => ({ items: [] })),
+      ]);
       const allProducts = allData.items || [];
       if (allProducts.length === 0) return;
+
+      const storeMap = new Map<string, any>();
+      for (const s of storesRes.items || []) {
+        storeMap.set(s.id, s);
+      }
 
       const esc = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
@@ -130,17 +139,26 @@ const ProductsPage: React.FC = () => {
         'CostPrice',
         'VatRate',
         'Category',
-        'Brand',
         'Unit',
+        'StoreCode',
+        'StoreName',
+        'StoreId',
         'StockInHand',
         'MinStock',
+        'MaxStock',
+        'ReorderLevel',
         'Description',
+        'Brand',
         'Status',
       ];
       const rows = allProducts.map((p: any) => {
         const invList = Array.isArray(p.inventories) ? p.inventories : [];
+        const primaryInv = invList[0];
+        const store = primaryInv?.storeId ? storeMap.get(primaryInv.storeId) : undefined;
         const totalStock = invList.reduce((sum: number, inv: any) => sum + (Number(inv.quantityOnHand) || 0), 0);
-        const minStock = invList.length > 0 ? Number(invList[0].minimumStock ?? 0) : 0;
+        const minStock = primaryInv ? Number(primaryInv.minimumStock ?? 0) : 0;
+        const maxStock = primaryInv ? Number(primaryInv.maximumStock ?? 1000) : 1000;
+        const reorderLevel = primaryInv ? Number(primaryInv.reorderLevel ?? 10) : 10;
 
         return [
           esc(p.name || ''),
@@ -150,11 +168,16 @@ const ProductsPage: React.FC = () => {
           p.costPrice ?? 0,
           p.vatRate !== undefined && p.vatRate !== null ? p.vatRate : 20,
           esc(p.category || 'General'),
-          esc(p.brand || ''),
           esc(p.unit || 'pcs'),
+          esc(store?.code || ''),
+          esc(store?.name || ''),
+          esc(primaryInv?.storeId || ''),
           totalStock,
           minStock,
+          maxStock,
+          reorderLevel,
           esc(p.description || ''),
+          esc(p.brand || ''),
           p.status,
         ];
       });

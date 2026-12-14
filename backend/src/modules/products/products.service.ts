@@ -518,6 +518,8 @@ export class ProductsService {
           quantityOnHand: true,
           reservedQuantity: true,
           minimumStock: true,
+          maximumStock: true,
+          reorderLevel: true,
           status: true,
         },
       },
