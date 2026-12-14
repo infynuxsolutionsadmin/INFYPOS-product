@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2, Trash2, Search, ScanBarcode, X, Monitor, Refrigerator, WashingMachine, Smartphone, Tv, Package, Upload, Download, Archive, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, ScanBarcode, X, Monitor, Refrigerator, WashingMachine, Smartphone, Tv, Package, Upload, Download, Archive, RotateCcw, CheckCircle2, Table2 } from 'lucide-react';
 import type { Product, FindProductsQuery, ProductStatus } from '../../types/products';
 import { getProducts, restoreProduct } from '../../api/products.api';
 import { getStores } from '../../api/stores.api';
@@ -7,6 +7,7 @@ import { useAuthStore } from '../../stores/authStore';
 import ProductFormModal from '../../components/products/ProductFormModal';
 import DeleteConfirmModal from '../../components/products/DeleteConfirmModal';
 import { BulkImportModal } from '../../components/products/BulkImportModal';
+import { BulkGridEditorModal } from '../../components/products/BulkGridEditorModal';
 import { DeleteAllConfirmModal } from '../../components/products/DeleteAllConfirmModal';
 import Barcode from 'react-barcode';
 
@@ -111,6 +112,7 @@ const ProductsPage: React.FC = () => {
   const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
   const [isBarcodeModalOpen, setIsBarcodeModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isGridEditorOpen, setIsGridEditorOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [deleteMode, setDeleteMode] = useState<'archive' | 'permanent'>('archive');
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
@@ -318,6 +320,17 @@ const ProductsPage: React.FC = () => {
             Export CSV
           </button>
 
+          {(canCreate || canUpdate) && (
+            <button
+              onClick={() => setIsGridEditorOpen(true)}
+              className="inline-flex items-center justify-center px-4 py-2.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold rounded-full text-emerald-800 focus:outline-none transition-all shadow-sm cursor-pointer"
+              title="Open Excel-style inline grid editor for products and store inventory"
+            >
+              <Table2 className="mr-1.5 h-4 w-4 text-emerald-600" />
+              Bulk Edit (Grid)
+            </button>
+          )}
+
           {canCreate && (
             <>
               <button
@@ -399,7 +412,18 @@ const ProductsPage: React.FC = () => {
         ) : products.length === 0 ? (
           <div className="p-10 text-center text-gray-500 font-medium">
             <p>No products found.</p>
-            {canCreate && (
+            {(canCreate || canUpdate) && (
+            <button
+              onClick={() => setIsGridEditorOpen(true)}
+              className="inline-flex items-center justify-center px-4 py-2.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold rounded-full text-emerald-800 focus:outline-none transition-all shadow-sm cursor-pointer"
+              title="Open Excel-style inline grid editor for products and store inventory"
+            >
+              <Table2 className="mr-1.5 h-4 w-4 text-emerald-600" />
+              Bulk Edit (Grid)
+            </button>
+          )}
+
+          {canCreate && (
               <button
                 onClick={openCreateModal}
                 className="mt-4 inline-flex items-center px-6 py-2.5 border border-transparent shadow-[0_4px_14px_0_rgba(99,102,241,0.39)] text-sm font-bold rounded-full text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:-translate-y-0.5 transition-all"
@@ -584,6 +608,12 @@ const ProductsPage: React.FC = () => {
       <BulkImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
+        onSuccess={fetchProducts}
+      />
+
+      <BulkGridEditorModal
+        isOpen={isGridEditorOpen}
+        onClose={() => setIsGridEditorOpen(false)}
         onSuccess={fetchProducts}
       />
 

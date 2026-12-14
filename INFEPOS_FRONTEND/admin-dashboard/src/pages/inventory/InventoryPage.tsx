@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2, Trash2, Search, X, Download, Upload, RefreshCw } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, X, Download, Upload, RefreshCw, Table2 } from 'lucide-react';
 import type { Inventory, FindInventoryQuery, InventoryStatus } from '../../types/inventory';
 import type { Store } from '../../types/stores';
 import { getInventoryList, deleteInventory, getInventoryExportData } from '../../api/inventory.api';
@@ -8,6 +8,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useDebounce } from '../../hooks/useDebounce';
 import InventoryFormModal from '../../components/inventory/InventoryFormModal';
 import { InventoryImportModal } from '../../components/inventory/InventoryImportModal';
+import { BulkGridEditorModal } from '../../components/products/BulkGridEditorModal';
 
 const InventoryPage: React.FC = () => {
   const { user, hasPermission } = useAuthStore();
@@ -49,6 +50,7 @@ const InventoryPage: React.FC = () => {
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isGridEditorOpen, setIsGridEditorOpen] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
   const [selectedInventory, setSelectedInventory] = useState<Inventory | null>(null);
 
@@ -244,13 +246,24 @@ const InventoryPage: React.FC = () => {
           )}
 
           {canUpdate && (
-            <button
-              onClick={() => setIsImportModalOpen(true)}
-              className="inline-flex items-center justify-center px-4 py-2.5 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 shadow-sm text-xs sm:text-sm font-bold rounded-xl transition-all"
-            >
-              <Upload className="-ml-0.5 mr-2 h-4 w-4 text-emerald-600" />
-              Import Stock
-            </button>
+            <>
+              <button
+                onClick={() => setIsGridEditorOpen(true)}
+                className="inline-flex items-center justify-center px-4 py-2.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-800 shadow-sm text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer"
+                title="Open Excel-style inline grid editor for all products & store stock"
+              >
+                <Table2 className="-ml-0.5 mr-2 h-4 w-4 text-indigo-600" />
+                Bulk Edit (Grid)
+              </button>
+
+              <button
+                onClick={() => setIsImportModalOpen(true)}
+                className="inline-flex items-center justify-center px-4 py-2.5 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 shadow-sm text-xs sm:text-sm font-bold rounded-xl transition-all"
+              >
+                <Upload className="-ml-0.5 mr-2 h-4 w-4 text-emerald-600" />
+                Import Stock
+              </button>
+            </>
           )}
 
           {canCreate && (
@@ -494,6 +507,13 @@ const InventoryPage: React.FC = () => {
           selectedStoreId={query.storeId}
         />
       )}
+
+      <BulkGridEditorModal
+        isOpen={isGridEditorOpen}
+        onClose={() => setIsGridEditorOpen(false)}
+        onSuccess={fetchInventory}
+        initialStoreId={query.storeId}
+      />
     </div>
   );
 };
