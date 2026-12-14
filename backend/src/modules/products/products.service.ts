@@ -514,6 +514,7 @@ export class ProductsService {
       updatedAt: true,
       inventories: {
         select: {
+          id: true,
           storeId: true,
           quantityOnHand: true,
           reservedQuantity: true,

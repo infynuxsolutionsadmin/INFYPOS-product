@@ -108,7 +108,12 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
     [products, formData.productId],
   );
 
-  // When selecting a product + store, pre-fill existing store inventory thresholds if present
+  const matchedStoreInventory = useMemo(() => {
+    if (isEditing || !selectedProduct || !formData.storeId) return null;
+    const invList = Array.isArray(selectedProduct.inventories) ? selectedProduct.inventories : [];
+    return invList.find((inv: any) => inv.storeId === formData.storeId) || null;
+  }, [isEditing, selectedProduct, formData.storeId]);
+
   useEffect(() => {
     if (isEditing || !selectedProduct) return;
     const invList = Array.isArray(selectedProduct.inventories) ? selectedProduct.inventories : [];
@@ -163,6 +168,14 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
           status: formData.status,
         };
         await updateInventory(inventory.id, payload);
+      } else if (matchedStoreInventory?.id) {
+        const payload: UpdateInventoryRequest = {
+          quantityOnHand: formData.quantityOnHand,
+          minimumStock: formData.minimumStock,
+          maximumStock: formData.maximumStock,
+          reorderLevel: formData.reorderLevel,
+        };
+        await updateInventory(matchedStoreInventory.id, payload);
       } else {
         const payload: CreateInventoryRequest = {
           storeId: formData.storeId,
@@ -296,6 +309,12 @@ const InventoryFormModal: React.FC<InventoryFormModalProps> = ({
                               <span className="font-semibold text-gray-800">£{Number(selectedProduct.sellingPrice || 0).toFixed(2)}</span>
                             </div>
                           </div>
+
+                          {matchedStoreInventory && (
+                            <div className="text-xs font-medium text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2">
+                              Inventory already exists in this store — editing these values and clicking <strong>Save</strong> will update it directly.
+                            </div>
+                          )}
 
                           {Array.isArray(selectedProduct.inventories) && selectedProduct.inventories.length > 0 ? (
                             <div className="space-y-1.5">
