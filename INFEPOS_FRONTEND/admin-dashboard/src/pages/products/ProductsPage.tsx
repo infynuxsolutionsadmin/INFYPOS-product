@@ -114,31 +114,65 @@ const ProductsPage: React.FC = () => {
   const [deleteMode, setDeleteMode] = useState<'archive' | 'permanent'>('archive');
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
 
-  const handleExportCsv = () => {
-    if (products.length === 0) return;
-    
-    const headers = ['Name', 'SKU', 'Barcode', 'SellingPrice', 'CostPrice', 'VatRate', 'Category', 'Unit', 'Status'];
-    const rows = products.map(p => [
-      `"${(p.name || '').replace(/"/g, '""')}"`,
-      `"${p.sku || ''}"`,
-      `"${p.barcode || ''}"`,
-      p.sellingPrice || 0,
-      p.costPrice || 0,
-      p.vatRate !== undefined && p.vatRate !== null ? p.vatRate : 20,
-      `"${(p.category || 'General').replace(/"/g, '""')}"`,
-      `"${p.unit || 'pcs'}"`,
-      p.status
-    ]);
+  const handleExportCsv = async () => {
+    try {
+      const allData = await getProducts({ ...query, page: 1, limit: 10000 });
+      const allProducts = allData.items || [];
+      if (allProducts.length === 0) return;
 
-    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `infepos_products_export_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const esc = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const headers = [
+        'Name',
+        'SKU',
+        'Barcode',
+        'SellingPrice',
+        'CostPrice',
+        'VatRate',
+        'Category',
+        'Brand',
+        'Unit',
+        'StockInHand',
+        'MinStock',
+        'Description',
+        'Status',
+      ];
+      const rows = allProducts.map((p: any) => {
+        const invList = Array.isArray(p.inventories) ? p.inventories : [];
+        const totalStock = invList.reduce((sum: number, inv: any) => sum + (Number(inv.quantityOnHand) || 0), 0);
+        const minStock = invList.length > 0 ? Number(invList[0].minimumStock ?? 0) : 0;
+
+        return [
+          esc(p.name || ''),
+          esc(p.sku || ''),
+          esc(p.barcode || ''),
+          p.sellingPrice ?? 0,
+          p.costPrice ?? 0,
+          p.vatRate !== undefined && p.vatRate !== null ? p.vatRate : 20,
+          esc(p.category || 'General'),
+          esc(p.brand || ''),
+          esc(p.unit || 'pcs'),
+          totalStock,
+          minStock,
+          esc(p.description || ''),
+          p.status,
+        ];
+      });
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `infepos_products_export_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to export products CSV:', err);
+      setError('Failed to export products CSV.');
+    }
   };
 
   const openBarcodeModal = (product: Product) => {
