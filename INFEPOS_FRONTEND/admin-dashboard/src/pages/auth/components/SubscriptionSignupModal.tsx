@@ -623,8 +623,9 @@ export const SubscriptionSignupModal: React.FC<SubscriptionSignupModalProps> = (
               {/* Action Buttons */}
               <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a
-                  href="/downloads/INFEPOS_Terminal_Setup.exe"
-                  download
+                  href="https://github.com/naveend07ec/pos-download/releases/download/v1.0.0/INFEPOS.Terminal.Setup.0.0.0.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition-all"
                 >
                   <Download className="w-4 h-4" />
