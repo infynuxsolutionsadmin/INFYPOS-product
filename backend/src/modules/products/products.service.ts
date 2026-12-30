@@ -67,6 +67,7 @@ export class ProductsService {
       minimumStock,
       maximumStock,
       reorderLevel,
+      storeId,
       ...dataToSave
     } = dto;
 
