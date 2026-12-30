@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -66,7 +66,7 @@ async function bootstrap() {
       if (allowedOrigins.includes(requestOrigin)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS origin '${requestOrigin}' rejected by policy`), false);
+      return callback(new ForbiddenException(`CORS origin '${requestOrigin}' rejected by policy`), false);
     },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
