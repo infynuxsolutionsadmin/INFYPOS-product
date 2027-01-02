@@ -9,9 +9,10 @@ interface BulkImportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  initialStoreId?: string;
 }
 
-export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onSuccess, initialStoreId }) => {
   const [file, setFile] = useState<File | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -27,13 +28,15 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClos
         .then((res) => {
           const list = res.items || [];
           setStores(list);
-          if (list.length === 1) {
+          if (initialStoreId && list.some((s) => s.id === initialStoreId)) {
+            setTargetStoreId(initialStoreId);
+          } else if (list.length === 1) {
             setTargetStoreId(list[0].id);
           }
         })
         .catch(() => {});
     }
-  }, [isOpen]);
+  }, [isOpen, initialStoreId]);
 
   if (!isOpen) return null;
 

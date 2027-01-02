@@ -156,9 +156,13 @@ const ProductsPage: React.FC = () => {
       ];
       const rows = allProducts.map((p: any) => {
         const invList = Array.isArray(p.inventories) ? p.inventories : [];
-        const primaryInv = invList[0];
+        const primaryInv = query.storeId
+          ? invList.find((inv: any) => inv.storeId === query.storeId) || invList[0]
+          : invList[0];
         const store = primaryInv?.storeId ? storeMap.get(primaryInv.storeId) : undefined;
-        const totalStock = invList.reduce((sum: number, inv: any) => sum + (Number(inv.quantityOnHand) || 0), 0);
+        const totalStock = query.storeId
+          ? (primaryInv ? Number(primaryInv.quantityOnHand) || 0 : 0)
+          : invList.reduce((sum: number, inv: any) => sum + (Number(inv.quantityOnHand) || 0), 0);
         const minStock = primaryInv ? Number(primaryInv.minimumStock ?? 0) : 0;
         const maxStock = primaryInv ? Number(primaryInv.maximumStock ?? 1000) : 1000;
         const reorderLevel = primaryInv ? Number(primaryInv.reorderLevel ?? 10) : 10;
@@ -668,12 +672,14 @@ const ProductsPage: React.FC = () => {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={fetchProducts}
+        initialStoreId={query.storeId}
       />
 
       <BulkGridEditorModal
         isOpen={isGridEditorOpen}
         onClose={() => setIsGridEditorOpen(false)}
         onSuccess={fetchProducts}
+        initialStoreId={query.storeId}
       />
 
       <DeleteAllConfirmModal

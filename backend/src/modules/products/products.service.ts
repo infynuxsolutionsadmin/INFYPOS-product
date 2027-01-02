@@ -36,7 +36,9 @@ export class ProductsService {
     });
 
     if (skuExists) {
-      throw new ConflictException('Product with this SKU already exists');
+      throw new ConflictException(
+        `Product with SKU "${dto.sku}" already exists in your company catalog. To stock it in another store, use Inventory → Add Inventory or Import CSV.`,
+      );
     }
 
     if (dto.barcode) {
@@ -200,7 +202,7 @@ export class ProductsService {
         orderBy: {
           [sortBy]: sortOrder,
         },
-        select: this.getSelectFields(),
+        select: this.getSelectFields(query.storeId),
       }),
     ]);
 
@@ -220,7 +222,7 @@ export class ProductsService {
   async findOne(tenantId: string, id: string, storeId?: string | null) {
     const product = await this.prisma.product.findFirst({
       where: { id, tenantId },
-      select: this.getSelectFields(),
+      select: this.getSelectFields(storeId || undefined),
     });
 
     if (!product) {
@@ -496,7 +498,7 @@ export class ProductsService {
     }
   }
 
-  private getSelectFields() {
+  private getSelectFields(storeId?: string) {
     return {
       id: true,
       sku: true,
@@ -517,6 +519,10 @@ export class ProductsService {
       createdAt: true,
       updatedAt: true,
       inventories: {
+        where: {
+          status: 'ACTIVE' as const,
+          ...(storeId ? { storeId } : {}),
+        },
         select: {
           id: true,
           storeId: true,
@@ -714,7 +720,7 @@ export class ProductsService {
       const invToCreate: any[] = [];
 
       for (const prod of importedProducts) {
-        const invSettings = skuMapToInventory.get(prod.sku);
+        const invSettings = skuMapToInventory.get(prod.sku.toUpperCase());
         const rawQty = invSettings?.quantityOnHand ?? 100;
         const minimumStock = invSettings?.minimumStock ?? 5;
         const maximumStock = invSettings?.maximumStock ?? 1000;

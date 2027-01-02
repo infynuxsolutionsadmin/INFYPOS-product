@@ -8,7 +8,8 @@ import { useBarcodeScanner } from './useBarcodeScanner';
 
 const ProductCatalog: React.FC = () => {
   const addItem = useCartStore((s) => s.addItem);
-  const { user } = useAuthStore();
+  const { user, pairedStoreId } = useAuthStore();
+  const activeStoreId = pairedStoreId || user?.storeId || undefined;
 
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<Product[]>([]);
@@ -61,9 +62,11 @@ const ProductCatalog: React.FC = () => {
       // Force fetch latest from cloud and save to local
       const { syncProductsToLocalDb } = await import('../../services/localDb');
       const client = (await import('../../api/client')).default;
-      const res = await client.get('/products', { params: { status: 'ACTIVE', limit: 10000 } });
+      const res = await client.get('/products', {
+        params: { status: 'ACTIVE', limit: 10000, storeId: activeStoreId },
+      });
       const cloudItems = res.data.data.items || [];
-      await syncProductsToLocalDb(cloudItems, user?.storeId || undefined);
+      await syncProductsToLocalDb(cloudItems, activeStoreId);
       // Re-fetch local to show updated catalog
       fetchProducts(search, 1, selectedCategory);
     } catch (err: any) {
@@ -89,16 +92,16 @@ const ProductCatalog: React.FC = () => {
   useEffect(() => {
     fetchProducts(search, page, selectedCategory);
 
-    // In desktop mode, run background sync to auto-purge any deactivated products from SQLite
+    // In desktop mode, run background sync to auto-purge any deactivated or unassigned products from SQLite
     if (page === 1 && !search && !selectedCategory) {
       import('../../services/localDb').then(({ isDesktopApp, syncProductsToLocalDb }) => {
         if (isDesktopApp()) {
           import('../../api/client').then(({ default: client }) => {
-            client.get('/products', { params: { status: 'ACTIVE', limit: 10000 } })
+            client.get('/products', { params: { status: 'ACTIVE', limit: 10000, storeId: activeStoreId } })
               .then(async (res) => {
                 const cloudItems = res.data?.data?.items || [];
-                if (Array.isArray(cloudItems) && cloudItems.length > 0) {
-                  await syncProductsToLocalDb(cloudItems, user?.storeId || undefined);
+                if (Array.isArray(cloudItems)) {
+                  await syncProductsToLocalDb(cloudItems, activeStoreId);
                 }
               })
               .catch(() => {});

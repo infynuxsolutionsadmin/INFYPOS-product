@@ -105,10 +105,22 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [filterMode, setFilterMode] = useState<'ALL' | 'CHANGED'>('ALL');
+  const [viewScope, setViewScope] = useState<'STORE' | 'ALL'>('STORE');
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [saveSummary, setSaveSummary] = useState<string | null>(null);
 
-  const loadAll = async (preferredStoreId?: string) => {
+  const buildScopedRows = (items: any[], storeId: string, scope: 'STORE' | 'ALL') => {
+    const filtered =
+      scope === 'STORE' && storeId
+        ? items.filter((p: any) =>
+            Array.isArray(p.inventories) &&
+            p.inventories.some((i: any) => i.storeId === storeId && i.status === 'ACTIVE'),
+          )
+        : items;
+    return filtered.map((p: any) => buildRowFromProduct(p, storeId));
+  };
+
+  const loadAll = async (preferredStoreId?: string, scopeOverride?: 'STORE' | 'ALL') => {
     setLoading(true);
     setGlobalError(null);
     try {
@@ -127,9 +139,10 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
         '';
       setSelectedStoreId(resolvedStore);
 
+      const activeScope = scopeOverride ?? viewScope;
       const items = prodRes.items || [];
       setRawProducts(items);
-      setRows(items.map((p: any) => buildRowFromProduct(p, resolvedStore)));
+      setRows(buildScopedRows(items, resolvedStore, activeScope));
     } catch (err: any) {
       setGlobalError(err?.response?.data?.message || err?.message || 'Failed to load catalog for grid editor.');
     } finally {
@@ -142,7 +155,8 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
       setSaveSummary(null);
       setSearch('');
       setFilterMode('ALL');
-      loadAll(initialStoreId);
+      setViewScope('STORE');
+      loadAll(initialStoreId, 'STORE');
     }
   }, [isOpen]);
 
@@ -159,7 +173,21 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
       if (!ok) return;
     }
     setSelectedStoreId(newStoreId);
-    setRows(rawProducts.map((p: any) => buildRowFromProduct(p, newStoreId)));
+    setRows(buildScopedRows(rawProducts, newStoreId, viewScope));
+    setSaveSummary(null);
+    setGlobalError(null);
+  };
+
+  const handleViewScopeChange = (newScope: 'STORE' | 'ALL') => {
+    if (newScope === viewScope) return;
+    if (dirtyCount > 0) {
+      const ok = window.confirm(
+        `You have ${dirtyCount} unsaved row(s). Switching view mode will reload rows and discard unsaved edits. Continue?`,
+      );
+      if (!ok) return;
+    }
+    setViewScope(newScope);
+    setRows(buildScopedRows(rawProducts, selectedStoreId, newScope));
     setSaveSummary(null);
     setGlobalError(null);
   };
@@ -229,7 +257,7 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
   };
 
   const handleDiscardAll = () => {
-    setRows(rawProducts.map((p: any) => buildRowFromProduct(p, selectedStoreId)));
+    setRows(buildScopedRows(rawProducts, selectedStoreId, viewScope));
     setGlobalError(null);
     setSaveSummary(null);
   };
@@ -471,6 +499,29 @@ export const BulkGridEditorModal: React.FC<BulkGridEditorModalProps> = ({
                 placeholder="Filter by Name, SKU, Barcode, Brand..."
                 className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:ring-2 focus:ring-[#5B58F2] focus:outline-none"
               />
+            </div>
+
+            <div className="inline-flex rounded-xl bg-white border border-gray-200 p-0.5 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => handleViewScopeChange('STORE')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  viewScope === 'STORE' ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+                title="Show only products stocked/assigned to this shop"
+              >
+                This Shop Only
+              </button>
+              <button
+                type="button"
+                onClick={() => handleViewScopeChange('ALL')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  viewScope === 'ALL' ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+                title="Show full company catalog (lets you assign existing items to this shop)"
+              >
+                All Catalog ({rawProducts.length})
+              </button>
             </div>
 
             <div className="inline-flex rounded-xl bg-white border border-gray-200 p-0.5 text-xs font-bold">

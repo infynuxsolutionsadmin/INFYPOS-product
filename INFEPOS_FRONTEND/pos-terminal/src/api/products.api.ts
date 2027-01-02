@@ -1,6 +1,10 @@
 import client from './client';
 import type { Product, FindProductsQuery, PaginatedProducts, BackendResponse } from '../types/product';
 import { isDesktopApp, queryLocalDb, syncProductsToLocalDb } from '../services/localDb';
+import { useAuthStore } from '../stores/authStore';
+
+const resolveActiveStoreId = (explicitStoreId?: string) =>
+  explicitStoreId || useAuthStore.getState().pairedStoreId || useAuthStore.getState().user?.storeId || undefined;
 
 /**
  * GET /products
@@ -49,25 +53,31 @@ export const getProducts = async (query?: FindProductsQuery): Promise<PaginatedP
       if (total === 0 && !search && !category && isDesktopApp()) {
         console.log('Local catalog is empty, fetching from cloud...');
         try {
+          const activeStoreId = resolveActiveStoreId();
           const response = await client.get<BackendResponse<PaginatedProducts>>('/products', {
-            params: { status: 'ACTIVE', limit: 10000 },
+            params: { status: 'ACTIVE', limit: 10000, storeId: activeStoreId },
           });
-          const cloudItems = response.data.data.items;
-          
-          if (cloudItems && cloudItems.length > 0) {
-            await syncProductsToLocalDb(cloudItems);
-            
-            // Return the cloud items immediately for this request
-            return {
-              items: cloudItems.slice(0, limit),
-              pagination: {
-                total: cloudItems.length,
-                pages: Math.ceil(cloudItems.length / limit),
-                page: 1,
-                limit
-              }
-            };
-          }
+          const cloudItems = response.data.data.items || [];
+
+          await syncProductsToLocalDb(cloudItems, activeStoreId);
+
+          const syncedItems = await queryLocalDb(sql, ...params, limit, offset);
+          const [{ total: syncedTotal }] = await queryLocalDb(countSql, ...params);
+
+          return {
+            items: syncedItems.map((row: any) => ({
+              ...row,
+              sellingPrice: row.price,
+              category: row.categoryId,
+              stockQuantity: row.stockQuantity !== undefined ? parseFloat(row.stockQuantity) : 0,
+            })),
+            pagination: {
+              total: syncedTotal,
+              pages: Math.ceil(syncedTotal / limit),
+              page: 1,
+              limit
+            }
+          };
         } catch (cloudErr) {
           console.error('Failed to auto-sync catalog from cloud:', cloudErr);
         }
@@ -96,6 +106,7 @@ export const getProducts = async (query?: FindProductsQuery): Promise<PaginatedP
   const response = await client.get<BackendResponse<PaginatedProducts>>('/products', {
     params: {
       ...query,
+      storeId: resolveActiveStoreId((query as any)?.storeId),
       status: query?.status ?? 'ACTIVE',
       limit: query?.limit ?? 50,
     },

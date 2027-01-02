@@ -105,7 +105,7 @@ export const dismissFailedSyncEvent = async (id: string) => {
 import { useAuthStore } from '../stores/authStore';
 
 export const syncProductsToLocalDb = async (products: any[], storeId?: string) => {
-  if (!isDesktopApp() || !products || products.length === 0) return;
+  if (!isDesktopApp() || !Array.isArray(products)) return;
 
   const currentStoreId = storeId || useAuthStore.getState().pairedStoreId || useAuthStore.getState().user?.storeId;
 
@@ -116,20 +116,20 @@ export const syncProductsToLocalDb = async (products: any[], storeId?: string) =
     for (const p of products) {
       if (p.status === 'INACTIVE') continue;
 
-      // Find store-specific inventory record
+      // Find store-specific inventory record — NEVER fall back to another store's inventory
       let storeInv: any = null;
-      if (Array.isArray(p.inventories) && p.inventories.length > 0) {
-        if (currentStoreId) {
-          storeInv = p.inventories.find((i: any) => i.storeId === currentStoreId);
+      if (currentStoreId) {
+        storeInv = Array.isArray(p.inventories)
+          ? p.inventories.find((i: any) => i.storeId === currentStoreId)
+          : null;
+        if (!storeInv || storeInv.status === 'INACTIVE') {
+          continue;
         }
-        if (!storeInv) {
-          storeInv = p.inventories[0];
+      } else if (Array.isArray(p.inventories) && p.inventories.length > 0) {
+        storeInv = p.inventories[0];
+        if (storeInv && storeInv.status === 'INACTIVE') {
+          continue;
         }
-      }
-
-      // If this product's inventory is marked INACTIVE for this store, hide it in this Till!
-      if (storeInv && storeInv.status === 'INACTIVE') {
-        continue;
       }
 
       const stock = storeInv?.quantityOnHand !== undefined
