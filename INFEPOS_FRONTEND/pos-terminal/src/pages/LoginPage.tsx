@@ -678,8 +678,8 @@ const LoginPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="tenantCode" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--pos-text-muted)', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Store Code</label>
-                <input id="tenantCode" name="tenantCode" type="text" className="pos-input" placeholder="Enter your store code" value={form.tenantCode} onChange={handleChange} autoFocus />
+                <label htmlFor="tenantCode" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--pos-text-muted)', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Tenant / Company Code</label>
+                <input id="tenantCode" name="tenantCode" type="text" className="pos-input" placeholder="Enter your company / tenant code" value={form.tenantCode} onChange={handleChange} autoFocus />
               </div>
               <div>
                 <label htmlFor="email" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--pos-text-muted)', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Manager Email</label>

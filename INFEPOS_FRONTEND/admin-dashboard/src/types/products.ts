@@ -19,6 +19,16 @@ export interface Product {
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;
+  inventories?: Array<{
+    id: string;
+    storeId: string;
+    quantityOnHand: number;
+    reservedQuantity?: number;
+    minimumStock?: number;
+    maximumStock?: number;
+    reorderLevel?: number;
+    status: string;
+  }>;
 }
 
 export interface CreateProductRequest {
@@ -52,6 +62,7 @@ export interface FindProductsQuery {
   category?: string;
   brand?: string;
   status?: ProductStatus;
+  storeId?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }

@@ -32,7 +32,7 @@ const InventoryPage: React.FC = () => {
     storeId: isStoreScoped ? (user?.storeId || undefined) : undefined,
     stockLevel: undefined,
     sortBy: 'quantityOnHand',
-    sortOrder: 'asc',
+    sortOrder: 'desc',
   });
 
   const [searchInput, setSearchInput] = useState('');

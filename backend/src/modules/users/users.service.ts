@@ -39,11 +39,11 @@ export class UsersService {
     }
 
     if (dto.email) {
-      const existingUser = await this.prisma.user.findUnique({
+      const existingUser = await this.prisma.user.findFirst({
         where: {
-          tenantId_email: {
-            tenantId,
-            email: dto.email,
+          email: {
+            equals: dto.email.trim(),
+            mode: 'insensitive',
           },
         },
       });

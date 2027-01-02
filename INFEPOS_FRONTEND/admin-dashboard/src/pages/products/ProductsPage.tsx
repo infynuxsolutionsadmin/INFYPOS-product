@@ -94,6 +94,7 @@ const ProductsPage: React.FC = () => {
   const canDelete = hasPermission('products.delete');
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [stores, setStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -241,6 +242,12 @@ const ProductsPage: React.FC = () => {
   }, [searchInput]);
 
   useEffect(() => {
+    getStores({ limit: 1000 })
+      .then((data) => setStores(data.items || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
 
@@ -251,6 +258,11 @@ const ProductsPage: React.FC = () => {
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setQuery(prev => ({ ...prev, status: val ? (val as ProductStatus) : undefined, page: 1 }));
+  };
+
+  const handleStoreChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    setQuery(prev => ({ ...prev, storeId: val || undefined, page: 1 }));
   };
 
   const handlePageChange = (newPage: number) => {
@@ -376,6 +388,20 @@ const ProductsPage: React.FC = () => {
             </button>
           )}
         </div>
+        <div className="w-full sm:w-52">
+          <select
+            value={query.storeId || ''}
+            onChange={handleStoreChange}
+            className="block w-full pl-4 pr-10 py-2.5 text-sm border border-gray-200 rounded-full focus:ring-2 focus:ring-[#5B58F2] focus:border-transparent outline-none transition-colors shadow-[0_2px_8px_rgba(0,0,0,0.04)] bg-white text-gray-800 cursor-pointer font-medium"
+          >
+            <option value="">All Stores</option>
+            {stores.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.code})
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="w-full sm:w-56">
           <select
             value={query.status ?? ''}
@@ -440,6 +466,7 @@ const ProductsPage: React.FC = () => {
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc] first:rounded-l-[16px] last:rounded-r-[16px]">Product</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc]">SKU</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc]">Category</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc]">Store &amp; Stock</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc]">Price</th>
                   <th className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider bg-[#f8f9fc]">Status</th>
                   <th className="px-6 py-4 relative bg-[#f8f9fc] first:rounded-l-[16px] last:rounded-r-[16px]">
@@ -484,6 +511,38 @@ const ProductsPage: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-500 bg-white border-y border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow">
                       {product.category || '-'}
+                    </td>
+                    <td className="px-6 py-4 bg-white border-y border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow">
+                      {(() => {
+                        const invList = (product.inventories || []).filter((inv) =>
+                          query.storeId ? inv.storeId === query.storeId : true
+                        );
+                        if (invList.length === 0) {
+                          return <span className="text-xs text-gray-400">No store stock</span>;
+                        }
+                        return (
+                          <div className="flex flex-wrap gap-1.5">
+                            {invList.map((inv) => {
+                              const st = stores.find((s) => s.id === inv.storeId);
+                              const label = st ? st.code : 'Store';
+                              const qty = Number(inv.quantityOnHand) || 0;
+                              return (
+                                <span
+                                  key={inv.id}
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                    qty > 0
+                                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                                      : 'bg-gray-50 text-gray-400 border border-gray-200'
+                                  }`}
+                                  title={st ? `${st.name}: ${qty}` : String(qty)}
+                                >
+                                  {label}: {qty}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-[#1a1f36] bg-white border-y border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)] group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-shadow">
                       ${Number(product.sellingPrice).toFixed(2)}
