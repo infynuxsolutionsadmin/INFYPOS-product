@@ -83,19 +83,18 @@ export const useCartStore = create<CartState>()((set, get) => ({
     const items = get().items;
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
-    const totalVat = items.reduce((sum, i) => {
+    const unroundedVat = items.reduce((sum, i) => {
       const vatRate = Number(i.product.vatRate) / 100;
-      const lineTax = Math.round(i.lineTotal * vatRate * 100) / 100;
-      return sum + lineTax;
+      return sum + i.lineTotal * vatRate;
     }, 0);
-    const roundedSubtotal = Math.round(subtotal * 100) / 100;
-    const roundedVat = Math.round(totalVat * 100) / 100;
-    const grandTotal = Math.round((roundedSubtotal + roundedVat) * 100) / 100;
+    const roundedSubtotal = Number((subtotal + Number.EPSILON).toFixed(2));
+    const roundedVat = Number((unroundedVat + Number.EPSILON).toFixed(2));
+    const grandTotal = Number((subtotal + unroundedVat + Number.EPSILON).toFixed(2));
     return {
       itemCount,
       subtotal: roundedSubtotal,
       totalVat: roundedVat,
-      grandTotal: grandTotal,
+      grandTotal,
     };
   },
 }));

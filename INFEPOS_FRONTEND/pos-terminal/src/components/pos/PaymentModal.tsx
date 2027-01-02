@@ -44,8 +44,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose, onSuccess }) => {
     return `idemp-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
   });
 
-  const parsedDiscount = parseFloat(discountAmount) || 0;
-  const finalTotal = Math.max(0, cartSummary.grandTotal - parsedDiscount);
+  const parsedDiscount = Number((parseFloat(discountAmount) || 0).toFixed(2));
+  const finalTotal = Number(Math.max(0, cartSummary.grandTotal - parsedDiscount).toFixed(2));
 
   const handleConfirm = async () => {
     if (!user?.storeId) {

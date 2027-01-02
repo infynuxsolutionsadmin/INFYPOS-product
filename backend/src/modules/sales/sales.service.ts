@@ -198,6 +198,8 @@ export class SalesService {
         return await this.prisma.$transaction(async (tx) => {
           let subtotal = new Prisma.Decimal(0);
           let taxAmount = new Prisma.Decimal(0);
+          let lineRoundedTax = new Prisma.Decimal(0);
+          let jsLineRoundedTax = 0;
           const saleItemsToCreate = [];
           const stockMovementsData = [];
 
@@ -295,6 +297,8 @@ export class SalesService {
 
             subtotal = subtotal.add(lineTotal);
             taxAmount = taxAmount.add(lineTax);
+            lineRoundedTax = lineRoundedTax.add(new Prisma.Decimal(lineTax.toFixed(2)));
+            jsLineRoundedTax += Math.round(Number(lineTotal.toFixed(2)) * (Number(vatRate) / 100) * 100) / 100;
 
             saleItemsToCreate.push({
               productId: product.id,
@@ -324,6 +328,12 @@ export class SalesService {
           }
 
           const roundedGrandTotal = new Prisma.Decimal(grandTotal.toFixed(2));
+          const lineRoundedGrandTotal = new Prisma.Decimal(
+            subtotal.add(lineRoundedTax).sub(discountAmount).toFixed(2),
+          );
+          const jsLineRoundedGrandTotal = new Prisma.Decimal(
+            subtotal.add(new Prisma.Decimal(jsLineRoundedTax.toFixed(2))).sub(discountAmount).toFixed(2),
+          );
 
           // FIN-01: Validate payment tenders against grand total
           const paymentDtos = dto.payments && dto.payments.length > 0
@@ -346,12 +356,23 @@ export class SalesService {
           }
 
           const roundedTotalPaid = new Prisma.Decimal(totalPaid.toFixed(2));
+          const matchesValidRounding =
+            roundedTotalPaid.equals(roundedGrandTotal) ||
+            roundedTotalPaid.equals(lineRoundedGrandTotal) ||
+            roundedTotalPaid.equals(jsLineRoundedGrandTotal);
 
-          if (!roundedTotalPaid.equals(roundedGrandTotal)) {
+          if (!matchesValidRounding) {
             throw new BadRequestException(
               `Total payments tendered (${roundedTotalPaid.toString()}) do not match the required grand total (${roundedGrandTotal.toString()})`,
             );
           }
+
+          const effectiveGrandTotal = roundedTotalPaid;
+          const effectiveTaxAmount = roundedTotalPaid.equals(roundedGrandTotal)
+            ? taxAmount
+            : roundedTotalPaid.equals(lineRoundedGrandTotal)
+            ? lineRoundedTax
+            : new Prisma.Decimal(jsLineRoundedTax.toFixed(2));
 
           // Generate Unique Sale Number safely
           const dateNow = new Date();
@@ -372,9 +393,9 @@ export class SalesService {
               idempotencyKey: effectiveIdempotencyKey || null,
               requestHash: requestHash || null,
               subtotal,
-              taxAmount,
+              taxAmount: effectiveTaxAmount,
               discountAmount,
-              grandTotal: roundedGrandTotal,
+              grandTotal: effectiveGrandTotal,
               status: SaleStatus.COMPLETED,
               notes: dto.notes,
               shiftId: dto.shiftId,
