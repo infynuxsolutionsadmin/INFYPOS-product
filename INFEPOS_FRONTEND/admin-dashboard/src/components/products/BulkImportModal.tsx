@@ -354,7 +354,7 @@ Extra Virgin Olive Oil 500ml,OIL-505,5012345678905,5.99,3.50,0,Pantry,Bottle,${s
                     : targetStoreId === 'FROM_CSV'
                     ? 'Each row will be stocked in the specific shop defined in the "StoreCode" column.'
                     : targetStoreId
-                    ? `Initial stock from the CSV will be assigned specifically to this store. Other stores start with 0 stock.`
+                    ? `Products and stock will be assigned ONLY to this store. Other stores will not get out-of-stock records.`
                     : 'Choose which store receives this initial stock, or choose "Catalog Only". We will never blindly dump stock across all stores.'}
                 </p>
                 {stores.length > 0 && (

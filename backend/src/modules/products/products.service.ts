@@ -102,9 +102,12 @@ export class ProductsService {
           orderBy: { createdAt: 'asc' },
         });
 
-    for (const store of stores) {
-      const isTargetStore = targetStoreId ? store.id === targetStoreId : true;
-      const initialQty = isTargetStore ? resolvedInitialStock : 0;
+    const targetStores = targetStoreId
+      ? stores.filter((s) => s.id === targetStoreId)
+      : stores;
+
+    for (const store of targetStores) {
+      const initialQty = resolvedInitialStock;
 
       const inventory = await this.prisma.inventory.upsert({
         where: { storeId_productId: { storeId: store.id, productId: product.id } },
@@ -681,41 +684,48 @@ export class ProductsService {
         for (const store of stores) {
           const key = `${store.id}_${prod.id}`;
           if (!existingKeys.has(key)) {
+            let shouldCreate = false;
             let qty = 0;
             if (targetStoreId && targetStoreId !== 'NONE' && targetStoreId !== 'FROM_CSV') {
-              // User explicitly selected this store during import
+              // User explicitly selected this store: only assign to this store
               if (store.id === targetStoreId) {
+                shouldCreate = true;
                 qty = rawQty;
               }
             } else if (targetStoreId === 'NONE') {
-              // Pure catalog import: 0 stock everywhere
+              // No store assigned: assign 0 stock to all active stores
+              shouldCreate = true;
               qty = 0;
             } else if (specifiedStore) {
-              // Row in CSV specifies a store code/name
+              // Row in CSV specifies a store code/name: only assign to matching store
               if (
                 store.code.toUpperCase() === specifiedStore ||
                 store.name.toUpperCase() === specifiedStore ||
                 store.id.toUpperCase() === specifiedStore
               ) {
+                shouldCreate = true;
                 qty = rawQty;
               }
             } else {
-              // No store specified or selected: NEVER blindly assign stock!
+              // No store specified or selected: assign 0 stock to all active stores
+              shouldCreate = true;
               qty = 0;
             }
 
-            invToCreate.push({
-              tenantId,
-              storeId: store.id,
-              productId: prod.id,
-              quantityOnHand: qty,
-              reservedQuantity: 0,
-              minimumStock,
-              maximumStock,
-              reorderLevel,
-              status: 'ACTIVE',
-            });
-            existingKeys.add(key);
+            if (shouldCreate) {
+              invToCreate.push({
+                tenantId,
+                storeId: store.id,
+                productId: prod.id,
+                quantityOnHand: qty,
+                reservedQuantity: 0,
+                minimumStock,
+                maximumStock,
+                reorderLevel,
+                status: 'ACTIVE',
+              });
+              existingKeys.add(key);
+            }
           }
         }
       }
