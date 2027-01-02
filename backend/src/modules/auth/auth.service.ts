@@ -54,7 +54,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const rawCode = dto.tenantCode?.trim();
-    let tenant = await this.prisma.tenant.findFirst({
+    const tenant = await this.prisma.tenant.findFirst({
       where: {
         code: {
           equals: rawCode,
@@ -62,40 +62,6 @@ export class AuthService {
         },
       },
     });
-
-    let matchedStore: any = null;
-    if (!tenant) {
-      // Multi-store retail POS: allow logging in with Store Code instead of Tenant Code
-      // 1. Prioritize a store with this code that includes a user with this email
-      const storeWithUser = await this.prisma.store.findFirst({
-        where: {
-          code: { equals: rawCode, mode: 'insensitive' },
-          users: {
-            some: {
-              email: { equals: dto.email.trim(), mode: 'insensitive' },
-            },
-          },
-        },
-        include: { tenant: true },
-      });
-
-      if (storeWithUser) {
-        tenant = storeWithUser.tenant;
-        matchedStore = storeWithUser;
-      } else {
-        // 2. Fallback to any store matching this code
-        const anyStore = await this.prisma.store.findFirst({
-          where: {
-            code: { equals: rawCode, mode: 'insensitive' },
-          },
-          include: { tenant: true },
-        });
-        if (anyStore) {
-          tenant = anyStore.tenant;
-          matchedStore = anyStore;
-        }
-      }
-    }
 
     if (!tenant) {
       throw new UnauthorizedException('Invalid credentials');
@@ -123,17 +89,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // If logged in via a specific store code, verify user belongs to that store or is an admin/owner
-    if (
-      matchedStore &&
-      user.storeId &&
-      user.storeId !== matchedStore.id &&
-      user.role.code !== 'OWNER' &&
-      user.role.code !== 'SYSTEM_ADMIN'
-    ) {
-      throw new UnauthorizedException('You do not have permission to access this store');
-    }
-
     const isPasswordValid = await this.passwordService.compare(
       dto.password,
       user.passwordHash,
@@ -157,8 +112,8 @@ export class AuthService {
       );
     }
 
-    const effectiveStoreId = user.storeId || matchedStore?.id || null;
-    const effectiveStoreName = user.store?.name || matchedStore?.name || null;
+    const effectiveStoreId = user.storeId || null;
+    const effectiveStoreName = user.store?.name || null;
 
     const payload = {
       userId: user.id,
@@ -206,7 +161,7 @@ export class AuthService {
         roleCode: user.role.code,
         storeId: effectiveStoreId,
         storeName: effectiveStoreName,
-        storeCode: user.store?.code || matchedStore?.code || null,
+        storeCode: user.store?.code || null,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -558,11 +513,16 @@ export class AuthService {
       throw new ConflictException(`Store / Tenant code "${formattedCode}" is already taken.`);
     }
 
-    // 2. Check if email exists
-    const existingUser = await this.prisma.user.findFirst({
-      where: { email: { equals: dto.email.trim(), mode: 'insensitive' } },
-    });
-    if (existingUser) {
+    // 2. Check if email exists (across both users and tenants)
+    const [existingUser, existingTenantEmail] = await Promise.all([
+      this.prisma.user.findFirst({
+        where: { email: { equals: dto.email.trim(), mode: 'insensitive' } },
+      }),
+      this.prisma.tenant.findFirst({
+        where: { email: { equals: dto.email.trim(), mode: 'insensitive' } },
+      }),
+    ]);
+    if (existingUser || existingTenantEmail) {
       throw new ConflictException(`Email "${dto.email}" is already registered.`);
     }
 
