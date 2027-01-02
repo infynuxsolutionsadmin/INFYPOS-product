@@ -536,17 +536,31 @@ export class ProductsService {
     let skipped = 0;
     const errors: string[] = [];
 
-    const existingProducts = await this.prisma.product.findMany({
-      where: { tenantId },
-      select: { sku: true, barcode: true },
-    });
+    const [existingProducts, stores, existingInv] = await Promise.all([
+      this.prisma.product.findMany({
+        where: { tenantId },
+        select: { id: true, sku: true, barcode: true },
+      }),
+      this.prisma.store.findMany({
+        where: { tenantId, status: 'ACTIVE' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.prisma.inventory.findMany({
+        where: { tenantId },
+        select: { storeId: true, productId: true },
+      }),
+    ]);
 
     const existingSkus = new Set(existingProducts.map(p => p.sku.toUpperCase()));
+    const existingSkuToId = new Map(existingProducts.map(p => [p.sku.toUpperCase(), p.id]));
     const existingBarcodes = new Set(
       existingProducts.filter(p => p.barcode).map(p => p.barcode!.toUpperCase())
     );
+    const existingKeys = new Set(existingInv.map(i => `${i.storeId}_${i.productId}`));
+    const seenStoreProductKeys = new Set(existingKeys);
 
     const validItemsToInsert: any[] = [];
+    let assignedExistingCount = 0;
     const skuMapToInventory = new Map<string, {
       quantityOnHand: number;
       minimumStock: number;
@@ -578,22 +592,6 @@ export class ProductsService {
         }
       }
 
-      if (existingSkus.has(sku)) {
-        errors.push(`Row ${rowNum} (${name}): SKU '${sku}' already exists.`);
-        skipped++;
-        continue;
-      }
-
-      let barcode = item.barcode ? String(item.barcode).trim().toUpperCase() : null;
-      if (barcode && existingBarcodes.has(barcode)) {
-        errors.push(`Row ${rowNum} (${name}): Barcode '${barcode}' already exists.`);
-        skipped++;
-        continue;
-      }
-
-      existingSkus.add(sku);
-      if (barcode) existingBarcodes.add(barcode);
-
       const parseStock = (val: any, fallback: number) => {
         if (val !== undefined && val !== null && String(val).trim() !== '') {
           const num = parseInt(String(val), 10);
@@ -615,6 +613,56 @@ export class ProductsService {
         : item.store
         ? String(item.store).trim()
         : undefined;
+
+      // If SKU already exists in the company catalog, allow assigning it to a new store that doesn't stock it yet
+      const existingProductId = existingSkuToId.get(sku);
+      if (existingProductId) {
+        let targetStore: { id: string; code: string; name: string } | undefined;
+        if (targetStoreId && targetStoreId !== 'NONE' && targetStoreId !== 'FROM_CSV') {
+          targetStore = stores.find((s) => s.id === targetStoreId);
+        } else if (storeCode) {
+          const upper = storeCode.toUpperCase();
+          targetStore = stores.find(
+            (s) =>
+              s.code.toUpperCase() === upper ||
+              s.name.toUpperCase() === upper ||
+              s.id.toUpperCase() === upper,
+          );
+        }
+
+        if (targetStore && !seenStoreProductKeys.has(`${targetStore.id}_${existingProductId}`)) {
+          seenStoreProductKeys.add(`${targetStore.id}_${existingProductId}`);
+          skuMapToInventory.set(sku, {
+            quantityOnHand: initialStock,
+            minimumStock,
+            maximumStock,
+            reorderLevel,
+            storeCode,
+          });
+          assignedExistingCount++;
+          continue;
+        }
+
+        errors.push(`Row ${rowNum} (${name}): SKU '${sku}' already exists${targetStore ? ` in store ${targetStore.name}` : ''}.`);
+        skipped++;
+        continue;
+      }
+
+      if (existingSkus.has(sku)) {
+        errors.push(`Row ${rowNum} (${name}): SKU '${sku}' already exists.`);
+        skipped++;
+        continue;
+      }
+
+      let barcode = item.barcode ? String(item.barcode).trim().toUpperCase() : null;
+      if (barcode && existingBarcodes.has(barcode)) {
+        errors.push(`Row ${rowNum} (${name}): Barcode '${barcode}' already exists.`);
+        skipped++;
+        continue;
+      }
+
+      existingSkus.add(sku);
+      if (barcode) existingBarcodes.add(barcode);
 
       skuMapToInventory.set(sku, {
         quantityOnHand: initialStock,
@@ -643,6 +691,7 @@ export class ProductsService {
     }
 
     // High-performance batch insert in chunks of 500
+    let newProductsInserted = 0;
     const BATCH_SIZE = 500;
     for (let i = 0; i < validItemsToInsert.length; i += BATCH_SIZE) {
       const batch = validItemsToInsert.slice(i, i + BATCH_SIZE);
@@ -650,15 +699,11 @@ export class ProductsService {
         data: batch,
         skipDuplicates: true,
       });
-      imported += res.count;
+      newProductsInserted += res.count;
     }
+    imported += newProductsInserted + assignedExistingCount;
 
-    // Auto-create Inventory records for all active stores
-    const stores = await this.prisma.store.findMany({
-      where: { tenantId, status: 'ACTIVE' },
-      select: { id: true, code: true, name: true },
-    });
-
+    // Auto-create Inventory records for imported SKUs
     const importedSkus = Array.from(skuMapToInventory.keys());
     if (stores.length > 0 && importedSkus.length > 0) {
       const importedProducts = await this.prisma.product.findMany({
@@ -666,12 +711,6 @@ export class ProductsService {
         select: { id: true, sku: true },
       });
 
-      const existingInv = await this.prisma.inventory.findMany({
-        where: { tenantId, productId: { in: importedProducts.map((p) => p.id) } },
-        select: { storeId: true, productId: true },
-      });
-
-      const existingKeys = new Set(existingInv.map(i => `${i.storeId}_${i.productId}`));
       const invToCreate: any[] = [];
 
       for (const prod of importedProducts) {
@@ -741,7 +780,7 @@ export class ProductsService {
 
     return {
       importedCount: imported,
-      skippedCount: skipped + (validItemsToInsert.length - imported),
+      skippedCount: skipped + (validItemsToInsert.length - newProductsInserted),
       totalProcessed: products.length,
       errors: errors.slice(0, 50),
     };
