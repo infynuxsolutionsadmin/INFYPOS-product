@@ -15,6 +15,13 @@
   "build": {
     "appId": "com.infynux.infepos",
     "productName": "INFEPOS Terminal",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "naveend07ec",
+        "repo": "pos-download"
+      }
+    ],
     "directories": {
       "output": "release/"
     },
