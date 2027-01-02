@@ -659,21 +659,22 @@ export class ProductsService {
       select: { id: true, code: true, name: true },
     });
 
-    if (stores.length > 0) {
-      const allProducts = await this.prisma.product.findMany({
-        where: { tenantId },
+    const importedSkus = Array.from(skuMapToInventory.keys());
+    if (stores.length > 0 && importedSkus.length > 0) {
+      const importedProducts = await this.prisma.product.findMany({
+        where: { tenantId, sku: { in: importedSkus } },
         select: { id: true, sku: true },
       });
 
       const existingInv = await this.prisma.inventory.findMany({
-        where: { tenantId },
+        where: { tenantId, productId: { in: importedProducts.map((p) => p.id) } },
         select: { storeId: true, productId: true },
       });
 
       const existingKeys = new Set(existingInv.map(i => `${i.storeId}_${i.productId}`));
       const invToCreate: any[] = [];
 
-      for (const prod of allProducts) {
+      for (const prod of importedProducts) {
         const invSettings = skuMapToInventory.get(prod.sku);
         const rawQty = invSettings?.quantityOnHand ?? 100;
         const minimumStock = invSettings?.minimumStock ?? 5;
